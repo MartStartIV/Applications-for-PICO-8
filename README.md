@@ -126,7 +126,7 @@
   <!-- APP CARD START: COUNTER GAMES XTREE -->
 <div>
   <!-- APP HEADER -->
-  <h3>🏆 Counter Games Xtree <kbd>V0.13</kbd></h3>
+  <h3>🏆 Counter Games Xtree <kbd>V0.14</kbd></h3>
   
   <!-- APP DESCRIPTION -->
   <p>
@@ -189,7 +189,14 @@
   <details>
     <summary><strong>📋 Click to view Version History & Changelog</strong></summary>
     <br>
-    <h4>Version 0.30 (Counter Games Xtree V0.13) - current version</h4>
+    <h4>Version 0.31 (Counter Games Xtree V0.14) - current version</h4>
+    <ul>
+      <li>The shop has been redesigned using Material Design, adapted to the app’s color scheme and overall aesthetic.</li>
+      <li>More items have been added to the mini shop.</li>
+      <li>You can now preview items before purchasing them especially when buying things for your pet frog so you can see exactly how they will look once equipped.</li>
+      <li>Various minor issues have been fixed.</li>
+    </ul>
+    <h4>Version 0.30 (Counter Games Xtree V0.13)</h4>
     <ul>
       <li>A new compression technique has been implemented; it dynamically adjusts based on the total counter value, allowing you to exceed previously established limits.</li>
       <li>A new approach enables a greater number of categories in "extended storage" mode, utilizing more aggressive data compression and more precise storage calculation formulas.</li>
