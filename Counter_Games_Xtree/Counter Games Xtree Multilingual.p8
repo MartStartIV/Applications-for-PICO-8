@@ -2,7 +2,7 @@ pico-8 cartridge // http://pico-8.com
 version 42
 __lua__
 -- =========================================================
--- proyecto: counter games xtree [v0.13]
+-- proyecto: counter games xtree [v0.14]
 -- nucleo: picante8 libretro (mips ultra-compatible)
 -- parte 1a: utilidades base, 18 idiomas y paletas
 -- =========================================================
@@ -29,7 +29,7 @@ end
 
 function _init()
   app_nombre = "counter games xtree"
-  app_ver = "v0.13"
+  app_ver = "v0.14"
   estado = 0
   estado_prev = 2
   trans_t = 0
@@ -217,24 +217,24 @@ function _init()
   end
  
   shop_lang_raw = {
-    "tienda:|gorra|gafas|ojos oro|ranita oro|+3 emoc.|+20 logros|equipado!|comprado!|falta $:|elige juego|a:ok b:volver|sin memoria!",
-    "shop:|cap|shades|gold eyes|gold frog|+3 emotes|+20 slots|equipped!|purchased!|need $:|select game|a:buy b:back|low mem!",
-    "sklep:|czapka|okulary|zlote oczy|zlota zaba|+3 emocje|+20 slotow|zalozone!|kupiono!|brak $:|wybierz gre|a:ok b:wroc|brak pam.!",
-    "magazin:|kepka|ochki|zol. glaza|zol. zhaba|+3 emocii|+20 slotov|nadeto!|kupleno!|nuzhno $:|vybor igry|a:ok b:nazad|net pam.!",
-    "loja:|bone|oculos|olhos ouro|sapo ouro|+3 emocoes|+20 slots|equipado!|comprado!|falta $:|escolher jogo|a:ok b:voltar|sem mem.!",
-    "negozio:|cappello|occhiali|occhi oro|rana oro|+3 emozioni|+20 slot|equipagg.!|comprato!|serve $:|scegli gioco|a:ok b:ind.|mem. piena!",
-    "boutique:|casquette|lunettes|yeux or|gren. or|+3 emotes|+20 slots|equipe!|achete!|manque $:|choisir jeu|a:ok b:retour|mem. pleine!",
-    "shoppu:|boushi|megane|kin no me|kin kaeru|+3 kanjou|+20 waku|soubi!|kounyuu!|tarinai $:|geemu sentaku|a:ok b:modoru|memori fusoku!",
-    "shangdian:|maozi|yanjing|jin yan|jin wa|+3 biaoqing|+20 cao|yi zhuangbei!|yi goumai!|xuyao $:|xuanze youxi|a:ok b:fanhui|neicun man!",
-    "sangjeom:|moja|angyeong|geum nun|geum gaeguri|+3 gamjeong|+20 seullot|jangchak!|gumae!|bujok $:|geim seontaek|a:ok b:dwiro|memori bujok!",
-    "magaza:|sapka|gozluk|altin goz|altin kurb.|+3 duygu|+20 slot|takildi!|alindi!|gerek $:|oyun sec|a:ok b:geri|bellek dolu!",
-    "laden:|mutze|brille|goldaugen|goldfrosch|+3 gefuhle|+20 platze|ausgerustet!|gekauft!|fehlt $:|spiel wahlen|a:ok b:zuruck|speicher voll!",
-    "matjar:|qubaa|nazzara|uyun dhahab|difda dhahab|+3 mashair|+20 khana|mujahhaz!|mushtara!|yahtaj $:|ikhtar luba|a:ok b:ruju|dhakira mum.!",
-    "dukan:|topi|chashma|sunehri aankh|sunehri mendhak|+3 bhav|+20 jagah|lagaya!|kharida!|chahiye $:|khel chune|a:ok b:wapas|memori bhari!",
-    "winkel:|pet|bril|goudogen|goudkikker|+3 emoties|+20 vakken|uitgerust!|gekocht!|nodig $:|kies spel|a:ok b:terug|geheug. vol!",
-    "butik:|keps|glasogon|guldgon|guldgroda|+3 kanslor|+20 platser|utrustad!|kopt!|behover $:|valj spel|a:ok b:tillbaka|minne fullt!",
-    "toko:|topi|kacamata|mata emas|katak emas|+3 emosi|+20 slot|dipakai!|dibeli!|kurang $:|pilih game|a:ok b:kembali|memori penuh!",
-    "cua hang:|mu|kinh|mat vang|ech vang|+3 cam xuc|+20 o|da trang bi!|da mua!|thieu $:|chon game|a:ok b:quay lai|day bo nho!"
+    "tienda:|gorra|gafas|corona|mono|ojos oro|ranita oro|+3 emoc.|+20 logros|equipado!|comprado!|falta $:|elige juego|a:ver b:volver|sin memoria!|comprar?",
+    "shop:|cap|shades|crown|bow tie|gold eyes|gold frog|+3 emotes|+20 slots|equipped!|purchased!|need $:|select game|a:view b:back|low mem!|buy item?",
+    "sklep:|czapka|okulary|korona|mucha|zlote oczy|zlota zaba|+3 emocje|+20 slotow|zalozone!|kupiono!|brak $:|wybierz gre|a:ok b:wroc|brak pam.!|kupic?",
+    "magazin:|kepka|ochki|korona|bant|zol. glaza|zol. zhaba|+3 emocii|+20 slotov|nadeto!|kupleno!|nuzhno $:|vybor igry|a:ok b:nazad|net pam.!|kupit?",
+    "loja:|bone|oculos|coroa|gravata|olhos ouro|sapo ouro|+3 emocoes|+20 slots|equipado!|comprado!|falta $:|escolher jogo|a:ver b:voltar|sem mem.!|comprar?",
+    "negozio:|cappello|occhiali|corona|papillon|occhi oro|rana oro|+3 emozioni|+20 slot|equipagg.!|comprato!|serve $:|scegli gioco|a:vedi b:ind.|mem. piena!|comprare?",
+    "boutique:|casquette|lunettes|couronne|noeud|yeux or|gren. or|+3 emotes|+20 slots|equipe!|achete!|manque $:|choisir jeu|a:voir b:retour|mem. pleine!|acheter?",
+    "shoppu:|boushi|megane|oukan|ribon|kin no me|kin kaeru|+3 kanjou|+20 waku|soubi!|kounyuu!|tarinai $:|geemu sentaku|a:miru b:modoru|memori fusoku!|kaimasu ka?",
+    "shangdian:|maozi|yanjing|huangguan|lingjie|jin yan|jin wa|+3 biaoqing|+20 cao|yi zhuangbei!|yi goumai!|xuyao $:|xuanze youxi|a:kan b:fanhui|neicun man!|goumai ma?",
+    "sangjeom:|moja|angyeong|wanggwan|nabi|geum nun|geum gaeguri|+3 gamjeong|+20 seullot|jangchak!|gumae!|bujok $:|geim seontaek|a:bogi b:dwiro|memori bujok!|gumae?",
+    "magaza:|sapka|gozluk|tac|papyon|altin goz|altin kurb.|+3 duygu|+20 slot|takildi!|alindi!|gerek $:|oyun sec|a:bak b:geri|bellek dolu!|alinsin mi?",
+    "laden:|mutze|brille|krone|fliege|goldaugen|goldfrosch|+3 gefuhle|+20 platze|ausgerustet!|gekauft!|fehlt $:|spiel wahlen|a:ok b:zuruck|speicher voll!|kaufen?",
+    "matjar:|qubaa|nazzara|taj|rabta|uyun dhahab|difda dhahab|+3 mashair|+20 khana|mujahhaz!|mushtara!|yahtaj $:|ikhtar luba|a:ard b:ruju|dhakira mum.!|shira?",
+    "dukan:|topi|chashma|taj|bow|sunehri aankh|sunehri mendhak|+3 bhav|+20 jagah|lagaya!|kharida!|chahiye $:|khel chune|a:dekhe b:wapas|memori bhari!|kharide?",
+    "winkel:|pet|bril|kroon|strik|goudogen|goudkikker|+3 emoties|+20 vakken|uitgerust!|gekocht!|nodig $:|kies spel|a:bekijk b:terug|geheug. vol!|kopen?",
+    "butik:|keps|glasogon|krona|fluga|guldgon|guldgroda|+3 kanslor|+20 platser|utrustad!|kopt!|behover $:|valj spel|a:visa b:tillbaka|minne fullt!|kopa?",
+    "toko:|topi|kacamata|mahkota|dasi kupu|mata emas|katak emas|+3 emosi|+20 slot|dipakai!|dibeli!|kurang $:|pilih game|a:lihat b:kembali|memori penuh!|beli?",
+    "cua hang:|mu|kinh|vuong mien|no|mat vang|ech vang|+3 cam xuc|+20 o|da trang bi!|da mua!|thieu $:|chon game|a:xem b:quay lai|day bo nho!|mua?"
   }
   shop_lang = {}
   for l = 1, 18 do
@@ -427,8 +427,11 @@ function _init()
   confirm_mem_cursor = 2
   shop_cursor = 1
   shop_scroll = 0
-  shop_own = {false, false, false, false, false}
-  shop_eq = {false, false, false, false}
+  shop_own = {false, false, false, false, false, false, false, false}
+  shop_eq = {false, false, false, false, false, false}
+  shop_confirm = false
+  shop_confirm_cur = 1
+  shop_preview_idx = 0
   shop_sel_juego = false
   shop_j_cursor = 1
   ui_fx = 1
@@ -714,13 +717,13 @@ function guardar_datos()
   local u4 = (ultimo_cat_inc[#ultimo_cat_inc] or 0) % 24
   local s63 = 0
   local m63 = 32
-  for k = 3, 4 do
+  for k = 3, 6 do
     if shop_own[k] then s63 = s63 + m63 end
     m63 = m63 * 2
     if shop_eq[k] then s63 = s63 + m63 end
     m63 = m63 * 2
   end
-  if shop_own[#shop_own] then s63 = s63 + 512 end
+  if shop_own[#shop_own - 1] then s63 = s63 + m63 end
   dset(63, u_ent + ((u4 + s63) / 16384))
 end
 
@@ -762,8 +765,8 @@ function cargar_datos()
       end
     end
 
-    shop_own = {false, false, false, false, false}
-    shop_eq = {false, false, false, false}
+    shop_own = {false, false, false, false, false, false, false, false}
+    shop_eq = {false, false, false, false, false, false}
 
     local v61 = dget(61) or 0
     local ent61 = flr(v61)
@@ -949,13 +952,13 @@ function cargar_datos()
     local dec63 = flr((v63 - ent63) * 16384 + 0.5)
     local u4 = dec63 % 24
     local tmp63 = flr(dec63 / 32)
-    for k = 3, 4 do
+    for k = 3, 6 do
       shop_own[k] = (tmp63 % 2) == 1
       tmp63 = flr(tmp63 / 2)
       shop_eq[k] = (tmp63 % 2) == 1
       tmp63 = flr(tmp63 / 2)
     end
-    shop_own[#shop_own] = (tmp63 % 2) == 1
+    shop_own[#shop_own - 1] = (tmp63 % 2) == 1
     ultimo_cat_inc = {
       ent63 % 24,
       flr(ent63 / 24) % 24,
@@ -969,13 +972,14 @@ function cargar_datos()
     pet_tipo = 0
     uso_frames = 0
     mem_ext = 0
-    shop_own = {false, false, false, false, false}
-    shop_eq = {false, false, false, false}
+    shop_own = {false, false, false, false, false, false, false, false}
+    shop_eq = {false, false, false, false, false, false}
     juegos_exp = {false, false, false, false, false, false, false, false}
     ultimo_cat_inc = {0, 0, 0, 0, 0, 0, 0, 0}
     estado = 0
   end
 end
+
 
 
 function borrar_todo_guardado()
@@ -2044,7 +2048,7 @@ function dibujar_selector_idioma()
   cls(0)
   rect(2, 2, 125, 125, 12)
   rectfill(4, 4, 123, 14, 1)
-  print("counter games xtree v0.13", 12, 7, 7)
+  print("counter games xtree v0.14", 12, 7, 7)
 
   local ini = max(1, min(idioma - 5, 18 - 10))
   for i = ini, min(18, ini + 10) do
@@ -2935,7 +2939,7 @@ function dibujar_acercade()
     "=== " .. tr(11) .. " ===",
     "",
     "counter games xtree",
-    "version: v0.13",
+    "version: v0.14",
     "",
     tr(37),
     "martstartiv",
@@ -2971,6 +2975,33 @@ function dibujar_acercade()
 end
 
 function actualizar_tienda()
+  local precios = {8, 10, 14, 9, 6, 15, 12, 12}
+
+  if shop_confirm then
+    if btnp(0) or btnp(1) or btnp(2) or btnp(3) then
+      shop_confirm_cur = (shop_confirm_cur == 1) and 2 or 1
+    elseif btnp(4) then
+      if shop_confirm_cur == 1 then
+        local prc = precios[shop_cursor] or 10
+        if monedas >= prc then
+          monedas = monedas - prc
+          shop_own[shop_cursor] = true
+          if shop_cursor <= 6 then
+            shop_eq[shop_cursor] = true
+          end
+          guardar_datos()
+          mostrar_aviso(tr_shop(11), 35)
+        else
+          mostrar_aviso(tr_shop(12) .. prc .. "$", 35)
+        end
+      end
+      shop_confirm = false
+    elseif btnp(5) then
+      shop_confirm = false
+    end
+    return
+  end
+
   if shop_sel_juego then
     if btnp(5) then
       shop_sel_juego = false
@@ -2992,11 +3023,11 @@ function actualizar_tienda()
       if juegos_exp[shop_j_cursor] then
         mostrar_aviso("ok (+20)!", 30)
       elseif monedas < 12 then
-        mostrar_aviso(tr_shop(10) .. "12$", 35)
+        mostrar_aviso(tr_shop(12) .. "12$", 35)
       else
         local cats_lib, _, _ = calc_mem_libre()
         if cats_lib < 8 then
-          mostrar_aviso(tr_shop(13), 35)
+          mostrar_aviso(tr_shop(15), 35)
         else
           monedas = monedas - 12
           juegos_exp[shop_j_cursor] = true
@@ -3010,6 +3041,7 @@ function actualizar_tienda()
   end
 
   if btnp(5) then
+    shop_preview_idx = 0
     guardar_datos()
     cambiar_estado(6)
     return
@@ -3017,11 +3049,11 @@ function actualizar_tienda()
 
   if btnp(2) then
     shop_cursor = shop_cursor - 1
-    if shop_cursor < 1 then shop_cursor = 6 end
+    if shop_cursor < 1 then shop_cursor = 8 end
     menu_anim = -10
   elseif btnp(3) then
     shop_cursor = shop_cursor + 1
-    if shop_cursor > 6 then shop_cursor = 1 end
+    if shop_cursor > 8 then shop_cursor = 1 end
     menu_anim = 10
   end
 
@@ -3032,31 +3064,23 @@ function actualizar_tienda()
   end
 
   if btnp(4) then
-    local precios = {8, 10, 6, 15, 12, 12}
-    if shop_cursor <= 4 then
+    if shop_cursor <= 6 then
       if shop_own[shop_cursor] then
         shop_eq[shop_cursor] = not shop_eq[shop_cursor]
         guardar_datos()
-        mostrar_aviso(shop_eq[shop_cursor] and tr_shop(8) or "off", 30)
-      elseif monedas >= precios[shop_cursor] then
-        monedas = monedas - precios[shop_cursor]
-        shop_own[shop_cursor] = true
-        shop_eq[shop_cursor] = true
-        guardar_datos()
-        mostrar_aviso(tr_shop(9), 35)
+        mostrar_aviso(shop_eq[shop_cursor] and tr_shop(10) or "off", 30)
       else
-        mostrar_aviso(tr_shop(10) .. precios[shop_cursor] .. "$", 35)
+        shop_confirm = true
+        shop_confirm_cur = 1
+        modal_anim = 6
       end
-    elseif shop_cursor == 5 then
-      if shop_own[#shop_own] then
+    elseif shop_cursor == 7 then
+      if shop_own[#shop_own - 1] then
         mostrar_aviso("ok (#18-20)!", 30)
-      elseif monedas >= 12 then
-        monedas = monedas - 12
-        shop_own[#shop_own] = true
-        guardar_datos()
-        mostrar_aviso(tr_shop(9), 40)
       else
-        mostrar_aviso(tr_shop(10) .. "12$", 35)
+        shop_confirm = true
+        shop_confirm_cur = 1
+        modal_anim = 6
       end
     else
       if #mis_juegos == 0 then
@@ -3072,10 +3096,22 @@ end
 
 function dibujar_tienda(c_bg, c_pan, c_txt, c_acc, c_atxt)
   cls(c_bg)
-  rectfill(0, 0, 127, 14, c_pan)
-  line(0, 14, 127, 14, c_acc)
-  print(sub(tr_shop(1), 1, 14), 6, 4, 7)
-  print("$" .. monedas, 96, 4, 10)
+
+  -- Top App Bar Material Design con elevación sutil
+  rectfill(0, 0, 127, 15, c_pan)
+  line(0, 16, 127, 16, 0)
+  line(0, 15, 127, 15, c_acc)
+  print(sub(tr_shop(1), 1, 13), 7, 5, 7)
+
+  -- Chip de Monedas estilo Material
+  local mon_s = "$" .. monedas
+  local mw = #mon_s * 4 + 6
+  local mx1 = 123 - mw
+  rectfill(mx1 + 1, 3, 122, 12, c_bg)
+  rect(mx1 + 1, 3, 122, 12, c_acc)
+  pset(mx1 + 1, 3, c_pan) pset(122, 3, c_pan)
+  pset(mx1 + 1, 12, c_pan) pset(122, 12, c_pan)
+  print(mon_s, mx1 + 4, 5, 10)
 
   local shop_nom = {
     tr_shop(2),
@@ -3083,78 +3119,146 @@ function dibujar_tienda(c_bg, c_pan, c_txt, c_acc, c_atxt)
     tr_shop(4),
     tr_shop(5),
     tr_shop(6),
-    tr_shop(7)
+    tr_shop(7),
+    tr_shop(8),
+    tr_shop(9)
   }
-  local shop_prc = {8, 10, 6, 15, 12, 12}
+  local shop_prc = {8, 10, 14, 9, 6, 15, 12, 12}
 
+  -- Tarjetas Material Design (Cards con elevación y Chips de estado)
   for slot = 1, 4 do
     local idx = shop_scroll + slot
-    if idx <= 6 then
+    if idx <= 8 then
       local ly = 20 + (slot - 1) * 19
-      local sel = (not shop_sel_juego) and (shop_cursor == idx)
+      local sel = (not shop_sel_juego) and (not shop_confirm) and (shop_cursor == idx)
       local dx, _, pd = calc_fx(sel, idx)
-      local x1 = 5 + dx - pd
-      local x2 = 122 + dx + pd
-      local owned = (idx <= 4 and shop_own[idx]) or (idx == 5 and shop_own[#shop_own])
+      local x1 = 6 + dx - pd
+      local x2 = 118 + dx + pd
+      local owned = (idx <= 6 and shop_own[idx]) or (idx == 7 and shop_own[#shop_own - 1])
 
-      if ui_estilo == 2 then
-        rectfill(x1, ly, x2, ly + 15, sel and c_acc or c_pan)
-        rect(x1, ly, x2, ly + 15, sel and 7 or c_acc)
-      elseif ui_estilo == 3 then
-        rectfill(x1 + 2, ly, x2 - 2, ly + 15, sel and c_acc or c_pan)
-        rect(x1 + 1, ly, x2 - 1, ly + 15, sel and 7 or c_acc)
-      elseif ui_estilo == 4 then
-        rectfill(x1, ly, x2, ly + 15, sel and c_acc or 0)
-        rect(x1, ly, x2, ly + 15, c_acc)
-      elseif ui_estilo == 5 or ui_estilo == 6 then
-        rectfill(x1, ly, x2, ly + 15, sel and c_acc or c_pan)
-        rectfill(x1, ly, x1 + 2, ly + 15, sel and 7 or (owned and 11 or c_acc))
-      elseif ui_estilo == 7 then
-        rectfill(x1, ly, x2, ly + 15, sel and c_pan or 0)
-        rect(x1, ly, x2, ly + 15, sel and 7 or c_acc)
-        rect(x1 + 2, ly + 2, x2 - 2, ly + 13, sel and c_acc or c_pan)
-      else
-        rectfill(x1, ly, x2, ly + 15, sel and c_acc or c_pan)
+      -- Sombra de elevación Material
+      line(x1 + 2, ly + 16, x2 - 2, ly + 16, 0)
+
+      -- Cuerpo de Card con esquinas redondeadas
+      local card_bg = sel and c_acc or c_pan
+      rectfill(x1 + 1, ly, x2 - 1, ly + 15, card_bg)
+      line(x1, ly + 1, x1, ly + 14, card_bg)
+      line(x2, ly + 1, x2, ly + 14, card_bg)
+      if sel then
+        rect(x1 + 1, ly, x2 - 1, ly + 15, 7)
+        pset(x1 + 1, ly, c_bg) pset(x2 - 1, ly, c_bg)
+        pset(x1 + 1, ly + 15, c_bg) pset(x2 - 1, ly + 15, c_bg)
       end
 
-      local col_t = sel and ((ui_estilo == 7) and 7 or c_atxt) or c_txt
+      -- Indicador lateral Material You
+      rectfill(x1 + 2, ly + 3, x1 + 3, ly + 12, sel and 7 or (owned and 11 or c_acc))
+
+      -- Chip derecho (Precio o Switch ON/OFF)
       local est_s = (shop_prc[idx] or 0) .. "$"
-      if idx <= 4 and shop_own[idx] then
-        est_s = shop_eq[idx] and "[on]" or "[off]"
-      elseif idx == 5 and shop_own[#shop_own] then
-        est_s = "[ok]"
+      local chip_bg = sel and c_pan or c_bg
+      local chip_col = 10
+      if idx <= 6 and shop_own[idx] then
+        est_s = shop_eq[idx] and "ON" or "OFF"
+        chip_bg = shop_eq[idx] and 3 or 1
+        chip_col = shop_eq[idx] and 11 or 6
+      elseif idx == 7 and shop_own[#shop_own - 1] then
+        est_s = "OK"
+        chip_bg = 3
+        chip_col = 11
       end
+      local cw = #est_s * 4 + 6
+      local cx1 = x2 - 3 - cw
+      rectfill(cx1, ly + 3, x2 - 4, ly + 12, chip_bg)
+      print(est_s, cx1 + 3, ly + 5, chip_col)
 
+      -- Nombre del artículo con marquesina y soporte Zoom UI
+      local col_t = sel and c_atxt or c_txt
       if ui_zoom == 1 then
-        local nom_m = texto_marquee(shop_nom[idx] or "", 8, sel)
-        print("\^w" .. nom_m, 9 + dx, ly + 5, col_t)
-        print(est_s, 119 + dx - #est_s * 4, ly + 5, sel and col_t or (owned and 11 or 10))
+        local nom_m = texto_marquee(shop_nom[idx] or "", 7, sel)
+        print("\^w" .. nom_m, x1 + 7, ly + 5, col_t)
       else
-        local pref = (ui_estilo == 4) and ("#" .. idx .. " ") or (sel and "> " or "  ")
-        local nom_m = texto_marquee(shop_nom[idx] or "", 14, sel)
-        print(pref .. nom_m, 8 + dx, ly + 5, col_t)
-        print(est_s, 119 + dx - #est_s * 4, ly + 5, sel and col_t or (owned and 11 or 10))
+        local nom_m = texto_marquee(shop_nom[idx] or "", 13, sel)
+        print(nom_m, x1 + 7, ly + 5, col_t)
       end
     end
   end
 
-  rectfill(0, 102, 127, 127, 0)
-  line(0, 102, 127, 102, c_acc)
-  print(sub(tr_shop(12), 1, 21), 6, 114, 6)
+  -- Scrollbar Material lateral (8 artículos)
+  rectfill(123, 21, 124, 93, c_pan)
+  local sb_y = 21 + flr((shop_scroll / 4) * 44)
+  rectfill(123, sb_y, 124, sb_y + 28, c_acc)
+
+  -- Bottom Dock Material con vista previa en vivo de la Ranita
+  rectfill(0, 100, 127, 127, c_pan)
+  line(0, 99, 127, 99, 0)
+  line(0, 100, 127, 100, c_acc)
+  print(sub(tr_shop(14), 1, 21), 6, 112, c_txt)
+
+  -- Cápsula circular para la mascota en vista previa
+  circfill(112, 113, 11, c_bg)
+  circ(112, 113, 11, c_acc)
 
   local prev_pet = pet_tipo
   local prev_vis = ranita_oculta
+  local prev_emo = emocion_actual
   pet_tipo = 0
   ranita_oculta = 0
-  dibujar_ranita(110, 108)
+  shop_preview_idx = shop_cursor
+  if shop_cursor == 7 then emocion_actual = 18 end
+  dibujar_ranita(107, 108)
+  shop_preview_idx = 0
+  emocion_actual = prev_emo
   pet_tipo = prev_pet
   ranita_oculta = prev_vis
 
+  -- Diálogo Modal Material Design de Confirmación con Previsualización
+  if shop_confirm then
+    local prc = shop_prc[shop_cursor] or 10
+    local puede = (monedas >= prc)
+    rectfill(14, 24, 113, 97, c_pan)
+    rect(14, 24, 113, 97, c_acc)
+    rect(15, 25, 112, 96, 7)
+
+    -- Cabecera del diálogo
+    rectfill(16, 26, 111, 36, c_acc)
+    print(sub(tr_shop(16), 1, 18), 20, 29, c_atxt)
+
+    -- Escenario de previsualización de la ranita
+    rectfill(22, 40, 52, 68, c_bg)
+    rect(22, 40, 52, 68, c_acc)
+    local p_pet = pet_tipo
+    local p_vis = ranita_oculta
+    local p_emo = emocion_actual
+    pet_tipo = 0
+    ranita_oculta = 0
+    shop_preview_idx = shop_cursor
+    if shop_cursor == 7 then emocion_actual = 18 end
+    dibujar_ranita(32, 49)
+    shop_preview_idx = 0
+    emocion_actual = p_emo
+    pet_tipo = p_pet
+    ranita_oculta = p_vis
+
+    -- Detalles del artículo y saldo
+    print(sub(shop_nom[shop_cursor] or "", 1, 11), 57, 42, 7)
+    print(prc .. "$", 57, 51, 10)
+    print("$" .. monedas, 57, 60, puede and 11 or 8)
+
+    -- Botones Material Pill (Sí / No)
+    local s_si = (shop_confirm_cur == 1)
+    local s_no = (shop_confirm_cur == 2)
+    rectfill(22, 76, 58, 88, s_si and (puede and 11 or 8) or c_bg)
+    print(tr(8), 34, 79, s_si and 0 or c_txt)
+    rectfill(68, 76, 104, 88, s_no and c_acc or c_bg)
+    print(tr(9), 80, 79, s_no and c_atxt or c_txt)
+  end
+
+  -- Modal Material de Selección de Juego (+20 Logros)
   if shop_sel_juego then
-    rectfill(10, 22, 117, 99, 0)
+    rectfill(10, 22, 117, 99, c_pan)
     rect(10, 22, 117, 99, c_acc)
     rectfill(12, 24, 115, 34, c_acc)
-    print(sub(tr_shop(11), 1, 18), 16, 26, c_atxt)
+    print(sub(tr_shop(13), 1, 18), 16, 26, c_atxt)
     local j_off = max(0, shop_j_cursor - 4)
     for slot = 1, 4 do
       local j = j_off + slot
@@ -3162,10 +3266,7 @@ function dibujar_tienda(c_bg, c_pan, c_txt, c_acc, c_atxt)
         local jy = 38 + (slot - 1) * 14
         local sel_j = (shop_j_cursor == j)
         local dx, _, pd = calc_fx(sel_j, j)
-        rectfill(14 + dx - pd, jy, 113 + dx + pd, jy + 12, sel_j and c_acc or c_pan)
-        if ui_estilo == 2 or ui_estilo == 4 or ui_estilo == 7 then
-          rect(14 + dx - pd, jy, 113 + dx + pd, jy + 12, sel_j and 7 or c_acc)
-        end
+        rectfill(14 + dx - pd, jy, 113 + dx + pd, jy + 12, sel_j and c_acc or c_bg)
         local tag_e = juegos_exp[j] and "[+20]" or "[12$]"
         if ui_zoom == 1 then
           local nom_j = texto_marquee(mis_juegos[j].nombre, 7, sel_j)
@@ -3338,18 +3439,19 @@ function dibujar_ranita(x, y)
     if emocion_actual == 4 then pset(hx + dir, ry + 7, 8) end
     return
   end
-  local eq_ojos = false
-  local eq_skin = false
+  local eq_vis = {false, false, false, false, false, false}
   if shop_eq then
-    for k = 1, 4 do
-      if k == 3 and shop_eq[k] then eq_ojos = true end
-      if k == 4 and shop_eq[k] then eq_skin = true end
+    for k = 1, 6 do
+      if shop_eq[k] then eq_vis[k] = true end
     end
   end
+  if shop_preview_idx and shop_preview_idx >= 1 and shop_preview_idx <= 6 then
+    eq_vis[shop_preview_idx] = true
+  end
 
-  local col_c1 = eq_skin and 9 or 3
-  local col_c2 = eq_skin and 10 or 11
-  local col_ojo = eq_ojos and 10 or 0
+  local col_c1 = eq_vis[#eq_vis] and 9 or 3
+  local col_c2 = eq_vis[#eq_vis] and 10 or 11
+  local col_ojo = eq_vis[#eq_vis - 1] and 10 or 0
 
   rectfill(x, ry + 2, x + 10, ry + 10, col_c1)
   rectfill(x + 1, ry + 3, x + 9, ry + 10, col_c2)
@@ -3444,16 +3546,22 @@ function dibujar_ranita(x, y)
     end
   end
 
-  if shop_eq then
-    for k = 1, 2 do
-      if shop_eq[k] then
-        if k == 1 then
-          rectfill(x + 1, ry - 2, x + 9, ry, 8)
-          line(x + 1, ry, x + 11, ry, 7)
-        else
-          rectfill(x, ry + 1, x + 10, ry + 3, 1)
-          line(x + 1, ry + 2, x + 9, ry + 2, 12)
-        end
+  for k = 1, 4 do
+    if eq_vis[k] then
+      if k == 1 then
+        rectfill(x + 1, ry - 2, x + 9, ry, 8)
+        line(x + 1, ry, x + 11, ry, 7)
+      elseif k == 2 then
+        rectfill(x, ry + 1, x + 10, ry + 3, 1)
+        line(x + 1, ry + 2, x + 9, ry + 2, 12)
+      elseif k == 3 then
+        line(x + 3, ry, x + 7, ry, 10)
+        pset(x + 3, ry - 1, 10) pset(x + 5, ry - 2, 10) pset(x + 7, ry - 1, 10)
+        pset(x + 5, ry, 8)
+      elseif k == 4 then
+        rectfill(x + 3, ry + 9, x + 4, ry + 10, 8)
+        rectfill(x + 6, ry + 9, x + 7, ry + 10, 8)
+        pset(x + 5, ry + 9, 14)
       end
     end
   end
