@@ -2,7 +2,7 @@ pico-8 cartridge // http://pico-8.com
 version 42
 __lua__
 -- =========================================================
--- proyecto: counter games xtree [v0.14]
+-- proyecto: counter games xtree [v0.15]
 -- nucleo: picante8 libretro (mips ultra-compatible)
 -- parte 1a: utilidades base, 18 idiomas y paletas
 -- =========================================================
@@ -29,7 +29,7 @@ end
 
 function _init()
   app_nombre = "counter games xtree"
-  app_ver = "v0.14"
+  app_ver = "v0.15"
   estado = 0
   estado_prev = 2
   trans_t = 0
@@ -217,24 +217,24 @@ function _init()
   end
  
   shop_lang_raw = {
-    "tienda:|gorra|gafas|corona|mono|ojos oro|ranita oro|+3 emoc.|+20 logros|equipado!|comprado!|falta $:|elige juego|a:ver b:volver|sin memoria!|comprar?",
-    "shop:|cap|shades|crown|bow tie|gold eyes|gold frog|+3 emotes|+20 slots|equipped!|purchased!|need $:|select game|a:view b:back|low mem!|buy item?",
-    "sklep:|czapka|okulary|korona|mucha|zlote oczy|zlota zaba|+3 emocje|+20 slotow|zalozone!|kupiono!|brak $:|wybierz gre|a:ok b:wroc|brak pam.!|kupic?",
-    "magazin:|kepka|ochki|korona|bant|zol. glaza|zol. zhaba|+3 emocii|+20 slotov|nadeto!|kupleno!|nuzhno $:|vybor igry|a:ok b:nazad|net pam.!|kupit?",
-    "loja:|bone|oculos|coroa|gravata|olhos ouro|sapo ouro|+3 emocoes|+20 slots|equipado!|comprado!|falta $:|escolher jogo|a:ver b:voltar|sem mem.!|comprar?",
-    "negozio:|cappello|occhiali|corona|papillon|occhi oro|rana oro|+3 emozioni|+20 slot|equipagg.!|comprato!|serve $:|scegli gioco|a:vedi b:ind.|mem. piena!|comprare?",
-    "boutique:|casquette|lunettes|couronne|noeud|yeux or|gren. or|+3 emotes|+20 slots|equipe!|achete!|manque $:|choisir jeu|a:voir b:retour|mem. pleine!|acheter?",
-    "shoppu:|boushi|megane|oukan|ribon|kin no me|kin kaeru|+3 kanjou|+20 waku|soubi!|kounyuu!|tarinai $:|geemu sentaku|a:miru b:modoru|memori fusoku!|kaimasu ka?",
-    "shangdian:|maozi|yanjing|huangguan|lingjie|jin yan|jin wa|+3 biaoqing|+20 cao|yi zhuangbei!|yi goumai!|xuyao $:|xuanze youxi|a:kan b:fanhui|neicun man!|goumai ma?",
-    "sangjeom:|moja|angyeong|wanggwan|nabi|geum nun|geum gaeguri|+3 gamjeong|+20 seullot|jangchak!|gumae!|bujok $:|geim seontaek|a:bogi b:dwiro|memori bujok!|gumae?",
-    "magaza:|sapka|gozluk|tac|papyon|altin goz|altin kurb.|+3 duygu|+20 slot|takildi!|alindi!|gerek $:|oyun sec|a:bak b:geri|bellek dolu!|alinsin mi?",
-    "laden:|mutze|brille|krone|fliege|goldaugen|goldfrosch|+3 gefuhle|+20 platze|ausgerustet!|gekauft!|fehlt $:|spiel wahlen|a:ok b:zuruck|speicher voll!|kaufen?",
-    "matjar:|qubaa|nazzara|taj|rabta|uyun dhahab|difda dhahab|+3 mashair|+20 khana|mujahhaz!|mushtara!|yahtaj $:|ikhtar luba|a:ard b:ruju|dhakira mum.!|shira?",
-    "dukan:|topi|chashma|taj|bow|sunehri aankh|sunehri mendhak|+3 bhav|+20 jagah|lagaya!|kharida!|chahiye $:|khel chune|a:dekhe b:wapas|memori bhari!|kharide?",
-    "winkel:|pet|bril|kroon|strik|goudogen|goudkikker|+3 emoties|+20 vakken|uitgerust!|gekocht!|nodig $:|kies spel|a:bekijk b:terug|geheug. vol!|kopen?",
-    "butik:|keps|glasogon|krona|fluga|guldgon|guldgroda|+3 kanslor|+20 platser|utrustad!|kopt!|behover $:|valj spel|a:visa b:tillbaka|minne fullt!|kopa?",
-    "toko:|topi|kacamata|mahkota|dasi kupu|mata emas|katak emas|+3 emosi|+20 slot|dipakai!|dibeli!|kurang $:|pilih game|a:lihat b:kembali|memori penuh!|beli?",
-    "cua hang:|mu|kinh|vuong mien|no|mat vang|ech vang|+3 cam xuc|+20 o|da trang bi!|da mua!|thieu $:|chon game|a:xem b:quay lai|day bo nho!|mua?"
+    "tienda:|gorra|gafas|corona|mono|ojos oro|ranita oro|+3 emoc.|+20 logros|tiempo juego|ui movil pro|equipado!|comprado!|falta $:|elige juego|a:ver b:volver|sin memoria!|comprar?",
+    "shop:|cap|shades|crown|bow tie|gold eyes|gold frog|+3 emotes|+20 slots|game timer|mobile ui pro|equipped!|purchased!|need $:|select game|a:view b:back|low mem!|buy item?",
+    "sklep:|czapka|okulary|korona|mucha|zlote oczy|zlota zaba|+3 emocje|+20 slotow|czas gry|ui mobilne|zalozone!|kupiono!|brak $:|wybierz gre|a:ok b:wroc|brak pam.!|kupic?",
+    "magazin:|kepka|ochki|korona|bant|zol. glaza|zol. zhaba|+3 emocii|+20 slotov|tajmer igry|mobil. ui|nadeto!|kupleno!|nuzhno $:|vybor igry|a:ok b:nazad|net pam.!|kupit?",
+    "loja:|bone|oculos|coroa|gravata|olhos ouro|sapo ouro|+3 emocoes|+20 slots|tempo jogo|ui movel pro|equipado!|comprado!|falta $:|escolher jogo|a:ver b:voltar|sem mem.!|comprar?",
+    "negozio:|cappello|occhiali|corona|papillon|occhi oro|rana oro|+3 emozioni|+20 slot|timer gioco|ui mobile|equipagg.!|comprato!|serve $:|scegli gioco|a:vedi b:ind.|mem. piena!|comprare?",
+    "boutique:|casquette|lunettes|couronne|noeud|yeux or|gren. or|+3 emotes|+20 slots|chrono jeu|ui mobile pro|equipe!|achete!|manque $:|choisir jeu|a:voir b:retour|mem. pleine!|acheter?",
+    "shoppu:|boushi|megane|oukan|ribon|kin no me|kin kaeru|+3 kanjou|+20 waku|taimaa|sumaho ui|soubi!|kounyuu!|tarinai $:|geemu sentaku|a:miru b:modoru|memori fusoku!|kaimasu ka?",
+    "shangdian:|maozi|yanjing|huangguan|lingjie|jin yan|jin wa|+3 biaoqing|+20 cao|jishiqi|shouji ui|yi zhuangbei!|yi goumai!|xuyao $:|xuanze youxi|a:kan b:fanhui|neicun man!|goumai ma?",
+    "sangjeom:|moja|angyeong|wanggwan|nabi|geum nun|geum gaeguri|+3 gamjeong|+20 seullot|taimeo|mobail ui|jangchak!|gumae!|bujok $:|geim seontaek|a:bogi b:dwiro|memori bujok!|gumae?",
+    "magaza:|sapka|gozluk|tac|papyon|altin goz|altin kurb.|+3 duygu|+20 slot|oyun suresi|mobil ui|takildi!|alindi!|gerek $:|oyun sec|a:bak b:geri|bellek dolu!|alinsin mi?",
+    "laden:|mutze|brille|krone|fliege|goldaugen|goldfrosch|+3 gefuhle|+20 platze|spielzeit|mobil ui pro|ausgerustet!|gekauft!|fehlt $:|spiel wahlen|a:ok b:zuruck|speicher voll!|kaufen?",
+    "matjar:|qubaa|nazzara|taj|rabta|uyun dhahab|difda dhahab|+3 mashair|+20 khana|muaqqit|wajihat pro|mujahhaz!|mushtara!|yahtaj $:|ikhtar luba|a:ard b:ruju|dhakira mum.!|shira?",
+    "dukan:|topi|chashma|taj|bow|sunehri aankh|sunehri mendhak|+3 bhav|+20 jagah|samay|mobile ui|lagaya!|kharida!|chahiye $:|khel chune|a:dekhe b:wapas|memori bhari!|kharide?",
+    "winkel:|pet|bril|kroon|strik|goudogen|goudkikker|+3 emoties|+20 vakken|speeltijd|mobiel ui|uitgerust!|gekocht!|nodig $:|kies spel|a:bekijk b:terug|geheug. vol!|kopen?",
+    "butik:|keps|glasogon|krona|fluga|guldgon|guldgroda|+3 kanslor|+20 platser|speltid|mobil ui|utrustad!|kopt!|behover $:|valj spel|a:visa b:tillbaka|minne fullt!|kopa?",
+    "toko:|topi|kacamata|mahkota|dasi kupu|mata emas|katak emas|+3 emosi|+20 slot|waktu main|ui seluler|dipakai!|dibeli!|kurang $:|pilih game|a:lihat b:kembali|memori penuh!|beli?",
+    "cua hang:|mu|kinh|vuong mien|no|mat vang|ech vang|+3 cam xuc|+20 o|thoi gian|ui di dong|da trang bi!|da mua!|thieu $:|chon game|a:xem b:quay lai|day bo nho!|mua?"
   }
   shop_lang = {}
   for l = 1, 18 do
@@ -427,11 +427,15 @@ function _init()
   confirm_mem_cursor = 2
   shop_cursor = 1
   shop_scroll = 0
-  shop_own = {false, false, false, false, false, false, false, false}
+  shop_own = {false, false, false, false, false, false, false, false, false, false}
   shop_eq = {false, false, false, false, false, false}
   shop_confirm = false
   shop_confirm_cur = 1
   shop_preview_idx = 0
+  timer_owned = false
+  mat_owned = false
+  tiempo_juego = {0, 0, 0, 0, 0, 0, 0, 0}
+  timer_frames = 0
   shop_sel_juego = false
   shop_j_cursor = 1
   ui_fx = 1
@@ -559,7 +563,8 @@ function aplicar_cambio_memoria(nuevo_modo)
 end
 
 function guardar_datos()
-  local cfg0 = 1000 + idioma + (tema_idx * 32) + (ui_estilo * 1024) + (modo_animo * 8192)
+  local est_base = (ui_estilo == 8) and 1 or ui_estilo
+  local cfg0 = 1000 + idioma + (tema_idx * 32) + (est_base * 1024) + (modo_animo * 8192)
   local sub0 = emocion_fija + (tema_auto_juego * 32) + (ranita_oculta * 64) + (ui_zoom * 128)
   dset(0, cfg0 + (sub0 / 256))
 
@@ -575,6 +580,8 @@ function guardar_datos()
   dset(3, empaquetar_4ch(sub(nu, 5, 8)))
   dset(4, empaquetar_4ch(sub(nu, 9, 12)))
 
+  local max_slot_j = timer_owned and 56 or 60
+
   if mem_ext == 1 then
     dset(1, b_pack + (ui_fx / 8))
     local slot = 13
@@ -588,14 +595,14 @@ function guardar_datos()
         else
           dset(4 + j, -empaquetar_4ch(sub(g.nombre, 1, 4)))
         end
-        if (not g.id_juego or g.id_juego == 0) and slot <= 59 then
+        if (not g.id_juego or g.id_juego == 0) and slot <= max_slot_j - 1 then
           dset(slot, n_cats)
           slot = slot + 1
           dset(slot, empaquetar_4ch(sub(g.nombre, 5, 8)))
           slot = slot + 1
         end
         local c = 1
-        while c <= n_cats and slot <= 60 do
+        while c <= n_cats and slot <= max_slot_j do
           local v1 = min(max(flr(g.vals[c] or 0), 0), 255)
           local v2 = (c + 1 <= n_cats) and min(max(flr(g.vals[c + 1] or 0), 0), 255) or 0
           local v3 = (c + 2 <= n_cats) and min(max(flr(g.vals[c + 2] or 0), 0), 255) or 0
@@ -634,7 +641,7 @@ function guardar_datos()
     end
 
     local h_idx = 1
-    while h_idx <= #hi_list and slot <= 60 do
+    while h_idx <= #hi_list and slot <= max_slot_j do
       local raw1 = hi_list[h_idx] or 0
       local idx1 = raw1 % 256
       local hi1 = min(flr(raw1 / 256), 15)
@@ -643,7 +650,7 @@ function guardar_datos()
       h_idx = h_idx + 1
     end
 
-    while slot <= 60 do
+    while slot <= max_slot_j do
       dset(slot, 0)
       slot = slot + 1
     end
@@ -667,14 +674,14 @@ function guardar_datos()
       local g = mis_juegos[j]
       if g then
         local n_cats = min(#g.cats, 20)
-        if (not g.id_juego or g.id_juego == 0) and slot <= 59 then
+        if (not g.id_juego or g.id_juego == 0) and slot <= max_slot_j - 1 then
           dset(slot, n_cats)
           slot = slot + 1
           dset(slot, empaquetar_4ch(sub(g.nombre, 5, 8)))
           slot = slot + 1
         end
         for c = 1, n_cats do
-          if slot <= 60 then
+          if slot <= max_slot_j then
             local cid = min(max(g.cats[c] or 1, 1), 60)
             local cval = min(max(flr(g.vals[c] or 0), 0), 32760)
             dset(slot, cval + (cid / 64))
@@ -683,9 +690,19 @@ function guardar_datos()
         end
       end
     end
-    while slot <= 60 do
+    while slot <= max_slot_j do
       dset(slot, 0)
       slot = slot + 1
+    end
+  end
+
+  if timer_owned then
+    for p = 1, 4 do
+      local t1 = min(max(flr(tiempo_juego[(p * 2) - 1] or 0), 0), 999)
+      local t2 = min(max(flr(tiempo_juego[p * 2] or 0), 0), 999)
+      local ent_t = (t1 % 128) + ((t2 % 128) * 128)
+      local dec_t = (flr(t1 / 128) + (flr(t2 / 128) * 8)) / 64
+      dset(56 + p, ent_t + dec_t)
     end
   end
 
@@ -705,7 +722,9 @@ function guardar_datos()
     m61 = m61 * 2
   end
   dset(61, 1000 + min(max(flr(monedas), 0), 999) + s61 + (dec61 / 64))
-  dset(62, flr(uso_frames) + (mask_exp / 256))
+
+  local dec62 = mask_exp + (timer_owned and 256 or 0) + (mat_owned and 512 or 0) + ((ui_estilo == 8) and 1024 or 0)
+  dset(62, min(flr(uso_frames), 8191) + (dec62 / 2048))
 
   local u_ent = 0
   local u_mult = 1
@@ -723,8 +742,9 @@ function guardar_datos()
     if shop_eq[k] then s63 = s63 + m63 end
     m63 = m63 * 2
   end
-  if shop_own[#shop_own - 1] then s63 = s63 + m63 end
-  dset(63, u_ent + ((u4 + s63) / 16384))
+  local idx_emo = #shop_own - 3
+  if shop_own[idx_emo] then s63 = s63 + 512 end
+  dset(63, u_ent + ((u4 + s63) / 1024))
 end
 
 
@@ -765,14 +785,19 @@ function cargar_datos()
       end
     end
 
-    shop_own = {false, false, false, false, false, false, false, false}
+    shop_own = {false, false, false, false, false, false, false, false, false, false}
     shop_eq = {false, false, false, false, false, false}
 
     local v61 = dget(61) or 0
     local ent61 = flr(v61)
     local v62 = dget(62) or 0
     uso_frames = max(0, flr(v62))
-    local mask_exp = 0
+    local dec62 = flr((v62 - uso_frames) * 2048 + 0.5)
+    local mask_exp = dec62 % 256
+    timer_owned = (flr(dec62 / 256) % 2) == 1
+    mat_owned = (flr(dec62 / 512) % 2) == 1
+    local est8_act = (flr(dec62 / 1024) % 2) == 1
+
     if ent61 >= 1000 then
       local b61 = ent61 - 1000
       monedas = min(max(b61 % 2048, 0), 999)
@@ -786,12 +811,35 @@ function cargar_datos()
       local dec61 = flr((v61 - ent61) * 64 + 0.5)
       mem_ext = flr(dec61 / 4) % 2
       pet_tipo = flr(dec61 / 16) % 4
-      mask_exp = flr((v62 - uso_frames) * 256 + 0.5)
       if mask_exp == 0 then mask_exp = dec61 % 4 end
     else
       monedas = 20
       pet_tipo = 0
       mem_ext = 0
+    end
+
+    local v63 = dget(63) or 0
+    local ent63 = flr(v63)
+    local dec63 = flr((v63 - ent63) * 1024 + 0.5)
+    local u4 = dec63 % 24
+    local tmp63 = flr(dec63 / 32)
+    for k = 3, 6 do
+      shop_own[k] = (tmp63 % 2) == 1
+      tmp63 = flr(tmp63 / 2)
+      shop_eq[k] = (tmp63 % 2) == 1
+      tmp63 = flr(tmp63 / 2)
+    end
+    local idx_emo = #shop_own - 3
+    local idx_tmr = #shop_own - 1
+    local idx_mat = #shop_own
+    shop_own[idx_emo] = (tmp63 % 2) == 1
+    shop_own[idx_tmr] = timer_owned
+    shop_own[idx_mat] = mat_owned
+
+    if mat_owned and est8_act then
+      ui_estilo = 8
+    elseif not mat_owned and ui_estilo == 8 then
+      ui_estilo = 1
     end
 
     juegos_exp = {}
@@ -804,6 +852,18 @@ function cargar_datos()
     local nu = desempaquetar_4ch(dget(2)) .. desempaquetar_4ch(dget(3)) .. desempaquetar_4ch(dget(4))
     nu = limpiar_espacios_der(nu)
     nombre_usuario = (#nu > 0) and nu or "gamer"
+
+    local max_slot_j = timer_owned and 56 or 60
+    tiempo_juego = {0, 0, 0, 0, 0, 0, 0, 0}
+    if timer_owned then
+      for p = 1, 4 do
+        local st = dget(56 + p) or 0
+        local ent_t = flr(st)
+        local dec_t = flr((st - ent_t) * 64 + 0.5)
+        tiempo_juego[(p * 2) - 1] = (ent_t % 128) + ((dec_t % 8) * 128)
+        tiempo_juego[p * 2] = flr(ent_t / 128) + (flr(dec_t / 8) * 128)
+      end
+    end
 
     mis_juegos = {}
     if mem_ext == 1 then
@@ -822,7 +882,7 @@ function cargar_datos()
           else
             local p1 = limpiar_espacios_der(desempaquetar_4ch(-vj))
             local p2 = ""
-            if slot <= 59 then
+            if slot <= max_slot_j - 1 then
               n_cats = min(max(flr(dget(slot) or 7), 1), 20)
               slot = slot + 1
               p2 = limpiar_espacios_der(desempaquetar_4ch(dget(slot) or 0))
@@ -833,7 +893,7 @@ function cargar_datos()
           g.cats = {}
           g.vals = {}
           local c = 1
-          while c <= n_cats and slot <= 60 do
+          while c <= n_cats and slot <= max_slot_j do
             local sc = dget(slot) or 0
             slot = slot + 1
             local ent_p = flr(sc)
@@ -877,7 +937,7 @@ function cargar_datos()
         end
       end
 
-      while slot <= 60 do
+      while slot <= max_slot_j do
         local sc = dget(slot) or 0
         slot = slot + 1
         if sc > 0 then
@@ -907,7 +967,7 @@ function cargar_datos()
           g.cats = {}
           g.vals = {}
           for c = 1, n_cats do
-            if slot <= 60 then
+            if slot <= max_slot_j then
               local sc = dget(slot) or 0
               slot = slot + 1
               local cval = flr(sc)
@@ -922,7 +982,7 @@ function cargar_datos()
           local p1 = limpiar_espacios_der(desempaquetar_4ch(-vj))
           local n_cats = 7
           local p2 = ""
-          if slot <= 59 then
+          if slot <= max_slot_j - 1 then
             n_cats = min(max(flr(dget(slot) or 7), 1), 20)
             slot = slot + 1
             p2 = limpiar_espacios_der(desempaquetar_4ch(dget(slot) or 0))
@@ -932,7 +992,7 @@ function cargar_datos()
           g.cats = {}
           g.vals = {}
           for c = 1, n_cats do
-            if slot <= 60 then
+            if slot <= max_slot_j then
               local sc = dget(slot) or 0
               slot = slot + 1
               local cval = flr(sc)
@@ -947,18 +1007,6 @@ function cargar_datos()
       end
     end
 
-    local v63 = dget(63) or 0
-    local ent63 = flr(v63)
-    local dec63 = flr((v63 - ent63) * 16384 + 0.5)
-    local u4 = dec63 % 24
-    local tmp63 = flr(dec63 / 32)
-    for k = 3, 6 do
-      shop_own[k] = (tmp63 % 2) == 1
-      tmp63 = flr(tmp63 / 2)
-      shop_eq[k] = (tmp63 % 2) == 1
-      tmp63 = flr(tmp63 / 2)
-    end
-    shop_own[#shop_own - 1] = (tmp63 % 2) == 1
     ultimo_cat_inc = {
       ent63 % 24,
       flr(ent63 / 24) % 24,
@@ -972,7 +1020,10 @@ function cargar_datos()
     pet_tipo = 0
     uso_frames = 0
     mem_ext = 0
-    shop_own = {false, false, false, false, false, false, false, false}
+    timer_owned = false
+    mat_owned = false
+    tiempo_juego = {0, 0, 0, 0, 0, 0, 0, 0}
+    shop_own = {false, false, false, false, false, false, false, false, false, false}
     shop_eq = {false, false, false, false, false, false}
     juegos_exp = {false, false, false, false, false, false, false, false}
     ultimo_cat_inc = {0, 0, 0, 0, 0, 0, 0, 0}
@@ -1169,6 +1220,7 @@ end
 -- =========================================================
 
 function calc_mem_libre()
+  local res_timer = timer_owned and 4 or 0
   if mem_ext == 0 then
     local slots_usados = 0
     for j = 1, #mis_juegos do
@@ -1176,7 +1228,7 @@ function calc_mem_libre()
       if not g.id_juego or g.id_juego == 0 then slots_usados = slots_usados + 2 end
       slots_usados = slots_usados + #g.cats
     end
-    local libres = max(0, 52 - slots_usados)
+    local libres = max(0, (52 - res_timer) - slots_usados)
     return libres, max(0, min(4 - #mis_juegos, flr(libres / 12))), 4
   end
 
@@ -1205,11 +1257,12 @@ function calc_mem_libre()
     end
   end
   slots_usados = slots_usados + extras_hi
-  local slots_libres = max(0, 48 - slots_usados)
+  local slots_libres = max(0, (48 - res_timer) - slots_usados)
   local cats_libres = slots_libres * 3
   local juegos_disp = min(8 - #mis_juegos, flr(cats_libres / 12))
   return cats_libres, max(0, juegos_disp), 8
 end
+
 
 
 function actualizar_menu_principal()
@@ -1624,6 +1677,15 @@ function actualizar_categorias_juego()
   local g = mis_juegos[juego_activo]
   if not g then cambiar_estado(2) return end
 
+  if timer_owned then
+    timer_frames = timer_frames + 1
+    if timer_frames >= 3600 then
+      timer_frames = 0
+      tiempo_juego[juego_activo] = min((tiempo_juego[juego_activo] or 0) + 1, 999)
+      guardar_datos()
+    end
+  end
+
   if confirm_neg_abierta then
     if btnp(0) or btnp(1) or btnp(2) or btnp(3) then
       confirm_neg_cursor = (confirm_neg_cursor == 1) and 2 or 1
@@ -1686,6 +1748,7 @@ function actualizar_categorias_juego()
   local b_salir = btn_cfg[k4] or 0
   if btnp(b_salir) then
     negativo_habilitado = false
+    if timer_owned then guardar_datos() end
     cambiar_estado(2)
     return
   end
@@ -1712,7 +1775,7 @@ function actualizar_categorias_juego()
       if mem_ext == 1 and (val_act == 3 or val_act == 63) then
         local cats_lib, _, _ = calc_mem_libre()
         if cats_lib < 3 then
-          mostrar_aviso(tr_shop(13), 40)
+          mostrar_aviso(tr_shop(17), 40)
           return
         end
       end
@@ -1741,6 +1804,7 @@ function actualizar_categorias_juego()
     end
   end
 end
+
 
 
 function actualizar_opciones()
@@ -2048,7 +2112,7 @@ function dibujar_selector_idioma()
   cls(0)
   rect(2, 2, 125, 125, 12)
   rectfill(4, 4, 123, 14, 1)
-  print("counter games xtree v0.14", 12, 7, 7)
+  print("counter games xtree v0.15", 12, 7, 7)
 
   local ini = max(1, min(idioma - 5, 18 - 10))
   for i = ini, min(18, ini + 10) do
@@ -2118,24 +2182,42 @@ function dibujar_menu_principal(c_bg, c_pan, c_txt, c_acc, c_atxt, idx_t_act, ge
   cls(c_bg)
   dibujar_cabecera_hud(c_pan, c_txt, c_acc, idx_t_act)
 
-  local dx0, _, p0 = calc_fx(juego_sel == 0, 0)
-  if juego_sel == 0 then
-    rectfill(4 + dx0 - p0, 18, 86 + dx0 + p0, 27, c_acc)
-    print("> [" .. tr(6) .. "]", 7 + dx0, 20, c_atxt)
-  else
-    rect(4, 18, 86, 27, c_pan)
-    print("  [" .. tr(6) .. "]", 7, 20, c_txt)
-  end
-
   local cats_lib, j_disp, max_j = calc_mem_libre()
+  local dx0, _, p0 = calc_fx(juego_sel == 0, 0)
   local dx1, _, p1 = calc_fx(juego_sel == 1, 1)
   local lbl_add = "[+] " .. sub(tr(3), 1, 10) .. " (" .. #mis_juegos .. "/" .. max_j .. " +" .. j_disp .. ")"
-  if juego_sel == 1 then
-    rectfill(4 + dx1 - p1, 30, 123 + dx1 + p1, 40, c_acc)
-    print("> " .. lbl_add, 7 + dx1, 32, c_atxt)
+
+  if ui_estilo == 8 then
+    local x0a, x0b = 5 + dx0 - p0, 86 + dx0 + p0
+    line(x0a + 1, 28, x0b - 1, 28, 0)
+    rectfill(x0a, 18, x0b, 27, (juego_sel == 0) and c_acc or c_pan)
+    pset(x0a, 18, c_bg) pset(x0b, 18, c_bg)
+    pset(x0a, 27, c_bg) pset(x0b, 27, c_bg)
+    print((juego_sel == 0 and "> " or "  ") .. tr(6), x0a + 3, 20, (juego_sel == 0) and c_atxt or c_txt)
+
+    local x1a, x1b = 5 + dx1 - p1, 122 + dx1 + p1
+    line(x1a + 1, 41, x1b - 1, 41, 0)
+    rectfill(x1a, 30, x1b, 40, (juego_sel == 1) and c_acc or c_pan)
+    if juego_sel != 1 then rect(x1a, 30, x1b, 40, c_acc) end
+    pset(x1a, 30, c_bg) pset(x1b, 30, c_bg)
+    pset(x1a, 40, c_bg) pset(x1b, 40, c_bg)
+    print((juego_sel == 1 and "> " or "  ") .. lbl_add, x1a + 3, 33, (juego_sel == 1) and c_atxt or 11)
   else
-    rect(4, 30, 123, 40, c_acc)
-    print("  " .. lbl_add, 7, 32, 11)
+    if juego_sel == 0 then
+      rectfill(4 + dx0 - p0, 18, 86 + dx0 + p0, 27, c_acc)
+      print("> [" .. tr(6) .. "]", 7 + dx0, 20, c_atxt)
+    else
+      rect(4, 18, 86, 27, c_pan)
+      print("  [" .. tr(6) .. "]", 7, 20, c_txt)
+    end
+
+    if juego_sel == 1 then
+      rectfill(4 + dx1 - p1, 30, 123 + dx1 + p1, 40, c_acc)
+      print("> " .. lbl_add, 7 + dx1, 32, c_atxt)
+    else
+      rect(4, 30, 123, 40, c_acc)
+      print("  " .. lbl_add, 7, 32, 11)
+    end
   end
 
   if #mis_juegos == 0 then
@@ -2225,7 +2307,6 @@ function dibujar_menu_principal(c_bg, c_pan, c_txt, c_acc, c_atxt, idx_t_act, ge
           print(sub(tr(20), 1, 21), 30 + dx, 99, 11)
         end
       end
-
     elseif ui_estilo == 5 then
       local idx_g = max(1, juego_sel - 1)
       local g_act = mis_juegos[idx_g]
@@ -2303,6 +2384,61 @@ function dibujar_menu_principal(c_bg, c_pan, c_txt, c_acc, c_atxt, idx_t_act, ge
         end
       end
 
+    elseif ui_estilo == 8 then
+      local vis_m = (ui_zoom == 1) and 2 or 3
+      local h_card = (ui_zoom == 1) and 30 or 20
+      local sep_y = (ui_zoom == 1) and 33 or 22
+      for slot = 1, vis_m do
+        local i = juego_scroll + slot
+        if i <= #mis_juegos then
+          local ly = 44 + (slot - 1) * sep_y
+          local sel = (juego_sel == i + 1)
+          local dx, _, pd = calc_fx(sel, i + 1)
+          local x1 = 5 + dx - pd
+          local x2 = 122 + dx + pd
+          local y2 = ly + h_card
+          local gen_i = genero_de_juego(mis_juegos[i])
+          local tot_pts = 0
+          for v = 1, #mis_juegos[i].vals do tot_pts = tot_pts + mis_juegos[i].vals[v] end
+
+          line(x1 + 2, y2 + 1, x2 - 2, y2 + 1, 0)
+          local c_card = sel and c_acc or c_pan
+          rectfill(x1 + 1, ly, x2 - 1, y2, c_card)
+          line(x1, ly + 1, x1, y2 - 1, c_card)
+          line(x2, ly + 1, x2, y2 - 1, c_card)
+          if sel then
+            rect(x1 + 1, ly, x2 - 1, y2, 7)
+            pset(x1 + 1, ly, c_bg) pset(x2 - 1, ly, c_bg)
+            pset(x1 + 1, y2, c_bg) pset(x2 - 1, y2, c_bg)
+          end
+
+          if ui_zoom == 1 then
+            dibujar_portada_aislada(x1 + 4, ly + 6, gen_i, c_acc, c_txt)
+            local nom_m = texto_marquee(mis_juegos[i].nombre, 9, sel)
+            print("\^w" .. nom_m, x1 + 24, ly + 5, sel and c_atxt or 7)
+            local sub_s = #mis_juegos[i].cats .. " cat"
+            if timer_owned then
+              local mins = tiempo_juego[i] or 0
+              sub_s = sub_s .. "  " .. ((mins >= 60) and (flr(mins / 60) .. "h" .. (mins % 60) .. "m") or (mins .. "m"))
+            end
+            print(sub_s, x1 + 24, ly + 19, sel and c_atxt or 11)
+          else
+            rectfill(x1 + 3, ly + 3, x1 + 5, y2 - 3, sel and 7 or 11)
+            local chip_s = tostr(tot_pts)
+            if timer_owned then
+              local mins = tiempo_juego[i] or 0
+              chip_s = (mins >= 60) and (flr(mins / 60) .. "h" .. (mins % 60) .. "m") or (mins .. "m")
+            end
+            local cw = #chip_s * 4 + 6
+            rectfill(x2 - 3 - cw, ly + 4, x2 - 4, ly + 15, sel and c_pan or c_bg)
+            print(chip_s, x2 - cw, ly + 7, sel and 7 or 11)
+            local nom_m = texto_marquee(mis_juegos[i].nombre, 13, sel)
+            print(nom_m, x1 + 9, ly + 4, sel and c_atxt or 7)
+            print(#mis_juegos[i].cats .. " " .. sub(tr(5), 1, 9), x1 + 9, ly + 12, sel and c_atxt or c_txt)
+          end
+        end
+      end
+
     else
       for slot = 1, 4 do
         local i = juego_scroll + slot
@@ -2333,7 +2469,6 @@ function dibujar_menu_principal(c_bg, c_pan, c_txt, c_acc, c_atxt, idx_t_act, ge
   print(tr(20), 3, 118, 6)
   dibujar_ranita(112, 114)
 end
-
 
 
 -- =========================================================
@@ -2732,6 +2867,55 @@ function dibujar_categorias_juego(c_bg, c_pan, c_txt, c_acc, c_atxt, idx_t_act, 
     end
     clip()
 
+  elseif ui_estilo == 8 then
+    clip(0, 36, 127, 74)
+    local off_y = flr(cat_anim_y)
+    if ui_zoom == 1 then
+      local idx = max(1, cat_cursor)
+      if idx <= #g.cats then
+        local cy = 38 + off_y
+        local sel = (cat_cursor == idx)
+        local cnom = sub(cat_tr(g.cats[idx]), 1, 13)
+        local val_n = g.vals[idx] or 0
+        local cval = tostr(val_n)
+        line(8, cy + 69, 119, cy + 69, 0)
+        rectfill(7, cy, 120, cy + 68, sel and c_acc or c_pan)
+        line(6, cy + 1, 6, cy + 67, sel and c_acc or c_pan)
+        line(121, cy + 1, 121, cy + 67, sel and c_acc or c_pan)
+        rectfill(11, cy + 5, 116, cy + 19, sel and c_pan or c_bg)
+        print("\^w" .. cnom, 14, cy + 8, sel and 7 or c_txt)
+        local esc = (#cval >= 5) and 2 or 3
+        dibujar_num_grande(cval, 64 - flr((#cval * esc * 4) / 2), cy + 28, sel and c_atxt or 10, esc)
+        local pct = min(102, (val_n % 26) * 4)
+        rectfill(13, cy + 58, 114, cy + 62, c_bg)
+        if pct > 0 then rectfill(13, cy + 58, 13 + pct, cy + 62, sel and 7 or 11) end
+      end
+    else
+      for slot = 0, 3 do
+        local idx = cat_scroll + slot
+        if idx >= 1 and idx <= #g.cats then
+          local cy = 38 + (slot - 1) * 35 + off_y
+          local sel = (cat_cursor == idx)
+          local cnom = sub(cat_tr(g.cats[idx]), 1, 11)
+          local val_n = g.vals[idx] or 0
+          local cval = tostr(val_n)
+          line(8, cy + 33, 119, cy + 33, 0)
+          rectfill(7, cy, 120, cy + 32, sel and c_acc or c_pan)
+          line(6, cy + 1, 6, cy + 31, sel and c_acc or c_pan)
+          line(121, cy + 1, 121, cy + 31, sel and c_acc or c_pan)
+          rectfill(9, cy + 4, 11, cy + 28, sel and 7 or 11)
+          print(cnom, 15, cy + 5, sel and c_atxt or c_txt)
+          local pw = min(52, (val_n % 14) * 4)
+          rectfill(15, cy + 22, 67, cy + 25, c_bg)
+          if pw > 0 then rectfill(15, cy + 22, 15 + pw, cy + 25, sel and 7 or 11) end
+          local cw = #cval * 8 + 6
+          rectfill(117 - cw, cy + 7, 117, cy + 25, sel and c_pan or c_bg)
+          dibujar_num_grande(cval, 114 - (#cval * 8), cy + 10, sel and 7 or 10, 2)
+        end
+      end
+    end
+    clip()
+
   else
     for slot = 1, 5 do
       local idx = cat_scroll + slot
@@ -2762,6 +2946,15 @@ function dibujar_categorias_juego(c_bg, c_pan, c_txt, c_acc, c_atxt, idx_t_act, 
   print(neg_tag, 3, 121, negativo_habilitado and 8 or 5)
   dibujar_ranita(112, 113)
 
+  if timer_owned then
+    local mins = tiempo_juego[juego_activo] or 0
+    local t_str = (mins >= 60) and (flr(mins / 60) .. "h" .. (mins % 60) .. "m") or (mins .. "m")
+    circ(88, 118, 3, 11)
+    line(88, 118, 88, 116, 7)
+    line(88, 118, 90, 118, 10)
+    print(t_str, 94, 116, 11)
+  end
+
   if confirm_neg_abierta then
     rectfill(12, 36, 115, 92, 0)
     rect(12, 36, 115, 92, 8)
@@ -2785,10 +2978,22 @@ end
 
 function dibujar_opciones(c_bg, c_pan, c_txt, c_acc, c_atxt, idx_t_act)
   cls(c_bg)
-  rectfill(0, 0, 127, 13, c_pan)
-  line(0, 13, 127, 13, c_acc)
-  print(tr(6) .. " [" .. cod_lang[idioma] .. "]", 6, 4, 7)
-  print(reloj_str, 92, 4, 11)
+  if ui_estilo == 8 then
+    rectfill(0, 0, 127, 14, c_pan)
+    line(0, 15, 127, 15, 0)
+    line(0, 14, 127, 14, c_acc)
+    print(tr(6) .. " [" .. cod_lang[idioma] .. "]", 6, 4, 7)
+    rectfill(89, 2, 124, 11, c_bg)
+    rect(89, 2, 124, 11, c_acc)
+    pset(89, 2, c_pan) pset(124, 2, c_pan)
+    pset(89, 11, c_pan) pset(124, 11, c_pan)
+    print(reloj_str, 92, 4, 11)
+  else
+    rectfill(0, 0, 127, 13, c_pan)
+    line(0, 13, 127, 13, c_acc)
+    print(tr(6) .. " [" .. cod_lang[idioma] .. "]", 6, 4, 7)
+    print(reloj_str, 92, 4, 11)
+  end
 
   local lbl_reset = {
     "borrar todo:", "reset all:", "usun dane:", "sbros vsego:", "apagar tudo:",
@@ -2805,7 +3010,7 @@ function dibujar_opciones(c_bg, c_pan, c_txt, c_acc, c_atxt, idx_t_act)
     "radera all sparad data?", "hapus semua data?", "xoa tat ca du lieu?"
   }
 
-  local estilos_nom = {"#1", "#2", "#3", "#4", "#5", "#6", "#7"}
+  local estilos_nom = {"#1", "#2", "#3", "#4", "#5", "#6", "#7", "#8"}
   local fx_nom = {"off", "slide", "spring", "pulse", "wave"}
   local pets_nom = {"frog", "cat", "dog", "turtle"}
 
@@ -2852,12 +3057,51 @@ function dibujar_opciones(c_bg, c_pan, c_txt, c_acc, c_atxt, idx_t_act)
       local sel = (opt_cursor == idx)
       local dx, _, pd = calc_fx(sel, idx)
       local bg_col = sel and (idx == 15 and 8 or c_acc) or c_pan
-      rectfill(5 + dx - pd, ly, 122 + dx + pd, ly + 13, bg_col)
       local lbl_s = opt_lbl[idx] or ""
       local val_s = opt_val[idx] or ""
-      print((sel and "> " or "  ") .. lbl_s, 8 + dx, ly + 4, sel and 7 or (idx == 15 and 8 or c_txt))
-      print(val_s, 119 + dx - #val_s * 4, ly + 4, sel and 7 or (idx == 15 and 8 or 11))
+
+      if ui_estilo == 8 then
+        local x1 = 5 + dx - pd
+        local x2 = 120 + dx + pd
+        line(x1 + 2, ly + 14, x2 - 2, ly + 14, 0)
+        rectfill(x1 + 1, ly, x2 - 1, ly + 13, bg_col)
+        line(x1, ly + 1, x1, ly + 12, bg_col)
+        line(x2, ly + 1, x2, ly + 12, bg_col)
+        if sel then
+          rect(x1 + 1, ly, x2 - 1, ly + 13, 7)
+          pset(x1 + 1, ly, c_bg) pset(x2 - 1, ly, c_bg)
+          pset(x1 + 1, ly + 13, c_bg) pset(x2 - 1, ly + 13, c_bg)
+        end
+        rectfill(x1 + 2, ly + 3, x1 + 3, ly + 10, sel and 7 or (idx == 15 and 8 or c_acc))
+
+        local cw = #val_s * 4 + 6
+        local cx1 = x2 - 3 - cw
+        local c_bg_pill = sel and c_pan or c_bg
+        local c_tx_pill = sel and 7 or (idx == 15 and 8 or 11)
+        if val_s == "on" then
+          c_bg_pill = 3
+          c_tx_pill = 11
+        elseif val_s == "off" then
+          c_bg_pill = 1
+          c_tx_pill = 6
+        end
+        rectfill(cx1, ly + 2, x2 - 4, ly + 11, c_bg_pill)
+        print(val_s, cx1 + 3, ly + 4, c_tx_pill)
+
+        local max_c = max(6, flr((cx1 - x1 - 8) / 4))
+        print(sub(lbl_s, 1, max_c), x1 + 6, ly + 4, sel and 7 or (idx == 15 and 8 or c_txt))
+      else
+        rectfill(5 + dx - pd, ly, 122 + dx + pd, ly + 13, bg_col)
+        print((sel and "> " or "  ") .. lbl_s, 8 + dx, ly + 4, sel and 7 or (idx == 15 and 8 or c_txt))
+        print(val_s, 119 + dx - #val_s * 4, ly + 4, sel and 7 or (idx == 15 and 8 or 11))
+      end
     end
+  end
+
+  if ui_estilo == 8 then
+    rectfill(123, 21, 124, 101, c_pan)
+    local sb_y = 21 + flr((opt_scroll / max(1, #opt_lbl - 5)) * 54)
+    rectfill(123, sb_y, 124, sb_y + 26, c_acc)
   end
 
   rectfill(0, 112, 127, 127, 0)
@@ -2939,7 +3183,7 @@ function dibujar_acercade()
     "=== " .. tr(11) .. " ===",
     "",
     "counter games xtree",
-    "version: v0.14",
+    "version: v0.15",
     "",
     tr(37),
     "martstartiv",
@@ -2975,7 +3219,7 @@ function dibujar_acercade()
 end
 
 function actualizar_tienda()
-  local precios = {8, 10, 14, 9, 6, 15, 12, 12}
+  local precios = {8, 10, 14, 9, 6, 15, 12, 12, 23, 30}
 
   if shop_confirm then
     if btnp(0) or btnp(1) or btnp(2) or btnp(3) then
@@ -2983,16 +3227,30 @@ function actualizar_tienda()
     elseif btnp(4) then
       if shop_confirm_cur == 1 then
         local prc = precios[shop_cursor] or 10
+        if shop_cursor == 9 and not timer_owned then
+          local cats_lib, _, _ = calc_mem_libre()
+          local req_t = (mem_ext == 1) and 12 or 4
+          if cats_lib < req_t then
+            mostrar_aviso(tr_shop(17), 35)
+            shop_confirm = false
+            return
+          end
+        end
         if monedas >= prc then
           monedas = monedas - prc
           shop_own[shop_cursor] = true
           if shop_cursor <= 6 then
             shop_eq[shop_cursor] = true
+          elseif shop_cursor == 9 then
+            timer_owned = true
+          elseif shop_cursor == 10 then
+            mat_owned = true
+            ui_estilo = 8
           end
           guardar_datos()
-          mostrar_aviso(tr_shop(11), 35)
+          mostrar_aviso(tr_shop(13), 35)
         else
-          mostrar_aviso(tr_shop(12) .. prc .. "$", 35)
+          mostrar_aviso(tr_shop(14) .. prc .. "$", 35)
         end
       end
       shop_confirm = false
@@ -3023,11 +3281,11 @@ function actualizar_tienda()
       if juegos_exp[shop_j_cursor] then
         mostrar_aviso("ok (+20)!", 30)
       elseif monedas < 12 then
-        mostrar_aviso(tr_shop(12) .. "12$", 35)
+        mostrar_aviso(tr_shop(14) .. "12$", 35)
       else
         local cats_lib, _, _ = calc_mem_libre()
         if cats_lib < 8 then
-          mostrar_aviso(tr_shop(15), 35)
+          mostrar_aviso(tr_shop(17), 35)
         else
           monedas = monedas - 12
           juegos_exp[shop_j_cursor] = true
@@ -3049,11 +3307,11 @@ function actualizar_tienda()
 
   if btnp(2) then
     shop_cursor = shop_cursor - 1
-    if shop_cursor < 1 then shop_cursor = 8 end
+    if shop_cursor < 1 then shop_cursor = 10 end
     menu_anim = -10
   elseif btnp(3) then
     shop_cursor = shop_cursor + 1
-    if shop_cursor > 8 then shop_cursor = 1 end
+    if shop_cursor > 10 then shop_cursor = 1 end
     menu_anim = 10
   end
 
@@ -3068,26 +3326,44 @@ function actualizar_tienda()
       if shop_own[shop_cursor] then
         shop_eq[shop_cursor] = not shop_eq[shop_cursor]
         guardar_datos()
-        mostrar_aviso(shop_eq[shop_cursor] and tr_shop(10) or "off", 30)
+        mostrar_aviso(shop_eq[shop_cursor] and tr_shop(12) or "off", 30)
       else
         shop_confirm = true
         shop_confirm_cur = 1
         modal_anim = 6
       end
     elseif shop_cursor == 7 then
-      if shop_own[#shop_own - 1] then
+      if shop_own[7] then
         mostrar_aviso("ok (#18-20)!", 30)
       else
         shop_confirm = true
         shop_confirm_cur = 1
         modal_anim = 6
       end
-    else
+    elseif shop_cursor == 8 then
       if #mis_juegos == 0 then
         mostrar_aviso(tr(4), 35)
       else
         shop_sel_juego = true
         shop_j_cursor = 1
+      end
+    elseif shop_cursor == 9 then
+      if timer_owned then
+        mostrar_aviso("ok (timer)!", 30)
+      else
+        shop_confirm = true
+        shop_confirm_cur = 1
+        modal_anim = 6
+      end
+    else
+      if mat_owned then
+        ui_estilo = (ui_estilo == 8) and 1 or 8
+        guardar_datos()
+        mostrar_aviso(ui_estilo == 8 and tr_shop(12) or "ui #1", 30)
+      else
+        shop_confirm = true
+        shop_confirm_cur = 1
+        modal_anim = 6
       end
     end
   end
@@ -3097,13 +3373,11 @@ end
 function dibujar_tienda(c_bg, c_pan, c_txt, c_acc, c_atxt)
   cls(c_bg)
 
-  -- Top App Bar Material Design con elevación sutil
   rectfill(0, 0, 127, 15, c_pan)
   line(0, 16, 127, 16, 0)
   line(0, 15, 127, 15, c_acc)
   print(sub(tr_shop(1), 1, 13), 7, 5, 7)
 
-  -- Chip de Monedas estilo Material
   local mon_s = "$" .. monedas
   local mw = #mon_s * 4 + 6
   local mx1 = 123 - mw
@@ -3121,25 +3395,24 @@ function dibujar_tienda(c_bg, c_pan, c_txt, c_acc, c_atxt)
     tr_shop(6),
     tr_shop(7),
     tr_shop(8),
-    tr_shop(9)
+    tr_shop(9),
+    tr_shop(10),
+    tr_shop(11)
   }
-  local shop_prc = {8, 10, 14, 9, 6, 15, 12, 12}
+  local shop_prc = {8, 10, 14, 9, 6, 15, 12, 12, 23, 30}
 
-  -- Tarjetas Material Design (Cards con elevación y Chips de estado)
   for slot = 1, 4 do
     local idx = shop_scroll + slot
-    if idx <= 8 then
+    if idx <= 10 then
       local ly = 20 + (slot - 1) * 19
       local sel = (not shop_sel_juego) and (not shop_confirm) and (shop_cursor == idx)
       local dx, _, pd = calc_fx(sel, idx)
       local x1 = 6 + dx - pd
       local x2 = 118 + dx + pd
-      local owned = (idx <= 6 and shop_own[idx]) or (idx == 7 and shop_own[#shop_own - 1])
+      local owned = (idx <= 7 and shop_own[idx]) or (idx == 9 and timer_owned) or (idx == 10 and mat_owned)
 
-      -- Sombra de elevación Material
       line(x1 + 2, ly + 16, x2 - 2, ly + 16, 0)
 
-      -- Cuerpo de Card con esquinas redondeadas
       local card_bg = sel and c_acc or c_pan
       rectfill(x1 + 1, ly, x2 - 1, ly + 15, card_bg)
       line(x1, ly + 1, x1, ly + 14, card_bg)
@@ -3150,10 +3423,8 @@ function dibujar_tienda(c_bg, c_pan, c_txt, c_acc, c_atxt)
         pset(x1 + 1, ly + 15, c_bg) pset(x2 - 1, ly + 15, c_bg)
       end
 
-      -- Indicador lateral Material You
       rectfill(x1 + 2, ly + 3, x1 + 3, ly + 12, sel and 7 or (owned and 11 or c_acc))
 
-      -- Chip derecho (Precio o Switch ON/OFF)
       local est_s = (shop_prc[idx] or 0) .. "$"
       local chip_bg = sel and c_pan or c_bg
       local chip_col = 10
@@ -3161,17 +3432,20 @@ function dibujar_tienda(c_bg, c_pan, c_txt, c_acc, c_atxt)
         est_s = shop_eq[idx] and "ON" or "OFF"
         chip_bg = shop_eq[idx] and 3 or 1
         chip_col = shop_eq[idx] and 11 or 6
-      elseif idx == 7 and shop_own[#shop_own - 1] then
+      elseif (idx == 7 and shop_own[7]) or (idx == 9 and timer_owned) then
         est_s = "OK"
         chip_bg = 3
         chip_col = 11
+      elseif idx == 10 and mat_owned then
+        est_s = (ui_estilo == 8) and "ON" or "OFF"
+        chip_bg = (ui_estilo == 8) and 3 or 1
+        chip_col = (ui_estilo == 8) and 11 or 6
       end
       local cw = #est_s * 4 + 6
       local cx1 = x2 - 3 - cw
       rectfill(cx1, ly + 3, x2 - 4, ly + 12, chip_bg)
       print(est_s, cx1 + 3, ly + 5, chip_col)
 
-      -- Nombre del artículo con marquesina y soporte Zoom UI
       local col_t = sel and c_atxt or c_txt
       if ui_zoom == 1 then
         local nom_m = texto_marquee(shop_nom[idx] or "", 7, sel)
@@ -3183,18 +3457,15 @@ function dibujar_tienda(c_bg, c_pan, c_txt, c_acc, c_atxt)
     end
   end
 
-  -- Scrollbar Material lateral (8 artículos)
   rectfill(123, 21, 124, 93, c_pan)
-  local sb_y = 21 + flr((shop_scroll / 4) * 44)
+  local sb_y = 21 + flr((shop_scroll / 6) * 44)
   rectfill(123, sb_y, 124, sb_y + 28, c_acc)
 
-  -- Bottom Dock Material con vista previa en vivo de la Ranita
   rectfill(0, 100, 127, 127, c_pan)
   line(0, 99, 127, 99, 0)
   line(0, 100, 127, 100, c_acc)
-  print(sub(tr_shop(14), 1, 21), 6, 112, c_txt)
+  print(sub(tr_shop(16), 1, 21), 6, 112, c_txt)
 
-  -- Cápsula circular para la mascota en vista previa
   circfill(112, 113, 11, c_bg)
   circ(112, 113, 11, c_acc)
 
@@ -3211,7 +3482,6 @@ function dibujar_tienda(c_bg, c_pan, c_txt, c_acc, c_atxt)
   pet_tipo = prev_pet
   ranita_oculta = prev_vis
 
-  -- Diálogo Modal Material Design de Confirmación con Previsualización
   if shop_confirm then
     local prc = shop_prc[shop_cursor] or 10
     local puede = (monedas >= prc)
@@ -3219,32 +3489,40 @@ function dibujar_tienda(c_bg, c_pan, c_txt, c_acc, c_atxt)
     rect(14, 24, 113, 97, c_acc)
     rect(15, 25, 112, 96, 7)
 
-    -- Cabecera del diálogo
     rectfill(16, 26, 111, 36, c_acc)
-    print(sub(tr_shop(16), 1, 18), 20, 29, c_atxt)
+    print(sub(tr_shop(18), 1, 18), 20, 29, c_atxt)
 
-    -- Escenario de previsualización de la ranita
     rectfill(22, 40, 52, 68, c_bg)
     rect(22, 40, 52, 68, c_acc)
-    local p_pet = pet_tipo
-    local p_vis = ranita_oculta
-    local p_emo = emocion_actual
-    pet_tipo = 0
-    ranita_oculta = 0
-    shop_preview_idx = shop_cursor
-    if shop_cursor == 7 then emocion_actual = 18 end
-    dibujar_ranita(32, 49)
-    shop_preview_idx = 0
-    emocion_actual = p_emo
-    pet_tipo = p_pet
-    ranita_oculta = p_vis
+    if shop_cursor == 9 then
+      circ(37, 52, 7, 11)
+      line(37, 52, 37, 48, 7)
+      line(37, 52, 40, 52, 10)
+      print("20m", 31, 61, 11)
+    elseif shop_cursor == 10 then
+      rectfill(26, 44, 48, 52, c_acc)
+      rectfill(26, 55, 48, 63, c_pan)
+      rect(26, 55, 48, 63, 7)
+      print("pro", 31, 46, c_atxt)
+    else
+      local p_pet = pet_tipo
+      local p_vis = ranita_oculta
+      local p_emo = emocion_actual
+      pet_tipo = 0
+      ranita_oculta = 0
+      shop_preview_idx = shop_cursor
+      if shop_cursor == 7 then emocion_actual = 18 end
+      dibujar_ranita(32, 49)
+      shop_preview_idx = 0
+      emocion_actual = p_emo
+      pet_tipo = p_pet
+      ranita_oculta = p_vis
+    end
 
-    -- Detalles del artículo y saldo
     print(sub(shop_nom[shop_cursor] or "", 1, 11), 57, 42, 7)
     print(prc .. "$", 57, 51, 10)
     print("$" .. monedas, 57, 60, puede and 11 or 8)
 
-    -- Botones Material Pill (Sí / No)
     local s_si = (shop_confirm_cur == 1)
     local s_no = (shop_confirm_cur == 2)
     rectfill(22, 76, 58, 88, s_si and (puede and 11 or 8) or c_bg)
@@ -3253,12 +3531,11 @@ function dibujar_tienda(c_bg, c_pan, c_txt, c_acc, c_atxt)
     print(tr(9), 80, 79, s_no and c_atxt or c_txt)
   end
 
-  -- Modal Material de Selección de Juego (+20 Logros)
   if shop_sel_juego then
     rectfill(10, 22, 117, 99, c_pan)
     rect(10, 22, 117, 99, c_acc)
     rectfill(12, 24, 115, 34, c_acc)
-    print(sub(tr_shop(13), 1, 18), 16, 26, c_atxt)
+    print(sub(tr_shop(15), 1, 18), 16, 26, c_atxt)
     local j_off = max(0, shop_j_cursor - 4)
     for slot = 1, 4 do
       local j = j_off + slot
@@ -3280,6 +3557,7 @@ function dibujar_tienda(c_bg, c_pan, c_txt, c_acc, c_atxt)
     end
   end
 end
+
 
 function dibujar_ranita(x, y)
   if ranita_oculta == 1 then return end
