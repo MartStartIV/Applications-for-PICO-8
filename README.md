@@ -126,7 +126,7 @@
   <!-- APP CARD START: COUNTER GAMES XTREE -->
 <div>
   <!-- APP HEADER -->
-  <h3>🏆 Counter Games Xtree <kbd>V0.14</kbd></h3>
+  <h3>🏆 Counter Games Xtree <kbd>V0.15</kbd></h3>
   
   <!-- APP DESCRIPTION -->
   <p>
@@ -189,7 +189,14 @@
   <details>
     <summary><strong>📋 Click to view Version History & Changelog</strong></summary>
     <br>
-    <h4>Version 0.31 (Counter Games Xtree V0.14) - current version</h4>
+    <h4>Version 0.32 (Counter Games Xtree V0.15) - current version</h4>
+    <ul>
+      <li>A new feature has been added, along with an exclusive new "Material Design Pro" theme available in the mini-store.</li>
+      <li>A new feature that tracks the time spent during your gaming sessions; this must be purchased in the mini-store to be activated.</li>
+      <li>A new "Material Design Pro" theme for the app, which also needs to be acquired from the mini store :)</li>
+      <li>As it is a "Material Design Pro" theme, it will change almost the entire design of the interface, more so than any other theme :)</li>
+    </ul>
+    <h4>Version 0.31 (Counter Games Xtree V0.14)</h4>
     <ul>
       <li>The shop has been redesigned using Material Design, adapted to the app’s color scheme and overall aesthetic.</li>
       <li>More items have been added to the mini shop.</li>
