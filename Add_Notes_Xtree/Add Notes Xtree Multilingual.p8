@@ -2,13 +2,13 @@ pico-8 cartridge // http://pico-8.com
 version 43
 __lua__
 -- =========================================================
--- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.07]
+-- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.08]
 -- PARTE 1 DE 4: NÚCLEO DE INICIALIZACIÓN Y CONTROL DE FLUX
 -- =========================================================
 
 function _init()
   id_nombre = "ADD NOTES XTREE"
-  id_version = "V0.07"
+  id_version = "V0.08"
   
   -- MÁQUINA DE ESTADOS COMPATIBLE CON MIPS
   -- 0 = selector de idioma
@@ -269,7 +269,7 @@ function _update()
   end
 end
 -- =========================================================
--- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.07]
+-- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.08]
 -- PARTE 2 DE 4: DESPACHADOR DE COLOR Y SELECTORES INICIALES
 -- =========================================================
 
@@ -303,54 +303,108 @@ function _draw()
 end
 
 
+-- =========================================================
+-- HELPERS VISUALES MATERIAL DESIGN (100% SEGUROS PARA MIPS)
+-- =========================================================
+function md_card(x1, y1, x2, y2, col_bg, col_border, col_shadow)
+  -- Sombra de elevacion inferior y derecha (estilo Material Elevation)
+  if col_shadow then
+    line(x1 + 1, y2 + 1, x2 + 1, y2 + 1, col_shadow)
+    line(x2 + 1, y1 + 1, x2 + 1, y2 + 1, col_shadow)
+  end
+  -- Cuerpo principal de la tarjeta
+  rectfill(x1, y1, x2, y2, col_bg)
+  if col_border then
+    rect(x1, y1, x2, y2, col_border)
+  end
+  -- Esquinas suavizadas (recorte sutil de 1px para look moderno)
+  pset(x1, y1, 0)
+  pset(x2, y1, 0)
+  pset(x1, y2, 0)
+  pset(x2, y2, 0)
+end
+
+function md_switch(x, y, estado_on, col_track_on, col_track_off)
+  local c_trk = estado_on and (col_track_on or 3) or (col_track_off or 5)
+  local c_thb = estado_on and 11 or 6
+  rectfill(x, y, x + 13, y + 6, c_trk)
+  pset(x, y, 0) pset(x + 13, y, 0) pset(x, y + 6, 0) pset(x + 13, y + 6, 0)
+  if estado_on then
+    rectfill(x + 7, y + 1, x + 12, y + 5, c_thb)
+  else
+    rectfill(x + 1, y + 1, x + 6, y + 5, c_thb)
+  end
+end
+
+
 function render_selector_idioma()
   cls(0)
-  rect(2, 2, 125, 125, 5)
-  rectfill(4, 4, 123, 14, 1)
-  print("add notes xtree", 32, 7, 7)
-  print("elije tu idioma / select:", 14, 19, 6)
-  
-  -- Renderizado lineal directo para 11 idiomas
-  for i=1, 11 do
-    local ly = 29 + (i - 1) * 7
+  -- Top App Bar Material
+  rectfill(0, 0, 127, 14, 1)
+  line(0, 15, 127, 15, 12)
+  print("add notes xtree", 8, 5, 7)
+  print("v0.08", 102, 5, 12)
+
+  -- Subtitulo de seccion
+  print("select language:", 8, 20, 6)
+
+  -- Tarjeta contenedora de lista
+  md_card(6, 28, 121, 112, 1, 5, nil)
+
+  for i = 1, 11 do
+    local ly = 31 + (i - 1) * 7
     local texto_menu = lista_idiomas[i]
     
     if i == cursor_idioma then
-      rectfill(6, ly - 1, 121, ly + 5, 5)
-      print("-> " .. texto_menu, 10, ly, 7)
+      -- Pill / Chip activo estilo Material
+      rectfill(9, ly - 1, 118, ly + 5, 12)
+      circfill(13, ly + 2, 1, 7)
+      print(texto_menu, 18, ly, 0)
     else
-      print("   " .. texto_menu, 10, ly, 13)
+      print(texto_menu, 18, ly, 6)
     end
   end
-  print("press (a) to confirm", 24, 117, 11)
+
+  -- Barra inferior de accion
+  rectfill(0, 116, 127, 127, 1)
+  print("(a) confirm", 42, 119, 11)
 end
 
 
 function render_selector_perfil()
   cls(0)
-  rect(2, 2, 125, 125, 14)
-  rectfill(4, 4, 123, 14, 4)
-  
-  -- Extracción dinámica basada en el idioma confirmado
-  local t_header = textos_sistema[idioma_actual][2] -- "perfil sexo:"
+  rectfill(0, 0, 127, 14, 1)
+  line(0, 15, 127, 15, 14)
+
+  local mat_sys = textos_sistema[idioma_actual]
+  local k2 = 2
+  local t_header = mat_sys[k2]
   local hx = 64 - (#t_header * 4) / 2
-  print(t_header, hx, 7, 7)
+  print(t_header, hx, 5, 7)
   
-  for i=1, 3 do
-    local ly = 48 + (i - 1) * 16
-    local texto_opcion = textos_sistema[idioma_actual][2 + i]
+  for i = 1, 3 do
+    local ly = 26 + (i - 1) * 26
+    local texto_opcion = mat_sys[2 + i]
+    local sel = (i == cursor_perfil)
     
-    if i == cursor_perfil then
-      rectfill(12, ly - 3, 115, ly + 9, 4)
-      print("-> " .. texto_opcion, 18, ly, 15)
+    if sel then
+      md_card(14, ly, 113, ly + 19, 2, 14, 1)
+      circ(24, ly + 9, 3, 14)
+      circfill(24, ly + 9, 1, 7)
+      print(texto_opcion, 34, ly + 7, 7)
     else
-      print("   " .. texto_opcion, 18, ly, 5)
+      md_card(14, ly, 113, ly + 19, 1, 5, nil)
+      circ(24, ly + 9, 3, 6)
+      print(texto_opcion, 34, ly + 7, 6)
     end
   end
-  print("(a): ok", 48, 112, 10)
+
+  md_card(40, 108, 87, 121, 11, 7, 3)
+  print("(a) ok", 52, 112, 0)
 end
+
 -- =========================================================
--- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.07]
+-- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.08]
 -- PARTE 3 DE 4: MENÚ DE NOTAS Y MASCOTA CON EXPRESIONES
 -- =========================================================
 
@@ -432,92 +486,114 @@ end
 function render_pantalla_menu_notas(c_fondo, c_display, c_txt_dis, c_btn_bse, c_btn_txt)
   cls(c_fondo)
   
-  rectfill(0, 0, 127, 11, c_display)
-  line(0, 11, 127, 11, c_btn_txt)
+  -- 1. TOP APP BAR MATERIAL
+  rectfill(0, 0, 127, 12, c_display)
+  line(0, 13, 127, 13, c_btn_bse)
+  print("add notes xtree", 5, 4, c_txt_dis)
   
-  print("ADD NOTES XTREE V0.07", 4, 3, c_txt_dis)
-  print(str_reloj, 94, 3, 5)
+  rectfill(91, 2, 124, 10, c_fondo)
+  print(str_reloj, 93, 4, c_btn_txt)
 
-  local t_lang = textos_sistema[idioma_actual][6]  -- "notas creadas:"
-  local t_crear = textos_sistema[idioma_actual][7] -- "crear nota?"
-  local t_vacio = textos_sistema[idioma_actual][11] -- "vacio"
+  local mat_sys = textos_sistema[idioma_actual]
+  local k6, k7, k10, k11 = 6, 7, 10, 11
+  local t_lang = mat_sys[k6]
+  local t_crear = mat_sys[k7]
+  local t_vacio = mat_sys[k11]
   local total_actual = #lista_notas
   
-  print(t_lang .. " " .. total_actual .. "/" .. total_notas_permitidas, 6, 16, c_btn_txt)
+  -- 2. SUBHEADER + CHIPS DE ACCIÓN RÁPIDA
+  print(t_lang .. " " .. total_actual .. "/" .. total_notas_permitidas, 6, 17, c_btn_txt)
 
-  -- [REPARACIÓN CRÍTICA]: Separación visual real de columnas en la opción 0
-  local tag_lang = "[" .. (codigos_idioma[idioma_actual] or "es") .. "]"
+  local tag_lang = codigos_idioma[idioma_actual] or "es"
   
-  if cursor_menu == 0 then
-    if columna_menu_cero == 1 then
-      -- Resalta ÚNICAMENTE el indicador de idioma
-      rectfill(84, 14, 103, 22, c_btn_bse)
-      print(tag_lang, 86, 16, c_btn_txt)
-      rect(107, 14, 123, 22, c_btn_bse)
-      print("[*]", 109, 16, c_btn_txt)
-    else
-      -- Resalta ÚNICAMENTE el icono de herramientas
-      rect(84, 14, 103, 22, c_btn_bse)
-      print(tag_lang, 86, 16, c_btn_txt)
-      rectfill(107, 14, 123, 22, c_btn_bse)
-      print("[*]", 109, 16, c_btn_txt)
-    end
-  else
-    -- Comportamiento normal cuando no estás en la opción 0
-    rect(84, 14, 103, 22, c_btn_bse)
-    print(tag_lang, 86, 16, c_btn_txt)
-    rect(107, 14, 123, 22, c_btn_bse)
-    print("[*]", 109, 16, c_btn_txt)
-  end
+  local c1_sel = (cursor_menu == 0 and columna_menu_cero == 1)
+  md_card(85, 15, 102, 23, c1_sel and c_btn_bse or c_display, c1_sel and c_btn_txt or c_btn_bse, nil)
+  print(tag_lang, 90, 17, c1_sel and c_btn_txt or c_txt_dis)
+
+  local c2_sel = (cursor_menu == 0 and columna_menu_cero == 2)
+  md_card(105, 15, 122, 23, c2_sel and c_btn_bse or c_display, c2_sel and c_btn_txt or c_btn_bse, nil)
+  print("*", 112, 17, c2_sel and c_btn_txt or c_txt_dis)
   
-  rectfill(4, 25, 123, 108, c_display)
-  rect(4, 25, 123, 108, c_btn_bse)
+  -- 3. TARJETA CONTENEDORA PRINCIPAL
+  md_card(4, 26, 123, 108, c_display, c_btn_bse, 0)
   
+  -- Botón destacado de acción primaria ("Crear nota?")
   if cursor_menu == 1 then
-    rectfill(6, 27, 121, 37, c_btn_bse)
-    print("-> [+] " .. t_crear, 10, 29, c_btn_txt)
+    md_card(7, 29, 120, 39, c_btn_bse, c_btn_txt, 0)
+    circfill(14, 34, 3, c_btn_txt)
+    print("+", 13, 32, c_btn_bse)
+    print(t_crear, 21, 32, c_btn_txt)
   else
-    print("   [+] " .. t_crear, 10, 29, c_txt_dis)
+    md_card(7, 29, 120, 39, c_fondo, c_btn_bse, nil)
+    circfill(14, 34, 3, c_btn_bse)
+    print("+", 13, 32, c_btn_txt)
+    print(t_crear, 21, 32, c_txt_dis)
   end
   
+  line(8, 42, 119, 42, c_fondo)
+
+  -- 4. LISTA DE NOTAS (Modo Normal vs Modo Lectura Ampliada Nítida)
   if total_actual == 0 then
-    print("< " .. t_vacio .. " >", 40, 64, c_btn_bse)
+    print("< " .. t_vacio .. " >", 40, 68, c_btn_bse)
   else
-    for i=1, total_actual do
-      local ly = 26 + (i * 11)
+    local alto_fila = (config_zoom == 1) and 14 or 11
+    local max_vis = (config_zoom == 1) and 4 or 5
+    local nota_activa = max(1, cursor_menu - 1)
+    local offset_lista = 0
+    if nota_activa > max_vis then
+      offset_lista = nota_activa - max_vis
+    end
+
+    clip(6, 44, 116, 62)
+    for i = 1, total_actual do
+      local fila_rel = i - offset_lista
+      local ly = 45 + (fila_rel - 1) * alto_fila
       local titulo_nota = sub(lista_notas[i], 1, 14) .. "..."
+      local txt_item = i .. ". " .. titulo_nota
       
       if cursor_menu == (i + 1) then
-        rectfill(6, ly - 1, 121, ly + 7, c_btn_bse)
-        -- [ZOOM REPARADO]: Eliminamos upper() y aplicamos espaciado ancho nativo seguro (\x06)
         if config_zoom == 1 then
-          print("\x06->" .. i .. "." .. sub(titulo_nota, 1, 8), 10, ly, c_btn_txt)
+          -- Modo Zoom: Tarjeta de alto contraste con mayor altura y letra 100% nítida
+          rectfill(7, ly - 1, 120, ly + 10, 0)
+          rect(7, ly - 1, 120, ly + 10, 11)
+          rectfill(7, ly - 1, 10, ly + 10, 11)
+          print(txt_item, 14, ly + 2, 7)
         else
-          print("-> " .. i .. ". " .. titulo_nota, 10, ly, c_btn_txt)
+          rectfill(7, ly - 1, 120, ly + 7, c_btn_bse)
+          rectfill(7, ly - 1, 9, ly + 7, c_btn_txt)
+          print(txt_item, 12, ly + 1, c_btn_txt)
         end
       else
         if config_zoom == 1 then
-          print("\x06  " .. i .. "." .. sub(titulo_nota, 1, 8), 10, ly, c_txt_dis)
+          rectfill(7, ly - 1, 120, ly + 10, c_fondo)
+          pset(11, ly + 4, 11)
+          print(txt_item, 15, ly + 2, 7)
         else
-          print("   " .. i .. ". " .. titulo_nota, 10, ly, c_txt_dis)
+          pset(10, ly + 3, c_btn_bse)
+          print(txt_item, 14, ly + 1, c_txt_dis)
         end
       end
     end
+    clip()
   end
   
+  -- 5. BOTTOM NAVIGATION / STATUS BAR
   rectfill(0, 112, 127, 127, 0)
-  line(0, 112, 127, 112, 6)
+  line(0, 112, 127, 112, c_btn_bse)
   
-  local col_nombre_tema = (c_fondo == 15 or c_fondo == 7) and 0 or 5
-  print("t:" .. nombres_temas_notas[idx_tema], 4, 119, col_nombre_tema)
-  print("b+down:" .. textos_sistema[idioma_actual][10], 76, 119, 6)
+  rectfill(3, 115, 52, 125, 1)
+  print("t:" .. nombres_temas_notas[idx_tema], 6, 118, 6)
 
+  rectfill(75, 115, 124, 125, 1)
+  print("b+dn:" .. mat_sys[k10], 78, 118, 8)
+
+  -- 6. SNACKBAR / TOAST FLOTANTE
   if aviso_timer > 0 then
-    local aw = #aviso_texto * 4 + 10
+    local aw = #aviso_texto * 4 + 14
     local ax = 64 - flr(aw / 2)
-    rectfill(ax, 56, ax + aw, 68, 0)
-    rect(ax, 56, ax + aw, 68, 11)
-    print(aviso_texto, ax + 5, 60, 7)
+    md_card(ax, 54, ax + aw, 68, 1, 11, 0)
+    circfill(ax + 6, 61, 2, 11)
+    print(aviso_texto, ax + 11, 59, 7)
   end
   
   render_ranita_completa(59, 114)
@@ -526,6 +602,7 @@ function render_pantalla_menu_notas(c_fondo, c_display, c_txt_dis, c_btn_bse, c_
     render_ventana_opciones_adicionales(c_display, c_btn_bse, c_btn_txt, c_txt_dis)
   end
 end
+
 
 
 function inicializar_teclado_config_segura()
@@ -851,8 +928,8 @@ end
 function render_pantalla_teclado_virtual(c_fondo, c_display, c_txt_dis, c_btn_bse, c_btn_txt)
   cls(c_fondo)
   
-  rectfill(2, 2, 125, 24, c_display)
-  rect(2, 2, 125, 24, c_btn_bse)
+  -- 1. CAMPO DE TEXTO SUPERIOR (Material Outlined TextField)
+  md_card(3, 2, 124, 24, c_display, c_btn_txt, 0)
   
   local texto_imprimir = texto_nota_buffer or ""
   if ranita_anim % 30 < 15 then
@@ -868,18 +945,26 @@ function render_pantalla_teclado_virtual(c_fondo, c_display, c_txt_dis, c_btn_bs
     texto_imprimir = sub(texto_imprimir, max(1, #texto_imprimir + #preview_sug - 28))
   end
   
-  print(texto_imprimir, 6, 6, c_txt_dis)
+  print(texto_imprimir, 7, 6, c_txt_dis)
   if #preview_sug > 0 then
-    print(preview_sug, 6 + (#texto_imprimir * 4), 6, 6)
+    print(preview_sug, 7 + (#texto_imprimir * 4), 6, 6)
   end
-  print(#texto_nota_buffer .. "/120", 94, 16, c_btn_txt)
+
+  -- Badge de contador de caracteres
+  rectfill(91, 15, 121, 22, c_fondo)
+  print(#texto_nota_buffer .. "/120", 93, 16, c_btn_txt)
+
+  -- 2. CONTENEDOR BASE DEL TECLADO
+  local y_fin_pad = (config_autocomp == 1) and 113 or 102
+  rectfill(3, 27, 124, y_fin_pad, c_display)
+  line(3, 27, 124, 27, c_btn_bse)
 
   local k_ancho = 16
   local k_alto = 10
   local k_espacio_x = 3
   local k_espacio_y = 2
   local k_inicio_x = 8
-  local k_inicio_y = 30
+  local k_inicio_y = 29
   
   for cy = 0, 5 do
     for cx = 0, 5 do
@@ -887,51 +972,71 @@ function render_pantalla_teclado_virtual(c_fondo, c_display, c_txt_dis, c_btn_bs
       local tecla = teclado_mapa[idx] or ""
       local tx = k_inicio_x + cx * (k_ancho + k_espacio_x)
       local ty = k_inicio_y + cy * (k_alto + k_espacio_y)
-      
-      if cx == teclado_cx and cy == teclado_cy then
+      local sel = (cx == teclado_cx and cy == teclado_cy)
+
+      local col_tecla = c_btn_bse
+      local col_letra = c_btn_txt
+      if tecla == "ok" then
+        col_tecla = 3
+        col_letra = 11
+      elseif tecla == "del" then
+        col_tecla = 2
+        col_letra = 8
+      elseif tecla == "123" or tecla == "abc" then
+        col_tecla = 1
+        col_letra = 12
+      end
+
+      if sel then
         rectfill(tx, ty, tx + k_ancho, ty + k_alto, c_btn_txt)
-        print(tecla, tx + 2, ty + 2, c_btn_bse)
+        rect(tx, ty, tx + k_ancho, ty + k_alto, 11)
+        pset(tx, ty, c_display) pset(tx + k_ancho, ty, c_display)
+        pset(tx, ty + k_alto, c_display) pset(tx + k_ancho, ty + k_alto, c_display)
+        print(tecla, tx + 2, ty + 2, c_fondo)
       else
-        rectfill(tx, ty, tx + k_ancho, ty + k_alto, c_btn_bse)
-        rect(tx, ty, tx + k_ancho, ty + k_alto, c_display)
-        print(tecla, tx + 2, ty + 2, c_btn_txt)
+        line(tx + 1, ty + k_alto + 1, tx + k_ancho - 1, ty + k_alto + 1, 0)
+        rectfill(tx, ty, tx + k_ancho, ty + k_alto, col_tecla)
+        pset(tx, ty, c_display) pset(tx + k_ancho, ty, c_display)
+        pset(tx, ty + k_alto, c_display) pset(tx + k_ancho, ty + k_alto, c_display)
+        if tecla == " " then
+          line(tx + 4, ty + 6, tx + 12, ty + 6, col_letra)
+          pset(tx + 4, ty + 5, col_letra)
+          pset(tx + 12, ty + 5, col_letra)
+        else
+          print(tecla, tx + 2, ty + 2, col_letra)
+        end
       end
     end
   end
 
+  -- 3. FILA PREDICTIVA
   if config_autocomp == 1 then
     local auto_lbls = {
-      "autocomp", -- 1. es
-      "autocomp", -- 2. en
-      "uzupeln.", -- 3. pl
-      "avtodop.", -- 4. ru
-      "autocomp", -- 5. pt
-      "autocomp", -- 6. it
-      "autocomp", -- 7. fr
-      "hokan",    -- 8. jp
-      "buquan",   -- 9. cn
-      "wanseong", -- 10. kr
-      "tamamla"   -- 11. tr
+      "autocomp", "autocomp", "uzupeln.", "avtodop.", "autocomp",
+      "autocomp", "autocomp", "hokan",    "buquan",   "wanseong", "tamamla"
     }
     local pref_auto = auto_lbls[idioma_actual] or "autocomp"
-    local ty_extra = 103
+    local ty_extra = 102
     local lbl_auto = (#sugerencia_actual > 0) and (pref_auto .. ": +" .. sugerencia_actual) or (pref_auto .. ": ---")
     
     if teclado_cy == 6 then
-      rectfill(8, ty_extra, 119, ty_extra + 9, c_btn_txt)
-      print(lbl_auto, 12, ty_extra + 2, c_btn_bse)
+      md_card(8, ty_extra, 119, ty_extra + 9, c_btn_txt, 11, nil)
+      print(lbl_auto, 12, ty_extra + 2, c_fondo)
     else
-      rectfill(8, ty_extra, 119, ty_extra + 9, c_btn_bse)
-      rect(8, ty_extra, 119, ty_extra + 9, c_display)
+      md_card(8, ty_extra, 119, ty_extra + 9, c_fondo, (#sugerencia_actual > 0) and 11 or c_btn_bse, nil)
       print(lbl_auto, 12, ty_extra + 2, (#sugerencia_actual > 0) and 10 or c_txt_dis)
     end
   end
   
+  -- 4. BARRA DE ACCIONES INFERIOR
   local mat_lang = textos_sistema[idioma_actual]
-  local i13, i14 = 13, 14
-  local txt_salir = mat_lang[i14]
-  local txt_gdr = mat_lang[i13]
-  print("b: " .. txt_salir .. "  (a): ok / " .. txt_gdr, 6, 118, (c_fondo == 15 or c_fondo == 7) and 0 or 7)
+  local k13, k14 = 13, 14
+  local txt_salir = mat_lang[k14]
+  local txt_gdr = mat_lang[k13]
+  rectfill(0, 116, 127, 127, 0)
+  line(0, 116, 127, 116, c_btn_bse)
+  print("b:" .. txt_salir, 5, 119, 8)
+  print("(a):ok/" .. txt_gdr, 62, 119, 11)
 end
 
 
@@ -957,52 +1062,64 @@ function render_pantalla_visor_nota(c_fondo, c_display, c_txt_dis, c_btn_bse, c_
   cls(c_fondo)
   
   local texto_completo = lista_notas[nota_seleccionada_idx] or ""
+  local mat_sys = textos_sistema[idioma_actual]
+  local k8, k9, k14 = 8, 9, 14
   
+  -- 1. TOP APP BAR MATERIAL
   rectfill(0, 0, 127, 13, c_display)
-  line(0, 13, 127, 13, c_btn_txt)
-  print(textos_sistema[idioma_actual][8] .. " #" .. nota_seleccionada_idx, 4, 4, c_txt_dis)
-  print(#texto_completo .. "/120", 96, 4, c_btn_txt)
+  line(0, 14, 127, 14, c_btn_bse)
+  print(mat_sys[k8] .. " #" .. nota_seleccionada_idx, 5, 4, c_txt_dis)
+
+  rectfill(92, 2, 123, 11, c_fondo)
+  print(#texto_completo .. "/120", 94, 4, c_btn_txt)
   
-  rectfill(4, 18, 123, 102, c_display)
-  rect(4, 18, 123, 102, c_btn_bse)
+  -- 2. TARJETA DE LECTURA PRINCIPAL
+  local bg_lectura = (config_zoom == 1) and 0 or c_display
+  local fg_lectura = (config_zoom == 1) and 7 or c_txt_dis
+  local salto_linea = (config_zoom == 1) and 13 or 10
+
+  md_card(4, 18, 123, 102, bg_lectura, c_btn_bse, 0)
   
-  clip(6, 20, 112, 80)
-  
+  clip(6, 20, 111, 80)
   local renglon = 0
   for i = 1, #texto_completo, 24 do
     local fragmento = sub(texto_completo, i, i + 23)
-    local ly = 22 + (renglon * 10) - visor_scroll_y
+    local ly = 22 + (renglon * salto_linea) - visor_scroll_y
     if ly >= 10 and ly <= 110 then
-      print(fragmento, 8, ly, c_txt_dis)
+      print(fragmento, 8, ly, fg_lectura)
     end
     renglon = renglon + 1
   end
   clip() 
   
-  -- Barra de desplazamiento (scrollbar) discreta en el borde derecho
-  local max_scroll = max(0, (renglon * 10) - 76)
+  -- Barra de desplazamiento estilo Material Scrollbar
+  local max_scroll = max(0, (renglon * salto_linea) - 76)
   if visor_scroll_y > max_scroll then visor_scroll_y = max_scroll end
   if max_scroll > 0 then
-    line(120, 21, 120, 99, c_fondo)
-    local bar_h = max(10, flr(78 * (78 / (renglon * 10))))
+    line(119, 21, 119, 99, c_fondo)
+    local bar_h = max(10, flr(78 * (78 / (renglon * salto_linea))))
     local bar_y = 21 + flr((visor_scroll_y / max_scroll) * (78 - bar_h))
-    rectfill(119, bar_y, 121, bar_y + bar_h, c_btn_bse)
+    rectfill(118, bar_y, 120, bar_y + bar_h, c_btn_txt)
+    pset(118, bar_y, bg_lectura) pset(120, bar_y, bg_lectura)
+    pset(118, bar_y + bar_h, bg_lectura) pset(120, bar_y + bar_h, bg_lectura)
   end
   
-  rectfill(0, 106, 127, 127, 0)
-  line(0, 106, 127, 106, 6)
-  print("\x8b\x91:scroll  (a):" .. textos_sistema[idioma_actual][9], 4, 110, 7)
-  print("(b):" .. textos_sistema[idioma_actual][14], 4, 118, 5)
+  -- 3. BARRA INFERIOR DE CONTROLES
+  rectfill(0, 107, 127, 127, 0)
+  line(0, 107, 127, 107, c_btn_bse)
+  print("\x8b\x91:scroll  (a):" .. mat_sys[k9], 5, 111, 11)
+  print("(b):" .. mat_sys[k14], 5, 119, 6)
   render_ranita_completa(ranita_x, ranita_y)
 end
 
 
 function render_pantalla_acercade()
   cls(0)
-  rect(2, 2, 125, 125, 7)
+  md_card(3, 3, 124, 124, 1, 12, nil)
   
-  -- 1. ETIQUETAS TRADUCIDAS DINÁMICAMENTE POR MATRIZ
-  local t_tit = textos_sistema[idioma_actual][15] -- "acerca de" / "about"
+  local mat_sys = textos_sistema[idioma_actual]
+  local k15 = 15
+  local t_tit = mat_sys[k15]
   local t_ver = "version:"
   local t_dev = "dev:"
   local t_ia  = "colab:"
@@ -1018,36 +1135,35 @@ function render_pantalla_acercade()
   local t_at5 = "l1: alternar abc/123"
   local t_fin = "--- gracias por usar ---"
   
-  if idioma_actual == 1 then -- Español
+  if idioma_actual == 1 then
     t_ver = "version:" t_dev = "desarrollador:" t_ia = "ia colab:" t_mot = "motor:" t_nuc = "nucleo:" t_sys = "sistema:" t_est = "estado: compatible" t_atj = "--- atajos ---" t_at1 = "b + up: info" t_at2 = "b + abajo: borrar nota" t_at3 = "b + izq: creditos" t_at4 = "b + der: tema visual" t_at5 = "l1: alternar abc/123" t_fin = "--- gracias por usar ---"
-  elseif idioma_actual == 2 then -- English
+  elseif idioma_actual == 2 then
     t_ver = "version:" t_dev = "developer:" t_ia = "ai colab:" t_mot = "engine:" t_nuc = "core:" t_sys = "system:" t_est = "status: compatible" t_atj = "--- shortcuts ---" t_at1 = "b + up: info" t_at2 = "b + down: delete note" t_at3 = "b + left: credits" t_at4 = "b + right: change theme" t_at5 = "l1: toggle abc/123" t_fin = "--- thanks for using ---"
-  elseif idioma_actual == 3 then -- Polski
+  elseif idioma_actual == 3 then
     t_ver = "wersja:" t_dev = "programista:" t_ia = "wspolpraca ia:" t_mot = "silnik:" t_nuc = "rdzen:" t_sys = "system:" t_est = "status: zgodny" t_atj = "--- skroty ---" t_at1 = "b + gora: info" t_at2 = "b + dol: usun notatke" t_at3 = "b + lewo: napisy" t_at4 = "b + prawo: zmien motyw" t_at5 = "l1: przelacz abc/123" t_fin = "--- dziekujemy ---"
-  elseif idioma_actual == 4 then -- Russian
+  elseif idioma_actual == 4 then
     t_ver = "versiya:" t_dev = "razrabotchik:" t_ia = "ii pomoshch:" t_mot = "dvizhok:" t_nuc = "yadro:" t_sys = "sistema:" t_est = "status: sovmestim" t_atj = "--- knopki ---" t_at1 = "b + vverh: info" t_at2 = "b + vniz: udalit" t_at3 = "b + levo: titry" t_at4 = "b + pravo: smena temy" t_at5 = "l1: pereklyuchit abc/123" t_fin = "--- spasibo vam ---"
-  elseif idioma_actual == 5 then -- Português
+  elseif idioma_actual == 5 then
     t_ver = "versao:" t_dev = "desenvolvedor:" t_ia = "ia colab:" t_mot = "motor:" t_nuc = "nucleo:" t_sys = "sistema:" t_est = "estado: compativel" t_atj = "--- atalhos ---" t_at1 = "b + up: info" t_at2 = "b + baixo: apagar nota" t_at3 = "b + esq: creditos" t_at4 = "b + dir: mudar tema" t_at5 = "l1: alternar abc/123" t_fin = "--- obrigado por usar ---"
-  elseif idioma_actual == 6 then -- Italiano
+  elseif idioma_actual == 6 then
     t_ver = "versione:" t_dev = "sviluppatore:" t_ia = "ia colab:" t_mot = "motore:" t_nuc = "core:" t_sys = "sistema:" t_est = "stato: compatibile" t_atj = "--- scorciatoie ---" t_at1 = "b + su: info" t_at2 = "b + giu: elimina nota" t_at3 = "b + sin: crediti" t_at4 = "b + des: cambia tema" t_at5 = "l1: alterna abc/123" t_fin = "--- grazie per l'uso ---"
-  elseif idioma_actual == 7 then -- Français
+  elseif idioma_actual == 7 then
     t_ver = "version:" t_dev = "developpeur:" t_ia = "ia colab:" t_mot = "moteur:" t_nuc = "noyau:" t_sys = "systeme:" t_est = "statut: compatible" t_atj = "--- raccourcis ---" t_at1 = "b + haut: info" t_at2 = "b + bas: effacer note" t_at3 = "b + gauche: credits" t_at4 = "b + droite: changer theme" t_at5 = "l1: basculer abc/123" t_fin = "--- merci d'utiliser ---"
-  elseif idioma_actual == 8 then -- Nihongo (Romaji)
+  elseif idioma_actual == 8 then
     t_ver = "baajon:" t_dev = "kaihatsusha:" t_ia = "ai kyouryoku:" t_mot = "enjin:" t_nuc = "koa:" t_sys = "shisutemu:" t_est = "joutai: taiou" t_atj = "--- shoutokatto ---" t_at1 = "b + ue: jouhou" t_at2 = "b + shita: sakujo" t_at3 = "b + hidari: kurejitto" t_at4 = "b + migi: teema henkou" t_at5 = "l1: abc/123 kirikae" t_fin = "--- arigatou gozaimasu ---"
-  elseif idioma_actual == 9 then -- Zhongwen (Pinyin)
+  elseif idioma_actual == 9 then
     t_ver = "banben:" t_dev = "kaifazhe:" t_ia = "ai xiezuo:" t_mot = "yinqing:" t_nuc = "hexin:" t_sys = "xitong:" t_est = "zhuangtai: jianrong" t_atj = "--- kuaijiejian ---" t_at1 = "b + shang: xinxi" t_at2 = "b + xia: shanchu" t_at3 = "b + zuo: mingdan" t_at4 = "b + you: huan zhuti" t_at5 = "l1: qiehuan abc/123" t_fin = "--- ganxie shiyong ---"
-  elseif idioma_actual == 10 then -- Hangugeo (Coreano)
+  elseif idioma_actual == 10 then
     t_ver = "beojeon:" t_dev = "gaebalja:" t_ia = "ai hyeobeop:" t_mot = "enjin:" t_nuc = "koeo:" t_sys = "siseutem:" t_est = "sangtae: hohwan" t_atj = "--- danchukki ---" t_at1 = "b + wi: jeongbo" t_at2 = "b + arae: sakje" t_at3 = "b + oenjjok: keuredit" t_at4 = "b + oreunjjok: tema" t_at5 = "l1: abc/123 jeonhwan" t_fin = "--- gamsahamnida ---"
-  elseif idioma_actual == 11 then -- Turkce (Turco)
+  elseif idioma_actual == 11 then
     t_ver = "surum:" t_dev = "gelistirici:" t_ia = "yz isbirligi:" t_mot = "motor:" t_nuc = "cekirdek:" t_sys = "sistem:" t_est = "durum: uyumlu" t_atj = "--- kisayollar ---" t_at1 = "b + ust: bilgi" t_at2 = "b + alt: notu sil" t_at3 = "b + sol: emegi gecenler" t_at4 = "b + sag: tema degistir" t_at5 = "l1: abc/123 gecis" t_fin = "--- tesekkurler ---"
   end
 
-  -- Matriz lineal con los créditos extendidos ordenados secuencialmente
   local lineas_creditos = {
     "--- " .. t_tit .. " ---",
     "",
     "app: add notes xtree",
-    t_ver .. " v0.07",
+    t_ver .. " v0.08",
     t_dev .. " martstartiv",
     t_ia .. " collaborative ai",
     "",
@@ -1066,56 +1182,41 @@ function render_pantalla_acercade()
     t_fin
   }
 
-  -- 2. VENTANA GRÁFICA DE RECORTE (Clip para ocultar texto fuera del marco)
-  clip(4, 4, 120, 120)
-  
+  clip(5, 5, 118, 118)
   for idx = 1, #lineas_creditos do
     local linea = lineas_creditos[idx]
-    -- Separación vertical de 11 píxeles por línea de texto
     local ly = flr(creditos_y + (idx - 1) * 11)
-    
-    -- Sólo dibuja si está visible en la pantalla para ahorrar ciclos de CPU MIPS
     if ly >= -8 and ly <= 130 then
-      local col_txt = 7 -- Blanco por defecto
-      if idx == 1 or idx == 13 or idx == 20 then col_txt = 10 -- Verde/Resaltado para títulos
-      elseif idx == 5 or idx == 6 then col_txt = 11 -- Color especial para creadores
-      elseif idx >= 14 and idx <= 18 then col_txt = 6 -- Color para la sección de atajos
+      local col_txt = 7
+      if idx == 1 or idx == 13 or idx == 20 then col_txt = 11
+      elseif idx == 5 or idx == 6 then col_txt = 12
+      elseif idx >= 14 and idx <= 18 then col_txt = 6
       end
-      
-      -- Centrado horizontal matemático exacto por texto
       local lx = 64 - (#linea * 4) / 2
       print(linea, lx, ly, col_txt)
     end
   end
-  clip() -- Libera el canvas de dibujo
+  clip()
 
-  -- 3. MOTOR DE AVANCE BASADO EN COORDENADAS DE FOTOGRAMAS
   creditos_y = creditos_y - creditos_velocidad
-  
-  -- Cálculo de altura total: (número de líneas * 11 píxeles) de desplazamiento
   creditos_max_scroll = -(#lineas_creditos * 11)
 
-  -- 4. ESCUDO DE CONTROL SEPARADO PARA EVITAR CIERRES AUTOMÁTICOS
   if bloqueo_acercade then
-    -- Obliga al hardware a detectar que soltaste el D-Pad izquierdo antes de escuchar la salida
     if not btnp(0) and not btn(0) then 
       bloqueo_acercade = false 
     end
   else
-    -- Si el texto termina de subir por completo, regresa automáticamente al menú
     if creditos_y < creditos_max_scroll then
       modo_actual = modo_previo_acercade or 2
     end
-    
-    -- Un solo clic limpio en A o B (virtual o keymap físico de TreeFrogUI) cierra la pantalla voluntariamente
     if btnp(4) or btnp(5) or stat(30) == 13 or stat(30) == 14 then
       modo_actual = modo_previo_acercade or 2
     end
   end
 
-  -- Dibujamos la ranita animada fija abajo a la derecha acompañando los créditos
-  render_ranita_completa(112, 112)
+  render_ranita_completa(111, 111)
 end
+
 
 function eliminar_nota_seleccionada(idx)
   if idx >= 1 and idx <= #lista_notas then
@@ -1670,69 +1771,75 @@ function render_ventana_opciones_adicionales(c_display, c_btn_bse, c_btn_txt, c_
 
   local m_data = t_config[idioma_actual]
   local k1, k2, k3, k4, k5, k6, k7, k8, k9, k10, k11, k12 = 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12
-  local vx, vy, vw, vh = 10, 12, 108, 104
+  local vx, vy, vw, vh = 9, 11, 110, 106
   local scr = config_scroll or 0
   
-  rectfill(vx, vy, vx + vw, vy + vh, 0)         
-  rect(vx, vy, vx + vw, vy + vh, c_btn_bse)     
-  rectfill(vx + 2, vy + 2, vx + vw - 2, vy + 12, c_display) 
+  -- Material Modal Card con elevación
+  md_card(vx, vy, vx + vw, vy + vh, 1, c_btn_txt, 0)
+  rectfill(vx + 2, vy + 2, vx + vw - 2, vy + 12, c_display)
+  line(vx + 2, vy + 13, vx + vw - 2, vy + 13, c_btn_bse)
   print(m_data[k1], vx + 6, vy + 4, c_txt_dis)
 
-  -- Indicadores visuales discretos de desplazamiento (arriba / abajo)
+  -- Indicadores visuales de scroll
   if scr > 0 then print("^", vx + vw - 9, vy + 4, 11) end
   if scr < 3 then print("v", vx + vw - 9, vy + vh - 10, 11) end
 
-  -- Renderizado deslizante de exactamente 5 filas cómodas a la vez (15 px por fila)
+  -- Lista de 5 filas con controles Material (Switches y Chips)
   for slot_vis = 1, 5 do
     local idx_op = scr + slot_vis
     local ly = vy + 18 + (slot_vis - 1) * 15
     local sel = (config_cursor == idx_op)
 
     if sel then
-      rectfill(vx + 4, ly - 2, vx + vw - 6, ly + 7, c_btn_bse)
+      rectfill(vx + 4, ly - 2, vx + vw - 6, ly + 8, c_btn_bse)
+      rectfill(vx + 4, ly - 2, vx + 5, ly + 8, 11)
     end
 
     if idx_op == 1 then
-      print(m_data[k2] .. ":", vx + 6, ly, sel and c_btn_txt or c_txt_dis)
-      print(config_zoom == 1 and "on" or "off", vx + 80, ly, config_zoom == 1 and 10 or 8)
+      print(m_data[k2], vx + 8, ly, sel and c_btn_txt or c_txt_dis)
+      md_switch(vx + 84, ly - 1, config_zoom == 1, 3, 5)
 
     elseif idx_op == 2 then
-      print(m_data[k3] .. ":", vx + 6, ly, sel and c_btn_txt or c_txt_dis)
-      print("<" .. codigos_idioma[idioma_actual] .. ">", vx + 74, ly, 11)
+      print(m_data[k3], vx + 8, ly, sel and c_btn_txt or c_txt_dis)
+      rectfill(vx + 76, ly - 1, vx + 99, ly + 6, 0)
+      print("<" .. codigos_idioma[idioma_actual] .. ">", vx + 78, ly, 11)
 
     elseif idx_op == 3 then
-      print(m_data[k4] .. ":", vx + 6, ly, sel and c_btn_txt or c_txt_dis)
-      print(config_motivacion == 1 and "on" or "off", vx + 80, ly, config_motivacion == 1 and 10 or 8)
+      print(m_data[k4], vx + 8, ly, sel and c_btn_txt or c_txt_dis)
+      md_switch(vx + 84, ly - 1, config_motivacion == 1, 3, 5)
 
     elseif idx_op == 4 then
-      print(m_data[k5], vx + 6, ly, sel and c_btn_txt or 8)
+      print(m_data[k5], vx + 8, ly, sel and c_btn_txt or 8)
       if confirma_borrado then
-        rectfill(vx + 76, ly - 1, vx + 98, ly + 6, 8)
-        print(m_data[k6], vx + 78, ly, 7)
+        rectfill(vx + 76, ly - 1, vx + 99, ly + 6, 8)
+        print(m_data[k6], vx + 79, ly, 7)
       else
-        rectfill(vx + 76, ly - 1, vx + 98, ly + 6, 12)
-        print(m_data[k7], vx + 78, ly, 7)
+        rectfill(vx + 76, ly - 1, vx + 99, ly + 6, 0)
+        print(m_data[k7], vx + 79, ly, 6)
       end
 
     elseif idx_op == 5 then
-      print(m_data[k9], vx + 6, ly, sel and c_btn_txt or 11)
-      print("[>]", vx + 84, ly, sel and c_btn_txt or 10)
+      print(m_data[k9], vx + 8, ly, sel and c_btn_txt or 12)
+      rectfill(vx + 83, ly - 1, vx + 99, ly + 6, 0)
+      print(">>", vx + 87, ly, 11)
 
     elseif idx_op == 6 then
-      print(m_data[k10] .. ":", vx + 6, ly, sel and c_btn_txt or c_txt_dis)
-      print(config_autocomp == 1 and "on" or "off", vx + 80, ly, config_autocomp == 1 and 10 or 8)
+      print(m_data[k10], vx + 8, ly, sel and c_btn_txt or c_txt_dis)
+      md_switch(vx + 84, ly - 1, config_autocomp == 1, 3, 5)
 
     elseif idx_op == 7 then
-      print(m_data[k11] .. ":", vx + 6, ly, sel and c_btn_txt or 10)
-      print(config_alm_plus == 1 and "on" or "off", vx + 80, ly, config_alm_plus == 1 and 10 or 8)
+      print(m_data[k11], vx + 8, ly, sel and c_btn_txt or 10)
+      md_switch(vx + 84, ly - 1, config_alm_plus == 1, 3, 5)
 
     elseif idx_op == 8 then
-      print(m_data[k12], vx + 6, ly, sel and c_btn_txt or 14)
-      print("[>]", vx + 84, ly, sel and c_btn_txt or 14)
+      print(m_data[k12], vx + 8, ly, sel and c_btn_txt or 14)
+      rectfill(vx + 83, ly - 1, vx + 99, ly + 6, 0)
+      print(">>", vx + 87, ly, 14)
     end
   end
   
-  print(m_data[k8], vx + 14, vy + 94, 6)
+  line(vx + 4, vy + 92, vx + vw - 4, vy + 92, 5)
+  print(m_data[k8], vx + 14, vy + 96, 6)
 
   if sub_btn_abierta then
     render_subventana_botones(c_display, c_btn_bse, c_btn_txt, c_txt_dis)
@@ -1750,142 +1857,119 @@ end
 
 function render_ventana_experimentales(c_display, c_btn_bse, c_btn_txt, c_txt_dis)
   local t_exp = {
-    {"func. experim.", "ejecutar test",  "alm. 12kb cart", "exportar .txt", "guardar",  "cancelar", "bloq", "no disp."}, -- 1. es
-    {"exp. features",  "run hardware test","12kb cart save","export .txt",   "save",     "cancel",   "lock", "unavail."}, -- 2. en
-    {"funkcje eksp.",  "uruchom test",   "pamiec 12kb",    "eksport .txt",  "zapisz",   "anuluj",   "blok", "niedost."}, -- 3. pl
-    {"eksp. funkcii",  "zapustit test",  "pamyat 12kb",    "eksport .txt",  "sohranit", "otmena",   "blok", "nedost."},  -- 4. ru
-    {"func. experim.", "executar test",  "armaz. 12kb",    "exportar .txt", "salvar",   "cancelar", "bloq", "indisp."},  -- 5. pt
-    {"funz. sperim.",  "esegui test",    "memoria 12kb",   "esporta .txt",  "salva",    "annulla",  "bloc", "non disp."},-- 6. it
-    {"fonct. exper.",  "lancer le test", "stock. 12kb",    "exporter .txt", "garder",   "annuler",  "bloq", "indisp."},  -- 7. fr
-    {"jikken kinou",   "tesuto jikkou",  "12kb hozon",     ".txt shutsury.", "hozon",    "chuushi",  "lock", "fuka"},     -- 8. jp
-    {"shiyan gongn.",  "yunxing ceshi",  "12kb cunchu",    "daochu .txt",   "baocun",   "quxiao",   "suo",  "bukeyong"}, -- 9. cn
-    {"silheom gineu",  "teseuteu silh.", "12kb jeojang",   ".txt naebon.",  "jeojang",  "chwiso",   "jamg", "bulga"},    -- 10. kr
-    {"deneysel oz.",   "testi calistir", "12kb depolama",  ".txt aktar",    "kaydet",   "iptal",    "kilit","yok"}       -- 11. tr
+    {"func. experim.", "ejecutar test",  "alm. 12kb cart", "exportar .txt", "guardar",  "cancelar", "bloq", "no disp."},
+    {"exp. features",  "run hardware test","12kb cart save","export .txt",   "save",     "cancel",   "lock", "unavail."},
+    {"funkcje eksp.",  "uruchom test",   "pamiec 12kb",    "eksport .txt",  "zapisz",   "anuluj",   "blok", "niedost."},
+    {"eksp. funkcii",  "zapustit test",  "pamyat 12kb",    "eksport .txt",  "sohranit", "otmena",   "blok", "nedost."},
+    {"func. experim.", "executar test",  "armaz. 12kb",    "exportar .txt", "salvar",   "cancelar", "bloq", "indisp."},
+    {"funz. sperim.",  "esegui test",    "memoria 12kb",   "esporta .txt",  "salva",    "annulla",  "bloc", "non disp."},
+    {"fonct. exper.",  "lancer le test", "stock. 12kb",    "exporter .txt", "garder",   "annuler",  "bloq", "indisp."},
+    {"jikken kinou",   "tesuto jikkou",  "12kb hozon",     ".txt shutsury.", "hozon",    "chuushi",  "lock", "fuka"},
+    {"shiyan gongn.",  "yunxing ceshi",  "12kb cunchu",    "daochu .txt",   "baocun",   "quxiao",   "suo",  "bukeyong"},
+    {"silheom gineu",  "teseuteu silh.", "12kb jeojang",   ".txt naebon.",  "jeojang",  "chwiso",   "jamg", "bulga"},
+    {"deneysel oz.",   "testi calistir", "12kb depolama",  ".txt aktar",    "kaydet",   "iptal",    "kilit","yok"}
   }
 
   local e_data = t_exp[idioma_actual]
   local j1, j2, j3, j4, j5, j6, j7, j8 = 1, 2, 3, 4, 5, 6, 7, 8
-  local ex, ey, ew, eh = 6, 14, 116, 100
+  local ex, ey, ew, eh = 6, 13, 116, 102
 
-  rectfill(ex, ey, ex + ew, ey + eh, 0)
-  rect(ex, ey, ex + ew, ey + eh, 14)
+  md_card(ex, ey, ex + ew, ey + eh, 1, 14, 0)
   rectfill(ex + 2, ey + 2, ex + ew - 2, ey + 11, c_display)
   print(e_data[j1], ex + 6, ey + 4, 7)
 
-  -- Fila 1: Botón obligatorio [Ejecutar Test]
+  -- Fila 1: Botón Material Contained [Ejecutar Test]
   local y1 = ey + 16
   if exp_cursor == 1 then
-    rectfill(ex + 4, y1 - 2, ex + ew - 4, y1 + 8, 11)
-    print("[ " .. e_data[j2] .. " ]", ex + 10, y1, 0)
+    md_card(ex + 5, y1 - 2, ex + ew - 5, y1 + 8, 11, 7, 0)
+    print(e_data[j2], ex + 12, y1, 0)
   else
-    rect(ex + 4, y1 - 2, ex + ew - 4, y1 + 8, 3)
-    print("[ " .. e_data[j2] .. " ]", ex + 10, y1, 11)
+    md_card(ex + 5, y1 - 2, ex + ew - 5, y1 + 8, 0, 11, nil)
+    print(e_data[j2], ex + 12, y1, 11)
   end
 
-  -- Fila 2: Almacenamiento Extra 12KB (cstore/reload)
+  -- Fila 2: Almacenamiento Extra 12KB con Material Switch
   local y2 = ey + 34
   local c_act = (exp_temp_modo == 1 or exp_temp_modo == 3)
-  if exp_cursor == 2 then rectfill(ex + 4, y2 - 2, ex + ew - 4, y2 + 7, c_btn_bse) end
-  print(e_data[j3] .. ":", ex + 6, y2, exp_cursor == 2 and c_btn_txt or (exp_test_hecho and 7 or 5))
+  if exp_cursor == 2 then rectfill(ex + 4, y2 - 2, ex + ew - 4, y2 + 8, c_btn_bse) end
+  print(e_data[j3], ex + 6, y2, exp_cursor == 2 and c_btn_txt or (exp_test_hecho and 7 or 5))
   if not exp_test_hecho then
     print("[" .. e_data[j7] .. "]", ex + 82, y2, 8)
   elseif not exp_disp_cstore then
     print(e_data[j8], ex + 78, y2, 8)
   else
-    print(c_act and "on" or "off", ex + 92, y2, c_act and 10 or 8)
+    md_switch(ex + 94, y2 - 1, c_act, 3, 5)
   end
 
-  -- Fila 3: Exportación a archivo .txt externo (printh)
+  -- Fila 3: Exportación .txt con Material Switch
   local y3 = ey + 49
   local p_act = (exp_temp_modo == 2 or exp_temp_modo == 3)
-  if exp_cursor == 3 then rectfill(ex + 4, y3 - 2, ex + ew - 4, y3 + 7, c_btn_bse) end
-  print(e_data[j4] .. ":", ex + 6, y3, exp_cursor == 3 and c_btn_txt or (exp_test_hecho and 7 or 5))
+  if exp_cursor == 3 then rectfill(ex + 4, y3 - 2, ex + ew - 4, y3 + 8, c_btn_bse) end
+  print(e_data[j4], ex + 6, y3, exp_cursor == 3 and c_btn_txt or (exp_test_hecho and 7 or 5))
   if not exp_test_hecho then
     print("[" .. e_data[j7] .. "]", ex + 82, y3, 8)
   elseif not exp_disp_printh then
     print(e_data[j8], ex + 78, y3, 8)
   else
-    print(p_act and "on" or "off", ex + 92, y3, p_act and 10 or 8)
+    md_switch(ex + 94, y3 - 1, p_act, 3, 5)
   end
 
-  -- Línea separadora y botones inferiores: [Guardar] (4) | [Cancelar] (5)
+  -- Botones inferiores estilo Material Dialog Actions
   line(ex + 4, ey + 64, ex + ew - 4, ey + 64, 5)
-  local y_btn = ey + 71
+  local y_btn = ey + 70
 
-  -- Botón GUARDAR (4)
   local gx = ex + 31 - (#e_data[j5] * 2)
   if exp_cursor == 4 then
-    rectfill(ex + 8, y_btn, ex + 54, y_btn + 11, 11)
+    md_card(ex + 8, y_btn, ex + 54, y_btn + 11, 11, 7, 0)
     print(e_data[j5], gx, y_btn + 3, 0)
   else
-    rect(ex + 8, y_btn, ex + 54, y_btn + 11, 3)
+    md_card(ex + 8, y_btn, ex + 54, y_btn + 11, 0, 3, nil)
     print(e_data[j5], gx, y_btn + 3, 11)
   end
 
-  -- Botón CANCELAR (5)
   local cx = ex + 85 - (#e_data[j6] * 2)
   if exp_cursor == 5 then
-    rectfill(ex + 62, y_btn, ex + 108, y_btn + 11, 8)
+    md_card(ex + 62, y_btn, ex + 108, y_btn + 11, 8, 7, 0)
     print(e_data[j6], cx, y_btn + 3, 7)
   else
-    rect(ex + 62, y_btn, ex + 108, y_btn + 11, 2)
+    md_card(ex + 62, y_btn, ex + 108, y_btn + 11, 0, 2, nil)
     print(e_data[j6], cx, y_btn + 3, 8)
   end
 
-  -- Pie de estado informativo adaptado a los 11 idiomas
   local t_pie_ok = {
-    "test ok - a: sel",  -- 1. es
-    "test ok - a: sel",  -- 2. en
-    "test ok - a: wyb",  -- 3. pl
-    "test ok - a: vyb",  -- 4. ru
-    "test ok - a: sel",  -- 5. pt
-    "test ok - a: sel",  -- 6. it
-    "test ok - a: sel",  -- 7. fr
-    "test ok - a: sen",  -- 8. jp
-    "ceshi ok - a: xuan",-- 9. cn
-    "teseu ok - a: seon",-- 10. kr
-    "test ok - a: sec"   -- 11. tr
+    "test ok - a: sel", "test ok - a: sel", "test ok - a: wyb", "test ok - a: vyb", "test ok - a: sel",
+    "test ok - a: sel", "test ok - a: sel", "test ok - a: sen", "ceshi ok - a: xuan","teseu ok - a: seon","test ok - a: sec"
   }
   local t_pie_no = {
-    "ejecuta test antes",-- 1. es
-    "run test first",    -- 2. en
-    "najpierw test",     -- 3. pl
-    "snachala test",     -- 4. ru
-    "execute o test",    -- 5. pt
-    "esegui il test",    -- 6. it
-    "lancer le test",    -- 7. fr
-    "saki ni tesuto",    -- 8. jp
-    "xian yunxing ceshi",-- 9. cn
-    "meonjeo teseuteu",  -- 10. kr
-    "once testi yap"     -- 11. tr
+    "ejecuta test antes", "run test first", "najpierw test", "snachala test", "execute o test",
+    "esegui il test", "lancer le test", "saki ni tesuto", "xian yunxing ceshi", "meonjeo teseuteu", "once testi yap"
   }
   local est_txt = exp_test_hecho and t_pie_ok[idioma_actual] or t_pie_no[idioma_actual]
   local px_est = ex + flr((ew - (#est_txt * 4)) / 2)
-  print(est_txt, px_est, ey + 88, exp_test_hecho and 11 or 6)
+  print(est_txt, px_est, ey + 89, exp_test_hecho and 11 or 6)
 end
 
 
 function render_aviso_alm_plus()
   local t_aviso = {
-    {"atencion!", "las notas previas", "dejaran de verse", "y se borraran.", "aceptar", "cancelar"},   -- 1. es
-    {"warning!",  "previous notes",    "will no longer be", "visible & erased.", "accept", "cancel"},    -- 2. en
-    {"uwaga!",    "poprzednie notatki","przestana byc",     "widoczne/usuniete.","akceptuj","anuluj"},    -- 3. pl
-    {"vnimanie!", "starye zametki",    "budut nedostupny",  "i udalyatsya.",    "prinyat", "otmena"},    -- 4. ru
-    {"atencao!",  "as notas antigas",  "deixarao de ser",   "vistas e apagadas.","aceitar", "cancelar"},  -- 5. pt
-    {"attenz.!",  "le note precedenti","non saranno piu",   "visibili/cancell.","accetta", "annulla"},   -- 6. it
-    {"attention!","les notes actuelles","ne seront plus",    "visibles/effacees.","accepter","annuler"},   -- 7. fr
-    {"chuui!",    "ima made no memo",  "wa mienaku nari",   "sakujo saremasu.", "doui",    "chuushi"},   -- 8. jp
-    {"jinggao!",  "zhiqian de biji",   "jiang wufa xianshi","bing bei shanchu.","queding", "quxiao"},    -- 9. cn
-    {"juui!",     "ijeon memoneun",    "boiji anhge doemyeo","sakje doemnida.",  "surok",   "chwiso"},    -- 10. kr
-    {"dikkat!",   "onceki notlar",     "gorunmeyecek ve",   "silinecektir.",    "kabul",   "iptal"}      -- 11. tr
+    {"atencion!", "las notas previas", "dejaran de verse", "y se borraran.", "aceptar", "cancelar"},
+    {"warning!",  "previous notes",    "will no longer be", "visible & erased.", "accept", "cancel"},
+    {"uwaga!",    "poprzednie notatki","przestana byc",     "widoczne/usuniete.","akceptuj","anuluj"},
+    {"vnimanie!", "starye zametki",    "budut nedostupny",  "i udalyatsya.",    "prinyat", "otmena"},
+    {"atencao!",  "as notas antigas",  "deixarao de ser",   "vistas e apagadas.","aceitar", "cancelar"},
+    {"attenz.!",  "le note precedenti","non saranno piu",   "visibili/cancell.","accetta", "annulla"},
+    {"attention!","les notes actuelles","ne seront plus",    "visibles/effacees.","accepter","annuler"},
+    {"chuui!",    "ima made no memo",  "wa mienaku nari",   "sakujo saremasu.", "doui",    "chuushi"},
+    {"jinggao!",  "zhiqian de biji",   "jiang wufa xianshi","bing bei shanchu.","queding", "quxiao"},
+    {"juui!",     "ijeon memoneun",    "boiji anhge doemyeo","sakje doemnida.",  "surok",   "chwiso"},
+    {"dikkat!",   "onceki notlar",     "gorunmeyecek ve",   "silinecektir.",    "kabul",   "iptal"}
   }
 
   local a_data = t_aviso[idioma_actual]
   local p1, p2, p3, p4, p5, p6 = 1, 2, 3, 4, 5, 6
   local ax, ay, aw, ah = 10, 26, 108, 76
 
-  rectfill(ax, ay, ax + aw, ay + ah, 0)
-  rect(ax, ay, ax + aw, ay + ah, 8)
+  md_card(ax, ay, ax + aw, ay + ah, 1, 8, 0)
   rectfill(ax + 2, ay + 2, ax + aw - 2, ay + 11, 8)
   print(a_data[p1], ax + 6, ay + 4, 7)
 
@@ -1894,28 +1978,24 @@ function render_aviso_alm_plus()
   print(a_data[p4], ax + 6, ay + 36, 10)
 
   local y_btn = ay + 53
-  -- Botón ACEPTAR (1)
   local c1_x = ax + 29 - (#a_data[p5] * 2)
   if aviso_plus_cursor == 1 then
-    rectfill(ax + 6, y_btn, ax + 52, y_btn + 11, 8)
+    md_card(ax + 6, y_btn, ax + 52, y_btn + 11, 8, 7, 0)
     print(a_data[p5], c1_x, y_btn + 3, 7)
   else
-    rect(ax + 6, y_btn, ax + 52, y_btn + 11, 8)
+    md_card(ax + 6, y_btn, ax + 52, y_btn + 11, 0, 8, nil)
     print(a_data[p5], c1_x, y_btn + 3, 8)
   end
 
-  -- Botón CANCELAR (2)
   local c2_x = ax + 79 - (#a_data[p6] * 2)
   if aviso_plus_cursor == 2 then
-    rectfill(ax + 56, y_btn, ax + 102, y_btn + 11, 11)
+    md_card(ax + 56, y_btn, ax + 102, y_btn + 11, 11, 7, 0)
     print(a_data[p6], c2_x, y_btn + 3, 0)
   else
-    rect(ax + 56, y_btn, ax + 102, y_btn + 11, 3)
+    md_card(ax + 56, y_btn, ax + 102, y_btn + 11, 0, 3, nil)
     print(a_data[p6], c2_x, y_btn + 3, 11)
   end
 end
-
-
 
 -- =========================================================
 -- LÓGICA DE SUBVENTANA: MAPEO Y TESTEO TÉCNICO DE BOTONES
@@ -2003,31 +2083,31 @@ end
 
 function render_subventana_botones(c_display, c_btn_bse, c_btn_txt, c_txt_dis)
   local t_sub_btn = {
-    {"test & map btn", "tecla abc/123:", "monitor pulsac.:", "aplicar",  "rechazar", "b: volver sin grv"}, -- 1. es
-    {"btn map & test", "abc/123 key:",   "input monitor:",   "apply",    "reject",   "b: exit no save"},   -- 2. en
-    {"map/test przy.", "klaw. abc/123:", "monitor przyc.:",  "zastosuj", "odrzuc",   "b: wyjdz bez zap"},  -- 3. pl
-    {"test i karta",   "knopka abc/123:","monitor nazhat.:", "primenit", "otmenit",  "b: vyhod bez shr"},  -- 4. ru
-    {"map/test botoes","tecla abc/123:", "monitor teclas:",  "aplicar",  "rejeitar", "b: sair sem salv"},  -- 5. pt
-    {"map/test tasti", "tasto abc/123:", "monitor tasti:",   "applica",  "rifiuta",  "b: esci senza slv"}, -- 6. it
-    {"map/test bout.", "touche abc/123:","moniteur touch.:", "appliquer","rejeter",  "b: sortir ss grd"},  -- 7. fr
-    {"btn map & test", "abc/123 key:",   "nyuuryoku test:",  "tekiyou",  "kyohi",    "b: hozon sezu mod"}, -- 8. jp
-    {"anjian ceshi",   "abc/123 jian:",  "anjian jiankong:", "yingyong", "jujue",    "b: bu baocun tui"},  -- 9. cn
-    {"beoteun teseu",  "abc/123 ki:",    "ipryeok moniteo:", "jeokyong", "geobu",    "b: jeojang anham"},  -- 10. kr
-    {"tus test/ayar",  "abc/123 tusu:",  "tus monitoru:",    "uygula",   "reddet",   "b: kaydetsiz cik"}   -- 11. tr
+    {"test & map btn", "tecla abc/123:", "monitor pulsac.:", "aplicar",  "rechazar", "b: volver sin grv"},
+    {"btn map & test", "abc/123 key:",   "input monitor:",   "apply",    "reject",   "b: exit no save"},
+    {"map/test przy.", "klaw. abc/123:", "monitor przyc.:",  "zastosuj", "odrzuc",   "b: wyjdz bez zap"},
+    {"test i karta",   "knopka abc/123:","monitor nazhat.:", "primenit", "otmenit",  "b: vyhod bez shr"},
+    {"map/test botoes","tecla abc/123:", "monitor teclas:",  "aplicar",  "rejeitar", "b: sair sem salv"},
+    {"map/test tasti", "tasto abc/123:", "monitor tasti:",   "applica",  "rifiuta",  "b: esci senza slv"},
+    {"map/test bout.", "touche abc/123:","moniteur touch.:", "appliquer","rejeter",  "b: sortir ss grd"},
+    {"btn map & test", "abc/123 key:",   "nyuuryoku test:",  "tekiyou",  "kyohi",    "b: hozon sezu mod"},
+    {"anjian ceshi",   "abc/123 jian:",  "anjian jiankong:", "yingyong", "jujue",    "b: bu baocun tui"},
+    {"beoteun teseu",  "abc/123 ki:",    "ipryeok moniteo:", "jeokyong", "geobu",    "b: jeojang anham"},
+    {"tus test/ayar",  "abc/123 tusu:",  "tus monitoru:",    "uygula",   "reddet",   "b: kaydetsiz cik"}
   }
 
   local t_nombres_map = {
-    {"defecto", "b+arr",   "b+aba",   "b+izq",    "b+der"},    -- 1. es
-    {"default", "b+up",    "b+down",  "b+left",   "b+right"},  -- 2. en
-    {"domysl.", "b+gora",  "b+dol",   "b+lewo",   "b+prawo"},  -- 3. pl
-    {"umolch.", "b+vverh", "b+vniz",  "b+levo",   "b+pravo"},  -- 4. ru
-    {"padrao",  "b+cima",  "b+baixo", "b+esq",    "b+dir"},    -- 5. pt
-    {"default", "b+su",    "b+giu",   "b+sin",    "b+des"},    -- 6. it
-    {"defaut",  "b+haut",  "b+bas",   "b+gauche", "b+droite"}, -- 7. fr
-    {"kihon",   "b+ue",    "b+shita", "b+hidari", "b+migi"},   -- 8. jp
-    {"moren",   "b+shang", "b+xia",   "b+zuo",    "b+you"},    -- 9. cn
-    {"gibon",   "b+wi",    "b+arae",  "b+oen",    "b+oreun"},  -- 10. kr
-    {"varsay.", "b+ust",   "b+alt",   "b+sol",    "b+sag"}     -- 11. tr
+    {"defecto", "b+arr",   "b+aba",   "b+izq",    "b+der"},
+    {"default", "b+up",    "b+down",  "b+left",   "b+right"},
+    {"domysl.", "b+gora",  "b+dol",   "b+lewo",   "b+prawo"},
+    {"umolch.", "b+vverh", "b+vniz",  "b+levo",   "b+pravo"},
+    {"padrao",  "b+cima",  "b+baixo", "b+esq",    "b+dir"},
+    {"default", "b+su",    "b+giu",   "b+sin",    "b+des"},
+    {"defaut",  "b+haut",  "b+bas",   "b+gauche", "b+droite"},
+    {"kihon",   "b+ue",    "b+shita", "b+hidari", "b+migi"},
+    {"moren",   "b+shang", "b+xia",   "b+zuo",    "b+you"},
+    {"gibon",   "b+wi",    "b+arae",  "b+oen",    "b+oreun"},
+    {"varsay.", "b+ust",   "b+alt",   "b+sol",    "b+sag"}
   }
 
   local s_data = t_sub_btn[idioma_actual]
@@ -2035,16 +2115,15 @@ function render_subventana_botones(c_display, c_btn_bse, c_btn_txt, c_txt_dis)
   local j1, j2, j3, j4, j5, j6 = 1, 2, 3, 4, 5, 6
   local sx, sy, sw, sh = 6, 10, 116, 108
 
-  rectfill(sx, sy, sx + sw, sy + sh, 0)
-  rect(sx, sy, sx + sw, sy + sh, 11)
+  md_card(sx, sy, sx + sw, sy + sh, 1, 11, 0)
   rectfill(sx + 2, sy + 2, sx + sw - 2, sy + 11, c_display)
   print(s_data[j1], sx + 6, sy + 4, 7)
 
   local y_map = sy + 16
   if sub_btn_cursor == 1 then
-    rectfill(sx + 4, y_map - 2, sx + sw - 4, y_map + 13, c_btn_bse)
+    md_card(sx + 4, y_map - 2, sx + sw - 4, y_map + 13, c_btn_bse, 11, nil)
   else
-    rect(sx + 4, y_map - 2, sx + sw - 4, y_map + 13, 5)
+    md_card(sx + 4, y_map - 2, sx + sw - 4, y_map + 13, 0, 5, nil)
   end
   print(s_data[j2], sx + 7, y_map, sub_btn_cursor == 1 and c_btn_txt or 6)
 
@@ -2054,11 +2133,12 @@ function render_subventana_botones(c_display, c_btn_bse, c_btn_txt, c_txt_dis)
   print(txt_combo, cx_combo, y_map + 6, 10)
 
   local y_tst = sy + 34
-  rect(sx + 4, y_tst, sx + sw - 4, y_tst + 46, 5)
+  md_card(sx + 4, y_tst, sx + sw - 4, y_tst + 46, 0, 5, nil)
   print(s_data[j3], sx + 7, y_tst + 3, 7)
 
   local function caja_btn(bx, by, txt, activo, col_on)
     rectfill(bx, by, bx + 15, by + 8, activo and col_on or 1)
+    pset(bx, by, 0) pset(bx + 15, by, 0) pset(bx, by + 8, 0) pset(bx + 15, by + 8, 0)
     print(txt, bx + 2, by + 2, activo and 0 or 5)
   end
 
@@ -2083,30 +2163,30 @@ function render_subventana_botones(c_display, c_btn_bse, c_btn_txt, c_txt_dis)
   local lbl_apl = sub(s_data[j4], 1, 7)
   local ax1 = sx + 22 - (#lbl_apl * 2)
   if sub_btn_cursor == 2 then
-    rectfill(sx + 4, y_acc, sx + 39, y_acc + 10, 11)
+    md_card(sx + 4, y_acc, sx + 39, y_acc + 10, 11, 7, 0)
     print(lbl_apl, ax1, y_acc + 2, 0)
   else
-    rect(sx + 4, y_acc, sx + 39, y_acc + 10, 3)
+    md_card(sx + 4, y_acc, sx + 39, y_acc + 10, 0, 3, nil)
     print(lbl_apl, ax1, y_acc + 2, 11)
   end
 
   local lbl_def = sub(nombres_map[j1], 1, 7)
   local dx1 = sx + 58 - (#lbl_def * 2)
   if sub_btn_cursor == 3 then
-    rectfill(sx + 41, y_acc, sx + 75, y_acc + 10, 10)
+    md_card(sx + 41, y_acc, sx + 75, y_acc + 10, 10, 7, 0)
     print(lbl_def, dx1, y_acc + 2, 0)
   else
-    rect(sx + 41, y_acc, sx + 75, y_acc + 10, 9)
+    md_card(sx + 41, y_acc, sx + 75, y_acc + 10, 0, 9, nil)
     print(lbl_def, dx1, y_acc + 2, 10)
   end
 
   local lbl_rec = sub(s_data[j5], 1, 7)
   local rx1 = sx + 94 - (#lbl_rec * 2)
   if sub_btn_cursor == 4 then
-    rectfill(sx + 77, y_acc, sx + 112, y_acc + 10, 8)
+    md_card(sx + 77, y_acc, sx + 112, y_acc + 10, 8, 7, 0)
     print(lbl_rec, rx1, y_acc + 2, 7)
   else
-    rect(sx + 77, y_acc, sx + 112, y_acc + 10, 2)
+    md_card(sx + 77, y_acc, sx + 112, y_acc + 10, 0, 2, nil)
     print(lbl_rec, rx1, y_acc + 2, 8)
   end
 
