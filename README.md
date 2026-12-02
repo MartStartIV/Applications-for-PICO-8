@@ -66,7 +66,7 @@
 <!-- APP CARD START: ADD NOTES XTREE -->
 <div>
   <!-- APP HEADER -->
-  <h3>📝 Add Notes Xtree <kbd>V0.07</kbd></h3>
+  <h3>📝 Add Notes Xtree <kbd>V0.08</kbd></h3>
   
   <!-- APP DESCRIPTION -->
   <p>
@@ -189,7 +189,13 @@
   <details>
     <summary><strong>📋 Click to view Version History & Changelog</strong></summary>
     <br>
-    <h4>Version 0.32 (Counter Games Xtree V0.15) - current version</h4>
+    <h4>Version 0.33 (Add Notes Xtree V0.08) - current version</h4>
+    <ul>
+      <li>Improvement of the system's current interface design, aligned with Material Design principles</li>
+      <li>Improvement of the app's virtual keyboard</li>
+      <li>Several identified issues have been resolved.</li>
+    </ul>
+    <h4>Version 0.32 (Counter Games Xtree V0.15)</h4>
     <ul>
       <li>A new feature has been added, along with an exclusive new "Material Design Pro" theme available in the mini-store.</li>
       <li>A new feature that tracks the time spent during your gaming sessions; this must be purchased in the mini-store to be activated.</li>
