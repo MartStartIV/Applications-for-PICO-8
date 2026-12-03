@@ -1,6 +1,9 @@
 pico-8 cartridge // http://pico-8.com
 version 43
 __lua__
+-- Codigo creado y llevado a cabo por MartStartIV encojunto con la IA
+-- Licencia utilizada: GPL-3.0 license
+
 -- =========================================================
 -- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.08]
 -- PARTE 1 DE 4: NÚCLEO DE INICIALIZACIÓN Y CONTROL DE FLUX
