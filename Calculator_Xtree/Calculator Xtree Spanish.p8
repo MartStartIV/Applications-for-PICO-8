@@ -1,6 +1,9 @@
 pico-8 cartridge // http://pico-8.com
 version 43
 __lua__
+-- Codigo creado y llevado a cabo por MartStartIV encojunto con la IA
+-- Licencia utilizada: GPL-3.0 license
+
 -- =========================================================
 -- CALCULATOR XTREE FORCE [v0.11]
 -- PARTE 1: CORE DE INICIALIZACIÓN Y CONFIGURACIÓN DE GRIDS
