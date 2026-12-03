@@ -1,6 +1,9 @@
 pico-8 cartridge // http://pico-8.com
 version 42
 __lua__
+-- Codigo creado y llevado a cabo por MartStartIV encojunto con la IA
+-- Licencia utilizada: GPL-3.0 license
+
 -- =========================================================
 -- proyecto: counter games xtree [v0.15]
 -- nucleo: picante8 libretro (mips ultra-compatible)
