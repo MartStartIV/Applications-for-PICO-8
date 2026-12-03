@@ -5,13 +5,13 @@ __lua__
 -- Licencia utilizada: GPL-3.0 license
 
 -- =========================================================
--- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.08]
+-- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.09]
 -- PARTE 1 DE 4: NÚCLEO DE INICIALIZACIÓN Y CONTROL DE FLUX
 -- =========================================================
 
 function _init()
   id_nombre = "ADD NOTES XTREE"
-  id_version = "V0.08"
+  id_version = "V0.09"
   
   -- MÁQUINA DE ESTADOS COMPATIBLE CON MIPS
   -- 0 = selector de idioma
@@ -272,7 +272,7 @@ function _update()
   end
 end
 -- =========================================================
--- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.08]
+-- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.09]
 -- PARTE 2 DE 4: DESPACHADOR DE COLOR Y SELECTORES INICIALES
 -- =========================================================
 
@@ -342,77 +342,160 @@ end
 
 function render_selector_idioma()
   cls(0)
-  -- Top App Bar Material
-  rectfill(0, 0, 127, 14, 1)
-  line(0, 15, 127, 15, 12)
-  print("add notes xtree", 8, 5, 7)
-  print("v0.08", 102, 5, 12)
 
-  -- Subtitulo de seccion
-  print("select language:", 8, 20, 6)
-
-  -- Tarjeta contenedora de lista
-  md_card(6, 28, 121, 112, 1, 5, nil)
-
-  for i = 1, 11 do
-    local ly = 31 + (i - 1) * 7
-    local texto_menu = lista_idiomas[i]
-    
-    if i == cursor_idioma then
-      -- Pill / Chip activo estilo Material
-      rectfill(9, ly - 1, 118, ly + 5, 12)
-      circfill(13, ly + 2, 1, 7)
-      print(texto_menu, 18, ly, 0)
-    else
-      print(texto_menu, 18, ly, 6)
+  -- Helper local de caja redondeada Material 3 (curva 2px adaptada al fondo)
+  local function m3_box(x1, y1, x2, y2, col_bg, col_brd, col_outer, elev)
+    if elev then
+      line(x1 + 2, y2 + 1, x2 - 2, y2 + 1, 0)
     end
+    rectfill(x1, y1, x2, y2, col_bg)
+    if col_brd then
+      rect(x1, y1, x2, y2, col_brd)
+      pset(x1 + 1, y1 + 1, col_brd)
+      pset(x2 - 1, y1 + 1, col_brd)
+      pset(x1 + 1, y2 - 1, col_brd)
+      pset(x2 - 1, y2 - 1, col_brd)
+    end
+    pset(x1, y1, col_outer) pset(x1 + 1, y1, col_outer) pset(x1, y1 + 1, col_outer)
+    pset(x2, y1, col_outer) pset(x2 - 1, y1, col_outer) pset(x2, y1 + 1, col_outer)
+    pset(x1, y2, col_outer) pset(x1 + 1, y2, col_outer) pset(x1, y2 - 1, col_outer)
+    pset(x2, y2, col_outer) pset(x2 - 1, y2, col_outer) pset(x2, y2 - 1, col_outer)
   end
 
-  -- Barra inferior de accion
-  rectfill(0, 116, 127, 127, 1)
+  -- 1. TOP APP BAR MATERIAL 3
+  rectfill(0, 0, 127, 14, 1)
+  line(0, 15, 127, 15, 12)
+  -- Mini-icono mundo
+  rect(5, 4, 9, 8, 12)
+  line(7, 4, 7, 8, 12)
+  line(5, 6, 9, 6, 12)
+  print("add notes xtree", 13, 5, 7)
+
+  -- Pildora de paso (1/2)
+  m3_box(103, 2, 124, 12, 0, 12, 1, false)
+  print("1/2", 108, 4, 12)
+
+  print("select language:", 7, 19, 6)
+
+  -- 2. TARJETA CONTENEDORA DE IDIOMAS
+  m3_box(5, 27, 122, 111, 1, 5, 0, false)
+
+  -- Interpolacion suave del selector vertical (Selection Glide)
+  local y_meta_lang = 29 + (cursor_idioma - 1) * 7
+  lang_sel_y = lang_sel_y or y_meta_lang
+  local diff_l = y_meta_lang - lang_sel_y
+  if abs(diff_l) <= 1 then
+    lang_sel_y = y_meta_lang
+  else
+    lang_sel_y = lang_sel_y + flr(diff_l * 0.5)
+  end
+
+  -- Pildora activa deslizante
+  local sy_l = flr(lang_sel_y)
+  rectfill(8, sy_l, 119, sy_l + 6, 12)
+  pset(8, sy_l, 1) pset(119, sy_l, 1)
+  pset(8, sy_l + 6, 1) pset(119, sy_l + 6, 1)
+  circfill(13, sy_l + 3, 1, 7)
+
+  for i = 1, 11 do
+    local ly = 30 + (i - 1) * 7
+    local texto_menu = lista_idiomas[i]
+    local sel = (i == cursor_idioma and abs(y_meta_lang - sy_l) <= 2)
+    print(texto_menu, 18, ly, sel and 0 or 6)
+  end
+
+  -- 3. BOTTOM ACTION BAR
+  rectfill(0, 115, 127, 127, 1)
+  line(0, 115, 127, 115, 5)
+  m3_box(34, 117, 93, 126, 3, 11, 1, false)
   print("(a) confirm", 42, 119, 11)
 end
 
 
 function render_selector_perfil()
   cls(0)
-  rectfill(0, 0, 127, 14, 1)
-  line(0, 15, 127, 15, 14)
+
+  local function m3_box(x1, y1, x2, y2, col_bg, col_brd, col_outer, elev)
+    if elev then
+      line(x1 + 2, y2 + 1, x2 - 2, y2 + 1, 0)
+    end
+    rectfill(x1, y1, x2, y2, col_bg)
+    if col_brd then
+      rect(x1, y1, x2, y2, col_brd)
+      pset(x1 + 1, y1 + 1, col_brd)
+      pset(x2 - 1, y1 + 1, col_brd)
+      pset(x1 + 1, y2 - 1, col_brd)
+      pset(x2 - 1, y2 - 1, col_brd)
+    end
+    pset(x1, y1, col_outer) pset(x1 + 1, y1, col_outer) pset(x1, y1 + 1, col_outer)
+    pset(x2, y1, col_outer) pset(x2 - 1, y1, col_outer) pset(x2, y1 + 1, col_outer)
+    pset(x1, y2, col_outer) pset(x1 + 1, y2, col_outer) pset(x1, y2 - 1, col_outer)
+    pset(x2, y2, col_outer) pset(x2 - 1, y2, col_outer) pset(x2, y2 - 1, col_outer)
+  end
 
   local mat_sys = textos_sistema[idioma_actual]
   local k2 = 2
   local t_header = mat_sys[k2]
-  local hx = 64 - (#t_header * 4) / 2
-  print(t_header, hx, 5, 7)
-  
+
+  -- 1. TOP APP BAR MATERIAL 3
+  rectfill(0, 0, 127, 14, 1)
+  line(0, 15, 127, 15, 14)
+  print(t_header, 7, 5, 7)
+
+  -- Pildora de paso (2/2)
+  m3_box(103, 2, 124, 12, 0, 14, 1, false)
+  print("2/2", 108, 4, 14)
+
+  -- 2. TARJETAS INDIVIDUALES DE PERFIL CON SELECCION DESLIZANTE
+  local y_meta_p = 23 + (cursor_perfil - 1) * 26
+  perf_sel_y = perf_sel_y or y_meta_p
+  local diff_p = y_meta_p - perf_sel_y
+  if abs(diff_p) <= 1 then
+    perf_sel_y = y_meta_p
+  else
+    perf_sel_y = perf_sel_y + flr(diff_p * 0.45)
+  end
+
+  -- Tarjetas base en reposo
   for i = 1, 3 do
-    local ly = 26 + (i - 1) * 26
+    local ly = 23 + (i - 1) * 26
+    m3_box(10, ly, 117, ly + 20, 1, 5, 0, false)
+  end
+
+  -- Selector elevado deslizante
+  local sy_p = flr(perf_sel_y)
+  m3_box(10, sy_p, 117, sy_p + 20, 2, 14, 0, true)
+  rectfill(11, sy_p + 3, 12, sy_p + 17, 14)
+
+  -- Contenido de cada tarjeta (Radio button + texto)
+  for i = 1, 3 do
+    local ly = 23 + (i - 1) * 26
     local texto_opcion = mat_sys[2 + i]
-    local sel = (i == cursor_perfil)
-    
+    local sel = (i == cursor_perfil and abs(y_meta_p - sy_p) <= 3)
+
     if sel then
-      md_card(14, ly, 113, ly + 19, 2, 14, 1)
-      circ(24, ly + 9, 3, 14)
-      circfill(24, ly + 9, 1, 7)
-      print(texto_opcion, 34, ly + 7, 7)
+      circ(22, ly + 10, 3, 14)
+      circfill(22, ly + 10, 1, 7)
+      print(texto_opcion, 32, ly + 8, 7)
     else
-      md_card(14, ly, 113, ly + 19, 1, 5, nil)
-      circ(24, ly + 9, 3, 6)
-      print(texto_opcion, 34, ly + 7, 6)
+      circ(22, ly + 10, 3, 6)
+      print(texto_opcion, 32, ly + 8, 6)
     end
   end
 
-  md_card(40, 108, 87, 121, 11, 7, 3)
-  print("(a) ok", 52, 112, 0)
+  -- 3. BOTTOM ACTION BAR + BOTON CONFIRMAR
+  rectfill(0, 106, 127, 127, 1)
+  line(0, 106, 127, 106, 5)
+  m3_box(38, 110, 89, 123, 3, 11, 1, true)
+  print("(a) ok", 52, 114, 11)
 end
 
 -- =========================================================
--- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.08]
+-- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.09]
 -- PARTE 3 DE 4: MENÚ DE NOTAS Y MASCOTA CON EXPRESIONES
 -- =========================================================
 
 function actualizar_menu_principal_notas()
-  -- Escudo antirrebote al volver del teclado o de opciones (funciona igual en off y on)
   if cooldown_teclado and cooldown_teclado > 0 then
     if not btn(4) and not btnp(4) and stat(30) != 13 then
       cooldown_teclado = cooldown_teclado - 1
@@ -424,7 +507,6 @@ function actualizar_menu_principal_notas()
   local total_actual = #lista_notas
   local max_opciones = total_actual + 1
   
-  -- Solo libera bloqueo_a cuando el botón A está físicamente suelto y sin flanco activo
   if not btn(4) and not btnp(4) and stat(30) != 13 then
     bloqueo_a = false
   end
@@ -434,15 +516,13 @@ function actualizar_menu_principal_notas()
     if btnp(2) then cursor_menu = cursor_menu - 1 if cursor_menu < 0 then cursor_menu = max_opciones end end 
     if btnp(3) then cursor_menu = cursor_menu + 1 if cursor_menu > max_opciones then cursor_menu = 0 end end 
     
-    -- [MOVIMIENTO HORIZONTAL EN LA FILA ZERO]
     if cursor_menu == 0 then
-      if btnp(0) then columna_menu_cero = 1 end -- Izquierda: va a Idioma
-      if btnp(1) then columna_menu_cero = 2 end -- Derecha: va a Herramientas
+      if btnp(0) then columna_menu_cero = 1 end
+      if btnp(1) then columna_menu_cero = 2 end
     end
     
     if not bloqueo_a then
       if cursor_menu == 0 then
-        -- COLUMNA 1: Selector antiguo de pantalla completa de fábrica
         if columna_menu_cero == 1 and btnp(4) then
           cursor_idioma = idioma_actual
           cursor_perfil = perfil_sexo
@@ -450,11 +530,11 @@ function actualizar_menu_principal_notas()
           return
         end
         
-        -- COLUMNA 2: Abre la nueva ventana flotante compacta adicional
         if columna_menu_cero == 2 and btnp(4) then
           config_abierta = true
           config_cursor = 1
-          confirma_borrado = false 
+          confirma_borrado = false
+          anim_cfg_y = 112
           return
         end
         
@@ -488,14 +568,25 @@ end
 
 function render_pantalla_menu_notas(c_fondo, c_display, c_txt_dis, c_btn_bse, c_btn_txt)
   cls(c_fondo)
-  
-  -- 1. TOP APP BAR MATERIAL
-  rectfill(0, 0, 127, 12, c_display)
-  line(0, 13, 127, 13, c_btn_bse)
-  print("add notes xtree", 5, 4, c_txt_dis)
-  
-  rectfill(91, 2, 124, 10, c_fondo)
-  print(str_reloj, 93, 4, c_btn_txt)
+
+  -- Helper de caja redondeada limpia (curva de 2px adaptada al fondo exterior)
+  local function m3_box(x1, y1, x2, y2, col_bg, col_brd, col_outer, elev)
+    if elev then
+      line(x1 + 2, y2 + 1, x2 - 2, y2 + 1, 0)
+    end
+    rectfill(x1, y1, x2, y2, col_bg)
+    if col_brd then
+      rect(x1, y1, x2, y2, col_brd)
+      pset(x1 + 1, y1 + 1, col_brd)
+      pset(x2 - 1, y1 + 1, col_brd)
+      pset(x1 + 1, y2 - 1, col_brd)
+      pset(x2 - 1, y2 - 1, col_brd)
+    end
+    pset(x1, y1, col_outer) pset(x1 + 1, y1, col_outer) pset(x1, y1 + 1, col_outer)
+    pset(x2, y1, col_outer) pset(x2 - 1, y1, col_outer) pset(x2, y1 + 1, col_outer)
+    pset(x1, y2, col_outer) pset(x1 + 1, y2, col_outer) pset(x1, y2 - 1, col_outer)
+    pset(x2, y2, col_outer) pset(x2 - 1, y2, col_outer) pset(x2, y2 - 1, col_outer)
+  end
 
   local mat_sys = textos_sistema[idioma_actual]
   local k6, k7, k10, k11 = 6, 7, 10, 11
@@ -503,103 +594,162 @@ function render_pantalla_menu_notas(c_fondo, c_display, c_txt_dis, c_btn_bse, c_
   local t_crear = mat_sys[k7]
   local t_vacio = mat_sys[k11]
   local total_actual = #lista_notas
-  
-  -- 2. SUBHEADER + CHIPS DE ACCIÓN RÁPIDA
-  print(t_lang .. " " .. total_actual .. "/" .. total_notas_permitidas, 6, 17, c_btn_txt)
+
+  -- 1. TOP APP BAR MATERIAL
+  rectfill(0, 0, 127, 13, c_display)
+  line(0, 14, 127, 14, c_btn_bse)
+  print("add notes xtree", 5, 4, c_txt_dis)
+
+  -- Pildora redondeada para el reloj
+  m3_box(89, 2, 124, 11, c_fondo, c_btn_bse, c_display, false)
+  print(str_reloj, 92, 4, c_btn_txt)
+
+  -- 2. SUBHEADER + CHIPS SUPERIORES CON DESLIZAMIENTO HORIZONTAL (Opcion 0)
+  print(t_lang .. " " .. total_actual .. "/" .. total_notas_permitidas, 5, 18, c_btn_txt)
 
   local tag_lang = codigos_idioma[idioma_actual] or "es"
-  
   local c1_sel = (cursor_menu == 0 and columna_menu_cero == 1)
-  md_card(85, 15, 102, 23, c1_sel and c_btn_bse or c_display, c1_sel and c_btn_txt or c_btn_bse, nil)
-  print(tag_lang, 90, 17, c1_sel and c_btn_txt or c_txt_dis)
-
   local c2_sel = (cursor_menu == 0 and columna_menu_cero == 2)
-  md_card(105, 15, 122, 23, c2_sel and c_btn_bse or c_display, c2_sel and c_btn_txt or c_btn_bse, nil)
-  print("*", 112, 17, c2_sel and c_btn_txt or c_txt_dis)
-  
-  -- 3. TARJETA CONTENEDORA PRINCIPAL
-  md_card(4, 26, 123, 108, c_display, c_btn_bse, 0)
-  
-  -- Botón destacado de acción primaria ("Crear nota?")
-  if cursor_menu == 1 then
-    md_card(7, 29, 120, 39, c_btn_bse, c_btn_txt, 0)
-    circfill(14, 34, 3, c_btn_txt)
-    print("+", 13, 32, c_btn_bse)
-    print(t_crear, 21, 32, c_btn_txt)
-  else
-    md_card(7, 29, 120, 39, c_fondo, c_btn_bse, nil)
-    circfill(14, 34, 3, c_btn_bse)
-    print("+", 13, 32, c_btn_txt)
-    print(t_crear, 21, 32, c_txt_dis)
-  end
-  
-  line(8, 42, 119, 42, c_fondo)
 
-  -- 4. LISTA DE NOTAS (Modo Normal vs Modo Lectura Ampliada Nítida)
-  if total_actual == 0 then
-    print("< " .. t_vacio .. " >", 40, 68, c_btn_bse)
+  -- Deslizamiento suave entre Chip Idioma (x=83) y Chip Opciones (x=106)
+  local meta_chip_x = (columna_menu_cero == 1) and 83 or 106
+  chip0_anim_x = chip0_anim_x or meta_chip_x
+  if abs(meta_chip_x - chip0_anim_x) <= 2 then
+    chip0_anim_x = meta_chip_x
   else
-    local alto_fila = (config_zoom == 1) and 14 or 11
-    local max_vis = (config_zoom == 1) and 4 or 5
+    chip0_anim_x = chip0_anim_x + flr((meta_chip_x - chip0_anim_x) * 0.5)
+  end
+
+  -- Chip 1: Idioma
+  m3_box(83, 16, 103, 24, c1_sel and c_btn_bse or c_display, c1_sel and c_btn_txt or c_btn_bse, c_fondo, c1_sel)
+  print(tag_lang, 90, 18, c1_sel and c_btn_txt or c_txt_dis)
+
+  -- Chip 2: Configuracion (Icono engranaje/puntos limpio)
+  m3_box(106, 16, 123, 24, c2_sel and c_btn_bse or c_display, c2_sel and c_btn_txt or c_btn_bse, c_fondo, c2_sel)
+  local col_eng = c2_sel and c_btn_txt or c_txt_dis
+  pset(114, 19, col_eng) pset(113, 20, col_eng) pset(115, 20, col_eng) pset(114, 21, col_eng)
+
+  -- Indicador animado debajo de la fila 0 cuando esta activa
+  if cursor_menu == 0 then
+    local w_ind = (columna_menu_cero == 1) and 14 or 11
+    rectfill(chip0_anim_x + 3, 25, chip0_anim_x + 3 + w_ind, 25, c_btn_txt)
+  end
+
+  -- 3. BOTON PRINCIPAL DE ACCION ("Crear nota?") ESTILO MATERIAL CARD
+  if cursor_menu == 1 then
+    m3_box(5, 28, 122, 39, c_btn_bse, c_btn_txt, c_fondo, true)
+    rectfill(6, 30, 7, 37, c_btn_txt)
+    circfill(14, 33, 3, c_btn_txt)
+    line(13, 33, 15, 33, c_btn_bse)
+    line(14, 32, 14, 34, c_btn_bse)
+    print(t_crear, 21, 31, c_btn_txt)
+  else
+    m3_box(5, 28, 122, 39, c_display, c_btn_bse, c_fondo, false)
+    circfill(14, 33, 3, c_btn_bse)
+    line(13, 33, 15, 33, c_btn_txt)
+    line(14, 32, 14, 34, c_btn_txt)
+    print(t_crear, 21, 31, c_txt_dis)
+  end
+  -- 4. LISTA DE NOTAS ESTILO MATERIAL NOTE CARDS CON DESLIZAMIENTO SUAVE
+  if total_actual == 0 then
+    m3_box(5, 43, 122, 108, c_display, c_btn_bse, c_fondo, false)
+    print("< " .. t_vacio .. " >", 40, 72, c_btn_bse)
+  else
+    local zoom_on = (config_zoom == 1)
+    local alto_card = zoom_on and 18 or 12
+    local paso_y = zoom_on and 21 or 14
+    local max_vis = zoom_on and 3 or 4
+
     local nota_activa = max(1, cursor_menu - 1)
     local offset_lista = 0
     if nota_activa > max_vis then
       offset_lista = nota_activa - max_vis
     end
 
-    clip(6, 44, 116, 62)
+    -- Calculo de posicion vertical interpolada para el selector de notas
+    local fila_sel_rel = nota_activa - offset_lista
+    local y_meta_nota = 43 + (fila_sel_rel - 1) * paso_y
+    menu_sel_y = menu_sel_y or y_meta_nota
+    local diff_m = y_meta_nota - menu_sel_y
+    if abs(diff_m) <= 1 then
+      menu_sel_y = y_meta_nota
+    else
+      menu_sel_y = menu_sel_y + flr(diff_m * 0.45)
+    end
+
+    clip(4, 42, 120, 67)
+
+    -- Dibujo de tarjetas base en reposo
     for i = 1, total_actual do
       local fila_rel = i - offset_lista
-      local ly = 45 + (fila_rel - 1) * alto_fila
-      local titulo_nota = sub(lista_notas[i], 1, 14) .. "..."
-      local txt_item = i .. ". " .. titulo_nota
-      
-      if cursor_menu == (i + 1) then
-        if config_zoom == 1 then
-          -- Modo Zoom: Tarjeta de alto contraste con mayor altura y letra 100% nítida
-          rectfill(7, ly - 1, 120, ly + 10, 0)
-          rect(7, ly - 1, 120, ly + 10, 11)
-          rectfill(7, ly - 1, 10, ly + 10, 11)
-          print(txt_item, 14, ly + 2, 7)
-        else
-          rectfill(7, ly - 1, 120, ly + 7, c_btn_bse)
-          rectfill(7, ly - 1, 9, ly + 7, c_btn_txt)
-          print(txt_item, 12, ly + 1, c_btn_txt)
-        end
-      else
-        if config_zoom == 1 then
-          rectfill(7, ly - 1, 120, ly + 10, c_fondo)
-          pset(11, ly + 4, 11)
-          print(txt_item, 15, ly + 2, 7)
-        else
-          pset(10, ly + 3, c_btn_bse)
-          print(txt_item, 14, ly + 1, c_txt_dis)
-        end
+      if fila_rel >= 1 and fila_rel <= max_vis then
+        local ny = 43 + (fila_rel - 1) * paso_y
+        m3_box(5, ny, 118, ny + alto_card, c_display, c_btn_bse, c_fondo, false)
       end
     end
+
+    -- Selector elevado deslizandose suavemente cuando el cursor esta en la lista (cursor_menu >= 2)
+    if cursor_menu >= 2 then
+      local sy_m = flr(menu_sel_y)
+      m3_box(5, sy_m, 118, sy_m + alto_card, c_btn_bse, c_btn_txt, c_fondo, true)
+      rectfill(6, sy_m + 3, 7, sy_m + alto_card - 3, c_btn_txt)
+    end
+
+    -- Contenido de cada tarjeta (Mini-icono de nota + texto nitido)
+    for i = 1, total_actual do
+      local fila_rel = i - offset_lista
+      if fila_rel >= 1 and fila_rel <= max_vis then
+        local ny = 43 + (fila_rel - 1) * paso_y
+        local sel = (cursor_menu == (i + 1))
+        local col_txt = sel and c_btn_txt or c_txt_dis
+        local col_ico = sel and c_btn_txt or c_btn_bse
+        local ty_txt = zoom_on and (ny + 6) or (ny + 4)
+
+        -- Mini-icono de documento pixel-art (5x6 px)
+        local ix, iy = 11, ty_txt
+        rect(ix, iy - 1, ix + 4, iy + 5, col_ico)
+        line(ix + 1, iy + 1, ix + 3, iy + 1, col_ico)
+        line(ix + 1, iy + 3, ix + 3, iy + 3, col_ico)
+
+        local titulo_nota = sub(lista_notas[i], 1, 14) .. "..."
+        print(i .. ". " .. titulo_nota, 19, ty_txt, col_txt)
+      end
+    end
+
     clip()
+
+    -- Indicador lateral de scroll si hay mas notas que las visibles
+    if total_actual > max_vis then
+      rectfill(121, 43, 123, 106, c_display)
+      local th = max(14, flr(63 * (max_vis / total_actual)))
+      local ty_s = 43 + flr(((nota_activa - 1) / (total_actual - 1)) * (63 - th))
+      rectfill(121, ty_s, 123, ty_s + th, c_btn_txt)
+    end
   end
-  
-  -- 5. BOTTOM NAVIGATION / STATUS BAR
-  rectfill(0, 112, 127, 127, 0)
-  line(0, 112, 127, 112, c_btn_bse)
-  
-  rectfill(3, 115, 52, 125, 1)
-  print("t:" .. nombres_temas_notas[idx_tema], 6, 118, 6)
 
-  rectfill(75, 115, 124, 125, 1)
-  print("b+dn:" .. mat_sys[k10], 78, 118, 8)
+  -- 5. BOTTOM NAVIGATION / STATUS BAR MATERIAL 3
+  rectfill(0, 111, 127, 127, c_display)
+  line(0, 111, 127, 111, c_btn_bse)
 
-  -- 6. SNACKBAR / TOAST FLOTANTE
+  -- Pildora del tema activo
+  m3_box(3, 114, 54, 125, c_fondo, c_btn_bse, c_display, false)
+  print("t:" .. nombres_temas_notas[idx_tema], 6, 117, c_txt_dis)
+
+  -- Pildora de atajo de borrado
+  m3_box(73, 114, 124, 125, c_fondo, c_btn_bse, c_display, false)
+  print("b+dn:" .. mat_sys[k10], 76, 117, 8)
+
+  -- 6. SNACKBAR / TOAST FLOTANTE MATERIAL 3 (Avisos y Motivacion)
   if aviso_timer > 0 then
-    local aw = #aviso_texto * 4 + 14
+    local aw = #aviso_texto * 4 + 16
     local ax = 64 - flr(aw / 2)
-    md_card(ax, 54, ax + aw, 68, 1, 11, 0)
+    m3_box(ax, 54, ax + aw, 68, c_btn_bse, c_btn_txt, c_fondo, true)
     circfill(ax + 6, 61, 2, 11)
-    print(aviso_texto, ax + 11, 59, 7)
+    print(aviso_texto, ax + 11, 59, c_btn_txt)
   end
-  
-  render_ranita_completa(59, 114)
+
+  -- Mascota integrada en la barra inferior
+  render_ranita_completa(59, 113)
 
   if config_abierta then
     render_ventana_opciones_adicionales(c_display, c_btn_bse, c_btn_txt, c_txt_dis)
@@ -930,116 +1080,182 @@ end
 
 function render_pantalla_teclado_virtual(c_fondo, c_display, c_txt_dis, c_btn_bse, c_btn_txt)
   cls(c_fondo)
-  
+
+  -- Helper de caja redondeada limpia (curva adaptada al fondo exterior)
+  local function m3_box(x1, y1, x2, y2, col_bg, col_brd, col_outer, elev)
+    if elev then
+      line(x1 + 2, y2 + 1, x2 - 2, y2 + 1, 0)
+    end
+    rectfill(x1, y1, x2, y2, col_bg)
+    if col_brd then
+      rect(x1, y1, x2, y2, col_brd)
+      pset(x1 + 1, y1 + 1, col_brd)
+      pset(x2 - 1, y1 + 1, col_brd)
+      pset(x1 + 1, y2 - 1, col_brd)
+      pset(x2 - 1, y2 - 1, col_brd)
+    end
+    pset(x1, y1, col_outer) pset(x1 + 1, y1, col_outer) pset(x1, y1 + 1, col_outer)
+    pset(x2, y1, col_outer) pset(x2 - 1, y1, col_outer) pset(x2, y1 + 1, col_outer)
+    pset(x1, y2, col_outer) pset(x1 + 1, y2, col_outer) pset(x1, y2 - 1, col_outer)
+    pset(x2, y2, col_outer) pset(x2 - 1, y2, col_outer) pset(x2, y2 - 1, col_outer)
+  end
+
   -- 1. CAMPO DE TEXTO SUPERIOR (Material Outlined TextField)
-  md_card(3, 2, 124, 24, c_display, c_btn_txt, 0)
-  
+  m3_box(3, 2, 124, 24, c_display, c_btn_txt, c_fondo, true)
+  rectfill(4, 5, 5, 21, c_btn_txt)
+
   local texto_imprimir = texto_nota_buffer or ""
   if ranita_anim % 30 < 15 then
     local p1 = sub(texto_imprimir, 1, cursor_texto_pos - 1)
     local p2 = sub(texto_imprimir, cursor_texto_pos)
     texto_imprimir = p1 .. "|" .. p2
   end
-  
+
   sugerencia_actual = obtener_sugerencia_palabra()
   local preview_sug = (config_autocomp == 1 and #sugerencia_actual > 0) and ("[" .. sugerencia_actual .. "]") or ""
-  
-  if #texto_imprimir + #preview_sug > 28 then
-    texto_imprimir = sub(texto_imprimir, max(1, #texto_imprimir + #preview_sug - 28))
-  end
-  
-  print(texto_imprimir, 7, 6, c_txt_dis)
-  if #preview_sug > 0 then
-    print(preview_sug, 7 + (#texto_imprimir * 4), 6, 6)
+
+  if #texto_imprimir + #preview_sug > 27 then
+    texto_imprimir = sub(texto_imprimir, max(1, #texto_imprimir + #preview_sug - 27))
   end
 
-  -- Badge de contador de caracteres
-  rectfill(91, 15, 121, 22, c_fondo)
+  print(texto_imprimir, 8, 6, c_txt_dis)
+  if #preview_sug > 0 then
+    print(preview_sug, 8 + (#texto_imprimir * 4), 6, 6)
+  end
+
+  -- Pildora contadora de caracteres integrada en el campo
+  m3_box(90, 14, 122, 22, c_fondo, c_btn_bse, c_display, false)
   print(#texto_nota_buffer .. "/120", 93, 16, c_btn_txt)
 
-  -- 2. CONTENEDOR BASE DEL TECLADO
-  local y_fin_pad = (config_autocomp == 1) and 113 or 102
-  rectfill(3, 27, 124, y_fin_pad, c_display)
-  line(3, 27, 124, 27, c_btn_bse)
+  -- 2. PANEL CONTENEDOR DEL TECLADO (Material Keyboard Surface)
+  local auto_on = (config_autocomp == 1)
+  local y_fin_pad = auto_on and 113 or 101
+  m3_box(3, 27, 124, y_fin_pad, c_display, c_btn_bse, c_fondo, false)
 
   local k_ancho = 16
-  local k_alto = 10
+  local k_alto = 9
   local k_espacio_x = 3
   local k_espacio_y = 2
   local k_inicio_x = 8
-  local k_inicio_y = 29
-  
+  local k_inicio_y = 30
+
+  -- Calculo de posicion suavizada para el cursor de tecla (Key Focus Glide)
+  local meta_kx = k_inicio_x + teclado_cx * (k_ancho + k_espacio_x)
+  local meta_ky = k_inicio_y + min(5, teclado_cy) * (k_alto + k_espacio_y)
+  kb_vis_x = kb_vis_x or meta_kx
+  kb_vis_y = kb_vis_y or meta_ky
+
+  local dx_k = meta_kx - kb_vis_x
+  local dy_k = meta_ky - kb_vis_y
+  if abs(dx_k) <= 2 then kb_vis_x = meta_kx else kb_vis_x = kb_vis_x + flr(dx_k * 0.55) end
+  if abs(dy_k) <= 2 then kb_vis_y = meta_ky else kb_vis_y = kb_vis_y + flr(dy_k * 0.55) end
+
+  -- Dibujo de las 36 teclas en reposo con relieve suave
   for cy = 0, 5 do
     for cx = 0, 5 do
       local idx = cy * 6 + cx + 1
       local tecla = teclado_mapa[idx] or ""
       local tx = k_inicio_x + cx * (k_ancho + k_espacio_x)
       local ty = k_inicio_y + cy * (k_alto + k_espacio_y)
-      local sel = (cx == teclado_cx and cy == teclado_cy)
 
-      local col_tecla = c_btn_bse
+      local col_tecla = c_fondo
+      local col_brd_k = c_btn_bse
       local col_letra = c_btn_txt
+
       if tecla == "ok" then
         col_tecla = 3
+        col_brd_k = 11
         col_letra = 11
       elseif tecla == "del" then
         col_tecla = 2
+        col_brd_k = 8
         col_letra = 8
       elseif tecla == "123" or tecla == "abc" then
         col_tecla = 1
+        col_brd_k = 12
         col_letra = 12
       end
 
-      if sel then
-        rectfill(tx, ty, tx + k_ancho, ty + k_alto, c_btn_txt)
-        rect(tx, ty, tx + k_ancho, ty + k_alto, 11)
-        pset(tx, ty, c_display) pset(tx + k_ancho, ty, c_display)
-        pset(tx, ty + k_alto, c_display) pset(tx + k_ancho, ty + k_alto, c_display)
-        print(tecla, tx + 2, ty + 2, c_fondo)
+      -- Sombra sutil de 1px debajo de cada tecla
+      line(tx + 1, ty + k_alto + 1, tx + k_ancho - 1, ty + k_alto + 1, 0)
+      rectfill(tx, ty, tx + k_ancho, ty + k_alto, col_tecla)
+      rect(tx, ty, tx + k_ancho, ty + k_alto, col_brd_k)
+      -- Esquinas redondeadas limpias (1px del color de la superficie del teclado)
+      pset(tx, ty, c_display) pset(tx + k_ancho, ty, c_display)
+      pset(tx, ty + k_alto, c_display) pset(tx + k_ancho, ty + k_alto, c_display)
+
+      if tecla == " " then
+        line(tx + 4, ty + 6, tx + 12, ty + 6, col_letra)
+        pset(tx + 4, ty + 5, col_letra)
+        pset(tx + 12, ty + 5, col_letra)
       else
-        line(tx + 1, ty + k_alto + 1, tx + k_ancho - 1, ty + k_alto + 1, 0)
-        rectfill(tx, ty, tx + k_ancho, ty + k_alto, col_tecla)
-        pset(tx, ty, c_display) pset(tx + k_ancho, ty, c_display)
-        pset(tx, ty + k_alto, c_display) pset(tx + k_ancho, ty + k_alto, c_display)
-        if tecla == " " then
-          line(tx + 4, ty + 6, tx + 12, ty + 6, col_letra)
-          pset(tx + 4, ty + 5, col_letra)
-          pset(tx + 12, ty + 5, col_letra)
-        else
-          print(tecla, tx + 2, ty + 2, col_letra)
-        end
+        local lx_t = tx + flr((k_ancho + 1 - (#tecla * 4)) / 2)
+        print(tecla, lx_t, ty + 2, col_letra)
       end
     end
   end
+  -- 3. SELECTOR ELEVADO DESLIZANTE SOBRE LA TECLA ACTIVA (cuando teclado_cy < 6)
+  if teclado_cy < 6 then
+    local sx_k = flr(kb_vis_x)
+    local sy_k = flr(kb_vis_y)
+    local idx_sel = teclado_cy * 6 + teclado_cx + 1
+    local tecla_sel = teclado_mapa[idx_sel] or ""
 
-  -- 3. FILA PREDICTIVA
-  if config_autocomp == 1 then
+    rectfill(sx_k, sy_k, sx_k + k_ancho, sy_k + k_alto, c_btn_txt)
+    rect(sx_k, sy_k, sx_k + k_ancho, sy_k + k_alto, 11)
+    pset(sx_k, sy_k, c_display) pset(sx_k + k_ancho, sy_k, c_display)
+    pset(sx_k, sy_k + k_alto, c_display) pset(sx_k + k_ancho, sy_k + k_alto, c_display)
+
+    if tecla_sel == " " then
+      line(sx_k + 4, sy_k + 6, sx_k + 12, sy_k + 6, c_fondo)
+      pset(sx_k + 4, sy_k + 5, c_fondo)
+      pset(sx_k + 12, sy_k + 5, c_fondo)
+    else
+      local lx_s = sx_k + flr((k_ancho + 1 - (#tecla_sel * 4)) / 2)
+      print(tecla_sel, lx_s, sy_k + 2, c_fondo)
+    end
+  end
+
+  -- 4. BARRA PREDICTIVA ESTILO MATERIAL SUGGESTION CHIP
+  if auto_on then
     local auto_lbls = {
       "autocomp", "autocomp", "uzupeln.", "avtodop.", "autocomp",
       "autocomp", "autocomp", "hokan",    "buquan",   "wanseong", "tamamla"
     }
     local pref_auto = auto_lbls[idioma_actual] or "autocomp"
-    local ty_extra = 102
-    local lbl_auto = (#sugerencia_actual > 0) and (pref_auto .. ": +" .. sugerencia_actual) or (pref_auto .. ": ---")
-    
+    local ty_extra = 99
+    local tiene_sug = (#sugerencia_actual > 0)
+    local lbl_auto = tiene_sug and (pref_auto .. ": +" .. sugerencia_actual) or (pref_auto .. ": ---")
+
     if teclado_cy == 6 then
-      md_card(8, ty_extra, 119, ty_extra + 9, c_btn_txt, 11, nil)
-      print(lbl_auto, 12, ty_extra + 2, c_fondo)
+      m3_box(8, ty_extra, 119, ty_extra + 10, c_btn_txt, 11, c_display, true)
+      print(lbl_auto, 13, ty_extra + 3, c_fondo)
     else
-      md_card(8, ty_extra, 119, ty_extra + 9, c_fondo, (#sugerencia_actual > 0) and 11 or c_btn_bse, nil)
-      print(lbl_auto, 12, ty_extra + 2, (#sugerencia_actual > 0) and 10 or c_txt_dis)
+      m3_box(8, ty_extra, 119, ty_extra + 10, c_fondo, tiene_sug and 11 or c_btn_bse, c_display, false)
+      print(lbl_auto, 13, ty_extra + 3, tiene_sug and 10 or c_txt_dis)
     end
   end
-  
-  -- 4. BARRA DE ACCIONES INFERIOR
+
+  -- 5. BOTTOM ACTION BAR CON PILDORAS INTERACTIVAS
   local mat_lang = textos_sistema[idioma_actual]
   local k13, k14 = 13, 14
   local txt_salir = mat_lang[k14]
   local txt_gdr = mat_lang[k13]
-  rectfill(0, 116, 127, 127, 0)
-  line(0, 116, 127, 116, c_btn_bse)
-  print("b:" .. txt_salir, 5, 119, 8)
-  print("(a):ok/" .. txt_gdr, 62, 119, 11)
+
+  rectfill(0, 115, 127, 127, c_display)
+  line(0, 115, 127, 115, c_btn_bse)
+
+  -- Chip Salir (B)
+  local lbl_b = "b:" .. txt_salir
+  local wb = #lbl_b * 4 + 6
+  m3_box(4, 117, 4 + wb, 126, c_fondo, c_btn_bse, c_display, false)
+  print(lbl_b, 7, 119, 8)
+
+  -- Chip Guardar / OK (A)
+  local lbl_a = "(a):ok/" .. txt_gdr
+  local wa = #lbl_a * 4 + 6
+  m3_box(123 - wa, 117, 123, 126, c_btn_bse, c_btn_txt, c_display, false)
+  print(lbl_a, 126 - wa, 119, c_btn_txt)
 end
 
 
@@ -1063,55 +1279,103 @@ end
 
 function render_pantalla_visor_nota(c_fondo, c_display, c_txt_dis, c_btn_bse, c_btn_txt)
   cls(c_fondo)
-  
+
+  -- Helper de caja redondeada limpia (curva de 2px adaptada al fondo exterior)
+  local function m3_box(x1, y1, x2, y2, col_bg, col_brd, col_outer, elev)
+    if elev then
+      line(x1 + 2, y2 + 1, x2 - 2, y2 + 1, 0)
+    end
+    rectfill(x1, y1, x2, y2, col_bg)
+    if col_brd then
+      rect(x1, y1, x2, y2, col_brd)
+      pset(x1 + 1, y1 + 1, col_brd)
+      pset(x2 - 1, y1 + 1, col_brd)
+      pset(x1 + 1, y2 - 1, col_brd)
+      pset(x2 - 1, y2 - 1, col_brd)
+    end
+    pset(x1, y1, col_outer) pset(x1 + 1, y1, col_outer) pset(x1, y1 + 1, col_outer)
+    pset(x2, y1, col_outer) pset(x2 - 1, y1, col_outer) pset(x2, y1 + 1, col_outer)
+    pset(x1, y2, col_outer) pset(x1 + 1, y2, col_outer) pset(x1, y2 - 1, col_outer)
+    pset(x2, y2, col_outer) pset(x2 - 1, y2, col_outer) pset(x2, y2 - 1, col_outer)
+  end
+
   local texto_completo = lista_notas[nota_seleccionada_idx] or ""
   local mat_sys = textos_sistema[idioma_actual]
   local k8, k9, k14 = 8, 9, 14
-  
-  -- 1. TOP APP BAR MATERIAL
-  rectfill(0, 0, 127, 13, c_display)
-  line(0, 14, 127, 14, c_btn_bse)
-  print(mat_sys[k8] .. " #" .. nota_seleccionada_idx, 5, 4, c_txt_dis)
 
-  rectfill(92, 2, 123, 11, c_fondo)
-  print(#texto_completo .. "/120", 94, 4, c_btn_txt)
-  
-  -- 2. TARJETA DE LECTURA PRINCIPAL
-  local bg_lectura = (config_zoom == 1) and 0 or c_display
-  local fg_lectura = (config_zoom == 1) and 7 or c_txt_dis
-  local salto_linea = (config_zoom == 1) and 13 or 10
+  -- 1. TOP APP BAR MATERIAL 3
+  rectfill(0, 0, 127, 14, c_display)
+  line(0, 15, 127, 15, c_btn_bse)
 
-  md_card(4, 18, 123, 102, bg_lectura, c_btn_bse, 0)
-  
-  clip(6, 20, 111, 80)
+  -- Mini-icono de lectura pixel-art
+  rect(5, 4, 9, 10, c_btn_bse)
+  line(6, 6, 8, 6, c_btn_txt)
+  line(6, 8, 8, 8, c_btn_txt)
+  print(mat_sys[k8] .. " #" .. nota_seleccionada_idx, 13, 5, c_txt_dis)
+
+  -- Pildora redondeada de contador de caracteres
+  m3_box(89, 2, 124, 12, c_fondo, c_btn_bse, c_display, false)
+  print(#texto_completo .. "/120", 92, 4, c_btn_txt)
+
+  -- 2. TARJETA DE LECTURA PRINCIPAL (Material Reading Sheet)
+  local zoom_on = (config_zoom == 1)
+  local salto_linea = zoom_on and 13 or 10
+  local col_texto_nota = zoom_on and c_btn_txt or c_txt_dis
+
+  m3_box(4, 18, 123, 103, c_display, c_btn_bse, c_fondo, true)
+
+  -- Calculo de renglones totales y tope de scroll
+  local total_renglones = max(1, flr((#texto_completo + 23) / 24))
+  local max_scroll = max(0, (total_renglones * salto_linea) - 76)
+  if visor_scroll_y > max_scroll then visor_scroll_y = max_scroll end
+
+  -- Interpolacion suave para el desplazamiento vertical (Smooth Scroll)
+  visor_vis_y = visor_vis_y or visor_scroll_y
+  local diff_s = visor_scroll_y - visor_vis_y
+  if abs(diff_s) <= 1 then
+    visor_vis_y = visor_scroll_y
+  else
+    visor_vis_y = visor_vis_y + flr(diff_s * 0.45)
+  end
+
+  clip(6, 20, 111, 81)
   local renglon = 0
   for i = 1, #texto_completo, 24 do
     local fragmento = sub(texto_completo, i, i + 23)
-    local ly = 22 + (renglon * salto_linea) - visor_scroll_y
-    if ly >= 10 and ly <= 110 then
-      print(fragmento, 8, ly, fg_lectura)
+    local ly = 22 + (renglon * salto_linea) - flr(visor_vis_y)
+    if ly >= 8 and ly <= 108 then
+      print(fragmento, 9, ly, col_texto_nota)
     end
     renglon = renglon + 1
   end
-  clip() 
-  
-  -- Barra de desplazamiento estilo Material Scrollbar
-  local max_scroll = max(0, (renglon * salto_linea) - 76)
-  if visor_scroll_y > max_scroll then visor_scroll_y = max_scroll end
+  clip()
+
+  -- Barra de desplazamiento moderna dentro de la tarjeta
   if max_scroll > 0 then
-    line(119, 21, 119, 99, c_fondo)
-    local bar_h = max(10, flr(78 * (78 / (renglon * salto_linea))))
-    local bar_y = 21 + flr((visor_scroll_y / max_scroll) * (78 - bar_h))
+    rectfill(118, 21, 120, 100, c_fondo)
+    local bar_h = max(12, flr(79 * (79 / (total_renglones * salto_linea))))
+    local bar_y = 21 + flr((flr(visor_vis_y) / max_scroll) * (79 - bar_h))
     rectfill(118, bar_y, 120, bar_y + bar_h, c_btn_txt)
-    pset(118, bar_y, bg_lectura) pset(120, bar_y, bg_lectura)
-    pset(118, bar_y + bar_h, bg_lectura) pset(120, bar_y + bar_h, bg_lectura)
   end
-  
-  -- 3. BARRA INFERIOR DE CONTROLES
-  rectfill(0, 107, 127, 127, 0)
-  line(0, 107, 127, 107, c_btn_bse)
-  print("\x8b\x91:scroll  (a):" .. mat_sys[k9], 5, 111, 11)
-  print("(b):" .. mat_sys[k14], 5, 119, 6)
+
+  -- 3. BOTTOM ACTION BAR CON PILDORAS INTERACTIVAS
+  rectfill(0, 108, 127, 127, c_display)
+  line(0, 108, 127, 108, c_btn_bse)
+
+  -- Chip de accion primaria: (A) Editar
+  local lbl_edit = "(a):" .. mat_sys[k9]
+  local w_edit = #lbl_edit * 4 + 8
+  m3_box(4, 112, 4 + w_edit, 124, c_btn_bse, c_btn_txt, c_display, false)
+  print(lbl_edit, 8, 116, c_btn_txt)
+
+  -- Chip de accion secundaria: (B) Salir
+  local lbl_exit = "(b):" .. mat_sys[k14]
+  local x_exit = 4 + w_edit + 4
+  local w_exit = #lbl_exit * 4 + 8
+  m3_box(x_exit, 112, x_exit + w_exit, 124, c_fondo, c_btn_bse, c_display, false)
+  print(lbl_exit, x_exit + 4, 116, c_txt_dis)
+
+  -- Mascota integrada a la derecha
   render_ranita_completa(ranita_x, ranita_y)
 end
 
@@ -1166,7 +1430,7 @@ function render_pantalla_acercade()
     "--- " .. t_tit .. " ---",
     "",
     "app: add notes xtree",
-    t_ver .. " v0.08",
+    t_ver .. " v0.09",
     t_dev .. " martstartiv",
     t_ia .. " collaborative ai",
     "",
@@ -1519,7 +1783,6 @@ function actualizar_opciones_adicionales()
     return
   end
 
-  -- Navegación vertical sobre 8 opciones con scroll automático (ventana de 5 visibles)
   if btnp(2) then
     config_cursor = config_cursor - 1
     if config_cursor < 1 then config_cursor = 8 end
@@ -1529,7 +1792,6 @@ function actualizar_opciones_adicionales()
     if config_cursor > 8 then config_cursor = 1 end
   end
 
-  -- Ajuste automático de ventana deslizante (config_scroll)
   config_scroll = config_scroll or 0
   if config_cursor <= config_scroll then
     config_scroll = config_cursor - 1
@@ -1548,8 +1810,16 @@ function actualizar_opciones_adicionales()
     if btnp(0) or btnp(1) then config_zoom = (config_zoom == 0) and 1 or 0 end
     
   elseif config_cursor == 2 then
-    if btnp(0) then idioma_actual = idioma_actual - 1 if idioma_actual < 1 then idioma_actual = 11 end end
-    if btnp(1) then idioma_actual = idioma_actual + 1 if idioma_actual > 11 then idioma_actual = 1 end end
+    if btnp(0) then
+      idioma_actual = idioma_actual - 1
+      if idioma_actual < 1 then idioma_actual = 11 end
+      anim_lang_x = -10
+    end
+    if btnp(1) then
+      idioma_actual = idioma_actual + 1
+      if idioma_actual > 11 then idioma_actual = 1 end
+      anim_lang_x = 10
+    end
     
   elseif config_cursor == 3 then
     if btnp(0) or btnp(1) then
@@ -1589,6 +1859,7 @@ function actualizar_opciones_adicionales()
       ultimo_btn_reg = "esperando..."
       ultimo_btn_col = 5
       bloqueo_a = true
+      anim_sub_y = 96
       return
     end
 
@@ -1602,6 +1873,7 @@ function actualizar_opciones_adicionales()
       aviso_plus_abierto = true
       aviso_plus_cursor = 2
       bloqueo_a = true
+      anim_sub_y = 96
       return
     end
 
@@ -1620,6 +1892,7 @@ function actualizar_opciones_adicionales()
         exp_disp_printh = false
       end
       bloqueo_a = true
+      anim_sub_y = 96
       return
     end
   end
@@ -1758,6 +2031,17 @@ end
 
 
 function render_ventana_opciones_adicionales(c_display, c_btn_bse, c_btn_txt, c_txt_dis)
+  anim_cfg_y = anim_cfg_y or 0
+  if anim_cfg_y > 0 then anim_cfg_y = flr(anim_cfg_y * 0.55) end
+  camera(0, -anim_cfg_y)
+
+  -- Recuperacion segura del color de fondo activo
+  local c_base = temas_naplica[idx_tema]
+  if perfil_sexo == 1 then c_base = temas_hombre[idx_tema]
+  elseif perfil_sexo == 2 then c_base = temas_mujer[idx_tema] end
+  local k_fnd = 1
+  local c_fondo = c_base[k_fnd]
+
   local t_config = {
     {"cfg. extras",  "zoom letra", "idioma/lang", "motivacion", "formatear", "si", "no", "b: salir/grv", "map/test btn", "autocomplet.", "alm. plus",     "func. experim."},
     {"extra cfgs",   "text zoom",  "lang/idioma", "motivation", "wipe clear", "yes","no", "b: exit/save", "btn map/test", "autocomplete", "storage plus", "exp. features"},
@@ -1774,86 +2058,227 @@ function render_ventana_opciones_adicionales(c_display, c_btn_bse, c_btn_txt, c_
 
   local m_data = t_config[idioma_actual]
   local k1, k2, k3, k4, k5, k6, k7, k8, k9, k10, k11, k12 = 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12
-  local vx, vy, vw, vh = 9, 11, 110, 106
-  local scr = config_scroll or 0
-  
-  -- Material Modal Card con elevación
-  md_card(vx, vy, vx + vw, vy + vh, 1, c_btn_txt, 0)
-  rectfill(vx + 2, vy + 2, vx + vw - 2, vy + 12, c_display)
-  line(vx + 2, vy + 13, vx + vw - 2, vy + 13, c_btn_bse)
-  print(m_data[k1], vx + 6, vy + 4, c_txt_dis)
 
-  -- Indicadores visuales de scroll
-  if scr > 0 then print("^", vx + vw - 9, vy + 4, 11) end
-  if scr < 3 then print("v", vx + vw - 9, vy + vh - 10, 11) end
-
-  -- Lista de 5 filas con controles Material (Switches y Chips)
-  for slot_vis = 1, 5 do
-    local idx_op = scr + slot_vis
-    local ly = vy + 18 + (slot_vis - 1) * 15
-    local sel = (config_cursor == idx_op)
-
-    if sel then
-      rectfill(vx + 4, ly - 2, vx + vw - 6, ly + 8, c_btn_bse)
-      rectfill(vx + 4, ly - 2, vx + 5, ly + 8, 11)
+  local function m3_box(x1, y1, x2, y2, col_bg, col_brd, col_outer, elev)
+    if elev then
+      line(x1 + 2, y2 + 1, x2 - 2, y2 + 1, 0)
     end
+    rectfill(x1, y1, x2, y2, col_bg)
+    if col_brd then
+      rect(x1, y1, x2, y2, col_brd)
+      pset(x1 + 1, y1 + 1, col_brd)
+      pset(x2 - 1, y1 + 1, col_brd)
+      pset(x1 + 1, y2 - 1, col_brd)
+      pset(x2 - 1, y2 - 1, col_brd)
+    end
+    pset(x1, y1, col_outer) pset(x1 + 1, y1, col_outer) pset(x1, y1 + 1, col_outer)
+    pset(x2, y1, col_outer) pset(x2 - 1, y1, col_outer) pset(x2, y1 + 1, col_outer)
+    pset(x1, y2, col_outer) pset(x1 + 1, y2, col_outer) pset(x1, y2 - 1, col_outer)
+    pset(x2, y2, col_outer) pset(x2 - 1, y2, col_outer) pset(x2, y2 - 1, col_outer)
+  end
+
+  -- Switch animado con deslizamiento real del circulo (id = 1, 3, 6, 7)
+  sw_anim = sw_anim or {}
+  local function m3_switch(x, y, on, col_outer, id_sw)
+    local meta = on and 12 or 4
+    local cur = sw_anim[id_sw]
+    if cur == nil then cur = meta end
+    if cur < meta then
+      cur = min(meta, cur + 2)
+    elseif cur > meta then
+      cur = max(meta, cur - 2)
+    end
+    sw_anim[id_sw] = cur
+
+    local c_trk = on and 3 or c_fondo
+    local c_brd = on and 11 or c_btn_bse
+    m3_box(x, y, x + 16, y + 8, c_trk, c_brd, col_outer, false)
+    circfill(x + cur, y + 4, 2, on and 11 or c_txt_dis)
+    if on and cur >= 11 then pset(x + cur, y + 4, 7) end
+  end
+
+  local function dibujar_icono_m3(tipo, ix, iy, col_fg)
+    if tipo == 1 then
+      rect(ix + 1, iy + 1, ix + 4, iy + 4, col_fg)
+      pset(ix + 5, iy + 5, col_fg) pset(ix + 6, iy + 6, col_fg)
+    elseif tipo == 2 then
+      rect(ix + 1, iy + 1, ix + 5, iy + 5, col_fg)
+      line(ix + 3, iy + 1, ix + 3, iy + 5, col_fg)
+      line(ix + 1, iy + 3, ix + 5, iy + 3, col_fg)
+    elseif tipo == 3 then
+      pset(ix + 2, iy + 2, col_fg) pset(ix + 4, iy + 2, col_fg)
+      line(ix + 1, iy + 3, ix + 5, iy + 3, col_fg)
+      line(ix + 2, iy + 4, ix + 4, iy + 4, col_fg)
+      pset(ix + 3, iy + 5, col_fg)
+    elseif tipo == 4 then
+      line(ix + 1, iy + 2, ix + 5, iy + 2, col_fg)
+      pset(ix + 3, iy + 1, col_fg)
+      rect(ix + 2, iy + 3, ix + 4, iy + 5, col_fg)
+    elseif tipo == 5 then
+      line(ix + 3, iy + 1, ix + 3, iy + 5, col_fg)
+      line(ix + 1, iy + 3, ix + 5, iy + 3, col_fg)
+    elseif tipo == 6 then
+      line(ix + 1, iy + 2, ix + 5, iy + 2, col_fg)
+      line(ix + 1, iy + 4, ix + 4, iy + 4, col_fg)
+      pset(ix + 5, iy + 5, col_fg)
+    elseif tipo == 7 then
+      rectfill(ix + 2, iy + 1, ix + 5, iy + 5, col_fg)
+      pset(ix + 2, iy + 1, c_display)
+    elseif tipo == 8 then
+      line(ix + 3, iy + 1, ix + 3, iy + 3, col_fg)
+      line(ix + 2, iy + 4, ix + 4, iy + 4, col_fg)
+      line(ix + 1, iy + 5, ix + 5, iy + 5, col_fg)
+    end
+  end
+
+  cls(c_fondo)
+
+  -- Top App Bar
+  rectfill(0, 0, 127, 15, c_display)
+  line(0, 16, 127, 16, c_btn_bse)
+  circ(9, 8, 3, c_btn_bse)
+  circfill(9, 8, 1, c_btn_txt)
+  print(m_data[k1], 16, 5, c_txt_dis)
+
+  m3_box(99, 2, 124, 13, c_fondo, c_btn_bse, c_display, false)
+  print(config_cursor .. "/8", 105, 5, c_btn_txt)
+
+  -- Calculo de ventana deslizante y posicion visual interpolada del selector
+  local scr4 = 0
+  if config_cursor > 4 then scr4 = config_cursor - 4 end
+  local slot_objetivo = config_cursor - scr4
+  local y_objetivo = 19 + (slot_objetivo - 1) * 23
+
+  sel_visual_y = sel_visual_y or y_objetivo
+  local diff_y = y_objetivo - sel_visual_y
+  if abs(diff_y) <= 1 then
+    sel_visual_y = y_objetivo
+  else
+    sel_visual_y = sel_visual_y + flr(diff_y * 0.45)
+  end
+
+  -- Amortiguacion del barrido horizontal de idioma
+  anim_lang_x = anim_lang_x or 0
+  if anim_lang_x > 0 then
+    anim_lang_x = max(0, anim_lang_x - 2)
+  elseif anim_lang_x < 0 then
+    anim_lang_x = min(0, anim_lang_x + 2)
+  end
+
+  -- 1. Primero dibujamos las 4 tarjetas base en reposo
+  for slot_vis = 1, 4 do
+    local cy = 19 + (slot_vis - 1) * 23
+    m3_box(4, cy, 118, cy + 19, c_display, c_btn_bse, c_fondo, false)
+  end
+
+  -- 2. Dibujamos el selector elevado deslizandose suavemente hacia su tarjeta
+  local sy_anim = flr(sel_visual_y)
+  m3_box(4, sy_anim, 118, sy_anim + 19, c_btn_bse, c_btn_txt, c_fondo, true)
+  rectfill(6, sy_anim + 4, 7, sy_anim + 15, c_btn_txt)
+
+  -- 3. Dibujamos el contenido (iconos, textos, switches y pildoras) encima
+  for slot_vis = 1, 4 do
+    local idx_op = scr4 + slot_vis
+    local cy = 19 + (slot_vis - 1) * 23
+    local sel = (config_cursor == idx_op and abs(y_objetivo - sy_anim) <= 4)
+
+    local col_card_bg = sel and c_btn_bse or c_display
+    local col_lbl = sel and c_btn_txt or c_txt_dis
+    local ly_txt = cy + 7
+
+    local col_ico_bg = sel and c_display or c_fondo
+    local col_ico_fg = sel and c_txt_dis or c_btn_txt
+    if idx_op == 4 then col_ico_fg = 8 end
+    m3_box(10, cy + 4, 19, cy + 15, col_ico_bg, nil, col_card_bg, false)
+    dibujar_icono_m3(idx_op, 11, cy + 6, col_ico_fg)
 
     if idx_op == 1 then
-      print(m_data[k2], vx + 8, ly, sel and c_btn_txt or c_txt_dis)
-      md_switch(vx + 84, ly - 1, config_zoom == 1, 3, 5)
+      print(m_data[k2], 23, ly_txt, col_lbl)
+      m3_switch(96, cy + 5, config_zoom == 1, col_card_bg, 1)
 
     elseif idx_op == 2 then
-      print(m_data[k3], vx + 8, ly, sel and c_btn_txt or c_txt_dis)
-      rectfill(vx + 76, ly - 1, vx + 99, ly + 6, 0)
-      print("<" .. codigos_idioma[idioma_actual] .. ">", vx + 78, ly, 11)
+      print(m_data[k3], 23, ly_txt, col_lbl)
+      m3_box(89, cy + 4, 114, cy + 15, col_ico_bg, sel and c_btn_txt or c_btn_bse, col_card_bg, false)
+      pset(92, cy + 9, col_ico_fg) pset(93, cy + 8, col_ico_fg) pset(93, cy + 10, col_ico_fg)
+      pset(111, cy + 9, col_ico_fg) pset(110, cy + 8, col_ico_fg) pset(110, cy + 10, col_ico_fg)
+      -- Barrido horizontal limpio recortado dentro de la pildora
+      clip(95, cy + 5 - anim_cfg_y, 14, 9)
+      print(codigos_idioma[idioma_actual], 98 + anim_lang_x, ly_txt, col_ico_fg)
+      clip()
 
     elseif idx_op == 3 then
-      print(m_data[k4], vx + 8, ly, sel and c_btn_txt or c_txt_dis)
-      md_switch(vx + 84, ly - 1, config_motivacion == 1, 3, 5)
-
+      print(m_data[k4], 23, ly_txt, col_lbl)
+      m3_switch(96, cy + 5, config_motivacion == 1, col_card_bg, 3)
     elseif idx_op == 4 then
-      print(m_data[k5], vx + 8, ly, sel and c_btn_txt or 8)
+      print(m_data[k5], 23, ly_txt, sel and c_btn_txt or 8)
       if confirma_borrado then
-        rectfill(vx + 76, ly - 1, vx + 99, ly + 6, 8)
-        print(m_data[k6], vx + 79, ly, 7)
+        m3_box(91, cy + 4, 114, cy + 15, 8, 7, col_card_bg, false)
+        print(m_data[k6], 98, ly_txt, 7)
       else
-        rectfill(vx + 76, ly - 1, vx + 99, ly + 6, 0)
-        print(m_data[k7], vx + 79, ly, 6)
+        m3_box(91, cy + 4, 114, cy + 15, col_ico_bg, c_btn_bse, col_card_bg, false)
+        print(m_data[k7], 98, ly_txt, col_ico_fg)
       end
 
     elseif idx_op == 5 then
-      print(m_data[k9], vx + 8, ly, sel and c_btn_txt or 12)
-      rectfill(vx + 83, ly - 1, vx + 99, ly + 6, 0)
-      print(">>", vx + 87, ly, 11)
+      print(m_data[k9], 23, ly_txt, col_lbl)
+      m3_box(95, cy + 4, 114, cy + 15, col_ico_bg, sel and c_btn_txt or c_btn_bse, col_card_bg, false)
+      pset(102, cy + 8, col_ico_fg) pset(103, cy + 9, col_ico_fg) pset(102, cy + 10, col_ico_fg)
+      pset(106, cy + 8, col_ico_fg) pset(107, cy + 9, col_ico_fg) pset(106, cy + 10, col_ico_fg)
 
     elseif idx_op == 6 then
-      print(m_data[k10], vx + 8, ly, sel and c_btn_txt or c_txt_dis)
-      md_switch(vx + 84, ly - 1, config_autocomp == 1, 3, 5)
+      print(m_data[k10], 23, ly_txt, col_lbl)
+      m3_switch(96, cy + 5, config_autocomp == 1, col_card_bg, 6)
 
     elseif idx_op == 7 then
-      print(m_data[k11], vx + 8, ly, sel and c_btn_txt or 10)
-      md_switch(vx + 84, ly - 1, config_alm_plus == 1, 3, 5)
+      print(m_data[k11], 23, ly_txt, col_lbl)
+      m3_switch(96, cy + 5, config_alm_plus == 1, col_card_bg, 7)
 
     elseif idx_op == 8 then
-      print(m_data[k12], vx + 8, ly, sel and c_btn_txt or 14)
-      rectfill(vx + 83, ly - 1, vx + 99, ly + 6, 0)
-      print(">>", vx + 87, ly, 14)
+      print(m_data[k12], 23, ly_txt, col_lbl)
+      m3_box(95, cy + 4, 114, cy + 15, col_ico_bg, sel and c_btn_txt or c_btn_bse, col_card_bg, false)
+      pset(102, cy + 8, col_ico_fg) pset(103, cy + 9, col_ico_fg) pset(102, cy + 10, col_ico_fg)
+      pset(106, cy + 8, col_ico_fg) pset(107, cy + 9, col_ico_fg) pset(106, cy + 10, col_ico_fg)
     end
   end
-  
-  line(vx + 4, vy + 92, vx + vw - 4, vy + 92, 5)
-  print(m_data[k8], vx + 14, vy + 96, 6)
 
-  if sub_btn_abierta then
-    render_subventana_botones(c_display, c_btn_bse, c_btn_txt, c_txt_dis)
-  end
+  -- 4. BARRA DE SCROLL VERTICAL CON MOVIMIENTO SUAVE
+  rectfill(122, 20, 124, 109, c_display)
+  local thumb_h = 26
+  local thumb_meta = 20 + flr(((config_cursor - 1) / 7) * (89 - thumb_h))
+  thumb_vis_y = thumb_vis_y or thumb_meta
+  thumb_vis_y = thumb_vis_y + flr((thumb_meta - thumb_vis_y) * 0.45)
+  if abs(thumb_meta - thumb_vis_y) <= 1 then thumb_vis_y = thumb_meta end
+  rectfill(122, thumb_vis_y, 124, thumb_vis_y + thumb_h, c_btn_txt)
 
-  if aviso_plus_abierto then
-    render_aviso_alm_plus()
-  end
+  -- 5. BOTTOM ACTION BAR ELEVADA
+  rectfill(0, 114, 127, 127, c_display)
+  line(0, 114, 127, 114, c_btn_bse)
+  local px_pie = 64 - (#m_data[k8] * 2)
+  print(m_data[k8], px_pie, 118, c_txt_dis)
 
-  if exp_abierta then
-    render_ventana_experimentales(c_display, c_btn_bse, c_btn_txt, c_txt_dis)
+  camera()
+
+  -- 6. TRANSICION MATERIAL SLIDE-UP PARA SUBVENTANAS
+  if sub_btn_abierta or aviso_plus_abierto or exp_abierta then
+    anim_sub_y = anim_sub_y or 0
+    if anim_sub_y > 0 then
+      anim_sub_y = flr(anim_sub_y * 0.55)
+    end
+    camera(0, -anim_sub_y)
+
+    if sub_btn_abierta then
+      render_subventana_botones(c_display, c_btn_bse, c_btn_txt, c_txt_dis)
+    end
+
+    if aviso_plus_abierto then
+      render_aviso_alm_plus()
+    end
+
+    if exp_abierta then
+      render_ventana_experimentales(c_display, c_btn_bse, c_btn_txt, c_txt_dis)
+    end
+
+    camera()
   end
 end
 
