@@ -5,13 +5,13 @@ __lua__
 -- Licencia utilizada: GPL-3.0 license
 
 -- =========================================================
--- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.09]
+-- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.10]
 -- PARTE 1 DE 4: NÚCLEO DE INICIALIZACIÓN Y CONTROL DE FLUX
 -- =========================================================
 
 function _init()
   id_nombre = "ADD NOTES XTREE"
-  id_version = "V0.09"
+  id_version = "V0.10"
   
   -- MÁQUINA DE ESTADOS COMPATIBLE CON MIPS
   -- 0 = selector de idioma
@@ -272,7 +272,7 @@ function _update()
   end
 end
 -- =========================================================
--- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.09]
+-- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.10]
 -- PARTE 2 DE 4: DESPACHADOR DE COLOR Y SELECTORES INICIALES
 -- =========================================================
 
@@ -491,7 +491,7 @@ function render_selector_perfil()
 end
 
 -- =========================================================
--- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.09]
+-- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.10]
 -- PARTE 3 DE 4: MENÚ DE NOTAS Y MASCOTA CON EXPRESIONES
 -- =========================================================
 
@@ -558,7 +558,15 @@ function actualizar_menu_principal_notas()
     if not bloqueo_borrar_combo then
       bloqueo_borrar_combo = true 
       local idx_a_borrar = cursor_menu - 1
-      eliminar_nota_seleccionada(idx_a_borrar)
+      -- Escudo si la nota #1 esta fijada
+      if idx_a_borrar == 1 and config_pin_nota == 1 then
+        aviso_texto = "pin!"
+        aviso_timer = 35
+        estado_emocional = 2
+        cronometro_emocion = 0
+      else
+        eliminar_nota_seleccionada(idx_a_borrar)
+      end
     end
   else
     bloqueo_borrar_combo = false 
@@ -569,7 +577,6 @@ end
 function render_pantalla_menu_notas(c_fondo, c_display, c_txt_dis, c_btn_bse, c_btn_txt)
   cls(c_fondo)
 
-  -- Helper de caja redondeada limpia (curva de 2px adaptada al fondo exterior)
   local function m3_box(x1, y1, x2, y2, col_bg, col_brd, col_outer, elev)
     if elev then
       line(x1 + 2, y2 + 1, x2 - 2, y2 + 1, 0)
@@ -600,18 +607,16 @@ function render_pantalla_menu_notas(c_fondo, c_display, c_txt_dis, c_btn_bse, c_
   line(0, 14, 127, 14, c_btn_bse)
   print("add notes xtree", 5, 4, c_txt_dis)
 
-  -- Pildora redondeada para el reloj
   m3_box(89, 2, 124, 11, c_fondo, c_btn_bse, c_display, false)
   print(str_reloj, 92, 4, c_btn_txt)
 
-  -- 2. SUBHEADER + CHIPS SUPERIORES CON DESLIZAMIENTO HORIZONTAL (Opcion 0)
+  -- 2. SUBHEADER + CHIPS SUPERIORES
   print(t_lang .. " " .. total_actual .. "/" .. total_notas_permitidas, 5, 18, c_btn_txt)
 
   local tag_lang = codigos_idioma[idioma_actual] or "es"
   local c1_sel = (cursor_menu == 0 and columna_menu_cero == 1)
   local c2_sel = (cursor_menu == 0 and columna_menu_cero == 2)
 
-  -- Deslizamiento suave entre Chip Idioma (x=83) y Chip Opciones (x=106)
   local meta_chip_x = (columna_menu_cero == 1) and 83 or 106
   chip0_anim_x = chip0_anim_x or meta_chip_x
   if abs(meta_chip_x - chip0_anim_x) <= 2 then
@@ -620,22 +625,19 @@ function render_pantalla_menu_notas(c_fondo, c_display, c_txt_dis, c_btn_bse, c_
     chip0_anim_x = chip0_anim_x + flr((meta_chip_x - chip0_anim_x) * 0.5)
   end
 
-  -- Chip 1: Idioma
   m3_box(83, 16, 103, 24, c1_sel and c_btn_bse or c_display, c1_sel and c_btn_txt or c_btn_bse, c_fondo, c1_sel)
   print(tag_lang, 90, 18, c1_sel and c_btn_txt or c_txt_dis)
 
-  -- Chip 2: Configuracion (Icono engranaje/puntos limpio)
   m3_box(106, 16, 123, 24, c2_sel and c_btn_bse or c_display, c2_sel and c_btn_txt or c_btn_bse, c_fondo, c2_sel)
   local col_eng = c2_sel and c_btn_txt or c_txt_dis
   pset(114, 19, col_eng) pset(113, 20, col_eng) pset(115, 20, col_eng) pset(114, 21, col_eng)
 
-  -- Indicador animado debajo de la fila 0 cuando esta activa
   if cursor_menu == 0 then
     local w_ind = (columna_menu_cero == 1) and 14 or 11
     rectfill(chip0_anim_x + 3, 25, chip0_anim_x + 3 + w_ind, 25, c_btn_txt)
   end
 
-  -- 3. BOTON PRINCIPAL DE ACCION ("Crear nota?") ESTILO MATERIAL CARD
+  -- 3. BOTON PRINCIPAL DE ACCION ("Crear nota?")
   if cursor_menu == 1 then
     m3_box(5, 28, 122, 39, c_btn_bse, c_btn_txt, c_fondo, true)
     rectfill(6, 30, 7, 37, c_btn_txt)
@@ -666,7 +668,6 @@ function render_pantalla_menu_notas(c_fondo, c_display, c_txt_dis, c_btn_bse, c_
       offset_lista = nota_activa - max_vis
     end
 
-    -- Calculo de posicion vertical interpolada para el selector de notas
     local fila_sel_rel = nota_activa - offset_lista
     local y_meta_nota = 43 + (fila_sel_rel - 1) * paso_y
     menu_sel_y = menu_sel_y or y_meta_nota
@@ -679,7 +680,6 @@ function render_pantalla_menu_notas(c_fondo, c_display, c_txt_dis, c_btn_bse, c_
 
     clip(4, 42, 120, 67)
 
-    -- Dibujo de tarjetas base en reposo
     for i = 1, total_actual do
       local fila_rel = i - offset_lista
       if fila_rel >= 1 and fila_rel <= max_vis then
@@ -688,14 +688,12 @@ function render_pantalla_menu_notas(c_fondo, c_display, c_txt_dis, c_btn_bse, c_
       end
     end
 
-    -- Selector elevado deslizandose suavemente cuando el cursor esta en la lista (cursor_menu >= 2)
     if cursor_menu >= 2 then
       local sy_m = flr(menu_sel_y)
       m3_box(5, sy_m, 118, sy_m + alto_card, c_btn_bse, c_btn_txt, c_fondo, true)
       rectfill(6, sy_m + 3, 7, sy_m + alto_card - 3, c_btn_txt)
     end
 
-    -- Contenido de cada tarjeta (Mini-icono de nota + texto nitido)
     for i = 1, total_actual do
       local fila_rel = i - offset_lista
       if fila_rel >= 1 and fila_rel <= max_vis then
@@ -705,7 +703,6 @@ function render_pantalla_menu_notas(c_fondo, c_display, c_txt_dis, c_btn_bse, c_
         local col_ico = sel and c_btn_txt or c_btn_bse
         local ty_txt = zoom_on and (ny + 6) or (ny + 4)
 
-        -- Mini-icono de documento pixel-art (5x6 px)
         local ix, iy = 11, ty_txt
         rect(ix, iy - 1, ix + 4, iy + 5, col_ico)
         line(ix + 1, iy + 1, ix + 3, iy + 1, col_ico)
@@ -713,12 +710,19 @@ function render_pantalla_menu_notas(c_fondo, c_display, c_txt_dis, c_btn_bse, c_
 
         local titulo_nota = sub(lista_notas[i], 1, 14) .. "..."
         print(i .. ". " .. titulo_nota, 19, ty_txt, col_txt)
+
+        -- Icono de chincheta dorada (color 10) a la derecha si es la Nota #1 fijada
+        if i == 1 and config_pin_nota == 1 then
+          local px_pin = 110
+          line(px_pin + 1, ty_txt, px_pin + 3, ty_txt, 10)
+          rectfill(px_pin, ty_txt + 1, px_pin + 4, ty_txt + 2, 10)
+          line(px_pin + 2, ty_txt + 3, px_pin + 2, ty_txt + 5, 9)
+        end
       end
     end
 
     clip()
 
-    -- Indicador lateral de scroll si hay mas notas que las visibles
     if total_actual > max_vis then
       rectfill(121, 43, 123, 106, c_display)
       local th = max(14, flr(63 * (max_vis / total_actual)))
@@ -731,15 +735,13 @@ function render_pantalla_menu_notas(c_fondo, c_display, c_txt_dis, c_btn_bse, c_
   rectfill(0, 111, 127, 127, c_display)
   line(0, 111, 127, 111, c_btn_bse)
 
-  -- Pildora del tema activo
   m3_box(3, 114, 54, 125, c_fondo, c_btn_bse, c_display, false)
   print("t:" .. nombres_temas_notas[idx_tema], 6, 117, c_txt_dis)
 
-  -- Pildora de atajo de borrado
   m3_box(73, 114, 124, 125, c_fondo, c_btn_bse, c_display, false)
   print("b+dn:" .. mat_sys[k10], 76, 117, 8)
 
-  -- 6. SNACKBAR / TOAST FLOTANTE MATERIAL 3 (Avisos y Motivacion)
+  -- 6. SNACKBAR / TOAST FLOTANTE MATERIAL 3
   if aviso_timer > 0 then
     local aw = #aviso_texto * 4 + 16
     local ax = 64 - flr(aw / 2)
@@ -748,7 +750,6 @@ function render_pantalla_menu_notas(c_fondo, c_display, c_txt_dis, c_btn_bse, c_
     print(aviso_texto, ax + 11, 59, c_btn_txt)
   end
 
-  -- Mascota integrada en la barra inferior
   render_ranita_completa(59, 113)
 
   if config_abierta then
@@ -1024,12 +1025,15 @@ function procesar_caracter_seguro(car)
       if nota_seleccionada_idx then
         lista_notas[nota_seleccionada_idx] = texto_nota_buffer
       else
-        add(lista_notas, texto_nota_buffer, 1)
+        -- Si hay nota fijada y ya existe al menos 1 nota, inserta en #2 para respetar la #1 fijada
+        if config_pin_nota == 1 and #lista_notas >= 1 then
+          add(lista_notas, texto_nota_buffer, 2)
+        else
+          add(lista_notas, texto_nota_buffer, 1)
+        end
       end
       
-      -- 1. Guarda en el sistema interno activo (Clásico o Almacenamiento Plus)
       guardar_todo_en_sd()
-      -- 2. Añade progresivamente la nota al archivo .txt si la opción está activa
       agregar_nota_a_txt_progresivo(texto_nota_buffer)
 
       local mat_sys = textos_sistema[idioma_actual]
@@ -1430,7 +1434,7 @@ function render_pantalla_acercade()
     "--- " .. t_tit .. " ---",
     "",
     "app: add notes xtree",
-    t_ver .. " v0.09",
+    t_ver .. " v0.10",
     t_dev .. " martstartiv",
     t_ia .. " collaborative ai",
     "",
@@ -1605,12 +1609,12 @@ function guardar_todo_en_sd()
     dset(2, idx_tema)
     dset(3, #lista_notas)
     
-    -- Empaquetado 100% entero en Slot 4 (valor máximo = 499)
-    local empaquetado_config = config_zoom + (config_motivacion * 2) + (btn_teclado_modo * 4) + (config_autocomp * 32) + (config_alm_plus * 64) + (config_exp_modo * 128)
+    -- Empaquetado 100% entero en Slot 4 (incluye config_pin_nota * 512)
+    local pin_val = config_pin_nota or 0
+    local empaquetado_config = config_zoom + (config_motivacion * 2) + (btn_teclado_modo * 4) + (config_autocomp * 32) + (config_alm_plus * 64) + (config_exp_modo * 128) + (pin_val * 512)
     dset(4, empaquetado_config)
     
     if config_alm_plus == 1 then
-      -- MOTOR PLUS ENTERO (2 caracteres enteros por slot desde el Slot 5 hasta el 125)
       local puntero_slot = 5
       for i = 1, total_notas_permitidas do
         if puntero_slot > 125 then break end
@@ -1646,7 +1650,6 @@ function guardar_todo_en_sd()
         end
       end
     else
-      -- MOTOR CLÁSICO ORIGINAL (1 carácter por slot desde el Slot 10 hasta el 125)
       for i = 1, total_notas_permitidas do
         local slot_base = 10 + (i - 1) * 130
         if slot_base > 125 then break end
@@ -1671,7 +1674,6 @@ function guardar_todo_en_sd()
       end
     end
 
-    -- Respaldo experimental cstore (solo si el usuario lo activó y el hardware lo soporta)
     guardar_notas_cstore_12kb()
   end)
 end
@@ -1681,9 +1683,10 @@ function cargar_configuracion_inicial()
   local lang, sex, tema = 0, 0, 0
   
   pcall(function()
-    lang = dget(0) or 0
-    sex = dget(1) or 0
-    tema = dget(2) or 0
+    cartdata("xtree_notes_pro")
+    lang = flr(dget(0) or 0)
+    sex = flr(dget(1) or 0)
+    tema = flr(dget(2) or 0)
   end)
   
   if lang >= 1 and lang <= 11 then
@@ -1692,10 +1695,9 @@ function cargar_configuracion_inicial()
     idx_tema = (tema >= 1 and tema <= 7) and tema or 1
     
     lista_notas = {}
-    local total_g = dget(3) or 0
+    local total_g = flr(dget(3) or 0)
     if total_g < 0 or total_g > total_notas_permitidas then total_g = 0 end
     
-    -- Desempaquetado 100% entero del Slot 4
     local empaquetado_config = flr(dget(4) or 0)
     config_zoom = empaquetado_config % 2
     config_motivacion = flr(empaquetado_config / 2) % 2
@@ -1703,6 +1705,7 @@ function cargar_configuracion_inicial()
     config_autocomp = flr(empaquetado_config / 32) % 2
     config_alm_plus = flr(empaquetado_config / 64) % 2
     config_exp_modo = flr(empaquetado_config / 128) % 4
+    config_pin_nota = flr(empaquetado_config / 512) % 2
     
     if config_zoom < 0 or config_zoom > 1 then config_zoom = 0 end
     if config_motivacion < 0 or config_motivacion > 1 then config_motivacion = 0 end
@@ -1710,15 +1713,24 @@ function cargar_configuracion_inicial()
     if config_autocomp < 0 or config_autocomp > 1 then config_autocomp = 0 end
     if config_alm_plus < 0 or config_alm_plus > 1 then config_alm_plus = 0 end
     if config_exp_modo < 0 or config_exp_modo > 3 then config_exp_modo = 0 end
+    if config_pin_nota < 0 or config_pin_nota > 1 then config_pin_nota = 0 end
+
+    -- Auto-recuperacion si dget(3) marcaba 0 pero existen datos en SD
+    if total_g == 0 then
+      if config_alm_plus == 1 and flr(dget(5) or 0) > 0 then
+        total_g = total_notas_permitidas
+      elseif config_alm_plus == 0 and flr(dget(10) or 0) > 0 then
+        total_g = 1
+      end
+    end
     
     if config_alm_plus == 1 then
-      -- LECTURA MOTOR PLUS ENTERO (Slot 5..125)
       local puntero_slot = 5
       for i = 1, total_g do
         if puntero_slot > 125 then break end
         local largo = flr(dget(puntero_slot) or 0)
         puntero_slot = puntero_slot + 1
-        if largo < 0 or largo > 120 then largo = 0 end
+        if largo <= 0 or largo > 120 then break end
 
         local texto_reconstruido = ""
         local bloques = flr((largo + 1) / 2)
@@ -1734,15 +1746,16 @@ function cargar_configuracion_inicial()
             texto_reconstruido = texto_reconstruido .. (comp_dict[c2] or " ")
           end
         end
-        add(lista_notas, texto_reconstruido)
+        if #texto_reconstruido > 0 then
+          add(lista_notas, texto_reconstruido)
+        end
       end
     else
-      -- LECTURA MOTOR CLÁSICO ORIGINAL (Slot 10..125)
       for i = 1, total_g do
         local slot_base = 10 + (i - 1) * 130
         if slot_base > 125 then break end
         local longitud_texto = flr(dget(slot_base) or 0)
-        if longitud_texto < 0 or longitud_texto > 120 then longitud_texto = 0 end
+        if longitud_texto <= 0 or longitud_texto > 120 then break end
         
         local texto_reconstruido = ""
         for c = 1, longitud_texto do
@@ -1754,12 +1767,13 @@ function cargar_configuracion_inicial()
             texto_reconstruido = texto_reconstruido .. " "
           end
         end
-        add(lista_notas, texto_reconstruido)
+        if #texto_reconstruido > 0 then
+          add(lista_notas, texto_reconstruido)
+        end
       end
     end
 
     cargar_notas_cstore_12kb()
-    
     modo_actual = 2 
   else
     modo_actual = 0 
@@ -1783,13 +1797,14 @@ function actualizar_opciones_adicionales()
     return
   end
 
+  -- Navegacion sobre 9 opciones
   if btnp(2) then
     config_cursor = config_cursor - 1
-    if config_cursor < 1 then config_cursor = 8 end
+    if config_cursor < 1 then config_cursor = 9 end
   end
   if btnp(3) then
     config_cursor = config_cursor + 1
-    if config_cursor > 8 then config_cursor = 1 end
+    if config_cursor > 9 then config_cursor = 1 end
   end
 
   config_scroll = config_scroll or 0
@@ -1845,6 +1860,7 @@ function actualizar_opciones_adicionales()
       config_autocomp = 0
       config_alm_plus = 0
       config_exp_modo = 0
+      config_pin_nota = 0
       config_abierta = false
       config_scroll = 0
       modo_actual = 0 
@@ -1894,6 +1910,12 @@ function actualizar_opciones_adicionales()
       bloqueo_a = true
       anim_sub_y = 96
       return
+    end
+
+  elseif config_cursor == 9 then
+    -- 9. Fijar / Anclar Nota #1
+    if btnp(0) or btnp(1) or btnp(4) or stat(30) == 13 then
+      config_pin_nota = (config_pin_nota == 1) and 0 or 1
     end
   end
 end
@@ -2035,7 +2057,6 @@ function render_ventana_opciones_adicionales(c_display, c_btn_bse, c_btn_txt, c_
   if anim_cfg_y > 0 then anim_cfg_y = flr(anim_cfg_y * 0.55) end
   camera(0, -anim_cfg_y)
 
-  -- Recuperacion segura del color de fondo activo
   local c_base = temas_naplica[idx_tema]
   if perfil_sexo == 1 then c_base = temas_hombre[idx_tema]
   elseif perfil_sexo == 2 then c_base = temas_mujer[idx_tema] end
@@ -2043,21 +2064,21 @@ function render_ventana_opciones_adicionales(c_display, c_btn_bse, c_btn_txt, c_
   local c_fondo = c_base[k_fnd]
 
   local t_config = {
-    {"cfg. extras",  "zoom letra", "idioma/lang", "motivacion", "formatear", "si", "no", "b: salir/grv", "map/test btn", "autocomplet.", "alm. plus",     "func. experim."},
-    {"extra cfgs",   "text zoom",  "lang/idioma", "motivation", "wipe clear", "yes","no", "b: exit/save", "btn map/test", "autocomplete", "storage plus", "exp. features"},
-    {"cfg. dodatk",  "zoom tekstu", "jezyk/lang", "motywacja",  "czyszczenie", "tak","nie","b: wyjdz/zap", "map/test btn", "autouzupeln.", "pamiec plus",  "funkcje eksp."},
-    {"dop. nastr",   "masshtab",   "yazik/lang",  "motivaciya", "ochistka",   "da", "net","b: vyhod/shran","test knopok",  "avtodopoln.",  "pamyat plus",  "eksp. funkcii"},
-    {"cfg. extras",  "zoom letra", "idioma/lang", "motivacao",  "formatar",   "sim","nao","b: sair/salv", "map/test btn", "autocomplet.", "armaz. plus",  "func. experim."},
-    {"cfg. extra",   "zoom testo", "lingua/lang", "motivazione","formatta",   "si", "no", "b: esci/salv", "map/test btn", "autocomplet.", "memoria plus", "funz. sperim."},
-    {"cfg. extras",  "zoom texte", "langue/lang", "motivation", "effacer to", "oui","non","b: sortir/grd", "map/test btn", "autocomplet.", "stock. plus",  "fonct. exper."},
-    {"sono hoka",    "moji zoom",  "gengo/lang",  "douki zuke", "shokika",    "hai","iie","b: modoru/hoz", "btn map/test", "jidou hokan",  "hozon plus",   "jikken kinou"},
-    {"geng duo she", "zi ti da xiao","yu yan/lang","ji li",       "qing chu",   "shi","fou","b: tui chu/bao","anjian ceshi", "zidong buquan","cunchu plus",  "shiyan gongn."},
-    {"gita seolt",   "geulja zoom","eoneo/lang",  "donggi buyeo","gongjang ch","ye", "ani","b: nagagi/jeo", "beoteun teseu","jadong wanseo","jeojang plus", "silheom gineu"},
-    {"ek ayarlar",   "metin zoomu", "dil/lang",    "motivasyon", "sifirla",    "evet","hayir","b: cikis/kayd","tus test/ayar","otomatik tam.","depolama plus","deneysel oz."}
+    {"cfg. extras",  "zoom letra", "idioma/lang", "motivacion", "formatear", "si", "no", "b: salir/grv", "map/test btn", "autocomplet.", "alm. plus",     "func. experim.", "fijar nota #1"},
+    {"extra cfgs",   "text zoom",  "lang/idioma", "motivation", "wipe clear", "yes","no", "b: exit/save", "btn map/test", "autocomplete", "storage plus", "exp. features", "pin note #1"},
+    {"cfg. dodatk",  "zoom tekstu", "jezyk/lang", "motywacja",  "czyszczenie", "tak","nie","b: wyjdz/zap", "map/test btn", "autouzupeln.", "pamiec plus",  "funkcje eksp.", "przypnij #1"},
+    {"dop. nastr",   "masshtab",   "yazik/lang",  "motivaciya", "ochistka",   "da", "net","b: vyhod/shran","test knopok",  "avtodopoln.",  "pamyat plus",  "eksp. funkcii", "zakrepit #1"},
+    {"cfg. extras",  "zoom letra", "idioma/lang", "motivacao",  "formatar",   "sim","nao","b: sair/salv", "map/test btn", "autocomplet.", "armaz. plus",  "func. experim.", "fixar nota #1"},
+    {"cfg. extra",   "zoom testo", "lingua/lang", "motivazione","formatta",   "si", "no", "b: esci/salv", "map/test btn", "autocomplet.", "memoria plus", "funz. sperim.", "fissa nota #1"},
+    {"cfg. extras",  "zoom texte", "langue/lang", "motivation", "effacer to", "oui","non","b: sortir/grd", "map/test btn", "autocomplet.", "stock. plus",  "fonct. exper.", "epingler #1"},
+    {"sono hoka",    "moji zoom",  "gengo/lang",  "douki zuke", "shokika",    "hai","iie","b: modoru/hoz", "btn map/test", "jidou hokan",  "hozon plus",   "jikken kinou",  "kotei memo #1"},
+    {"geng duo she", "zi ti da xiao","yu yan/lang","ji li",       "qing chu",   "shi","fou","b: tui chu/bao","anjian ceshi", "zidong buquan","cunchu plus",  "shiyan gongn.", "zhiding #1"},
+    {"gita seolt",   "geulja zoom","eoneo/lang",  "donggi buyeo","gongjang ch","ye", "ani","b: nagagi/jeo", "beoteun teseu","jadong wanseo","jeojang plus", "silheom gineu", "gojeong #1"},
+    {"ek ayarlar",   "metin zoomu", "dil/lang",    "motivasyon", "sifirla",    "evet","hayir","b: cikis/kayd","tus test/ayar","otomatik tam.","depolama plus","deneysel oz.",  "notu sabitle"}
   }
 
   local m_data = t_config[idioma_actual]
-  local k1, k2, k3, k4, k5, k6, k7, k8, k9, k10, k11, k12 = 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12
+  local k1, k2, k3, k4, k5, k6, k7, k8, k9, k10, k11, k12, k13 = 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13
 
   local function m3_box(x1, y1, x2, y2, col_bg, col_brd, col_outer, elev)
     if elev then
@@ -2077,7 +2098,6 @@ function render_ventana_opciones_adicionales(c_display, c_btn_bse, c_btn_txt, c_
     pset(x2, y2, col_outer) pset(x2 - 1, y2, col_outer) pset(x2, y2 - 1, col_outer)
   end
 
-  -- Switch animado con deslizamiento real del circulo (id = 1, 3, 6, 7)
   sw_anim = sw_anim or {}
   local function m3_switch(x, y, on, col_outer, id_sw)
     local meta = on and 12 or 4
@@ -2128,6 +2148,11 @@ function render_ventana_opciones_adicionales(c_display, c_btn_bse, c_btn_txt, c_
       line(ix + 3, iy + 1, ix + 3, iy + 3, col_fg)
       line(ix + 2, iy + 4, ix + 4, iy + 4, col_fg)
       line(ix + 1, iy + 5, ix + 5, iy + 5, col_fg)
+    elseif tipo == 9 then
+      -- Chincheta (Pin Note)
+      line(ix + 2, iy + 1, ix + 4, iy + 1, col_fg)
+      rectfill(ix + 1, iy + 2, ix + 5, iy + 3, col_fg)
+      line(ix + 3, iy + 4, ix + 3, iy + 5, col_fg)
     end
   end
 
@@ -2141,9 +2166,8 @@ function render_ventana_opciones_adicionales(c_display, c_btn_bse, c_btn_txt, c_
   print(m_data[k1], 16, 5, c_txt_dis)
 
   m3_box(99, 2, 124, 13, c_fondo, c_btn_bse, c_display, false)
-  print(config_cursor .. "/8", 105, 5, c_btn_txt)
+  print(config_cursor .. "/9", 105, 5, c_btn_txt)
 
-  -- Calculo de ventana deslizante y posicion visual interpolada del selector
   local scr4 = 0
   if config_cursor > 4 then scr4 = config_cursor - 4 end
   local slot_objetivo = config_cursor - scr4
@@ -2157,7 +2181,6 @@ function render_ventana_opciones_adicionales(c_display, c_btn_bse, c_btn_txt, c_
     sel_visual_y = sel_visual_y + flr(diff_y * 0.45)
   end
 
-  -- Amortiguacion del barrido horizontal de idioma
   anim_lang_x = anim_lang_x or 0
   if anim_lang_x > 0 then
     anim_lang_x = max(0, anim_lang_x - 2)
@@ -2165,18 +2188,15 @@ function render_ventana_opciones_adicionales(c_display, c_btn_bse, c_btn_txt, c_
     anim_lang_x = min(0, anim_lang_x + 2)
   end
 
-  -- 1. Primero dibujamos las 4 tarjetas base en reposo
   for slot_vis = 1, 4 do
     local cy = 19 + (slot_vis - 1) * 23
     m3_box(4, cy, 118, cy + 19, c_display, c_btn_bse, c_fondo, false)
   end
 
-  -- 2. Dibujamos el selector elevado deslizandose suavemente hacia su tarjeta
   local sy_anim = flr(sel_visual_y)
   m3_box(4, sy_anim, 118, sy_anim + 19, c_btn_bse, c_btn_txt, c_fondo, true)
   rectfill(6, sy_anim + 4, 7, sy_anim + 15, c_btn_txt)
 
-  -- 3. Dibujamos el contenido (iconos, textos, switches y pildoras) encima
   for slot_vis = 1, 4 do
     local idx_op = scr4 + slot_vis
     local cy = 19 + (slot_vis - 1) * 23
@@ -2189,6 +2209,7 @@ function render_ventana_opciones_adicionales(c_display, c_btn_bse, c_btn_txt, c_
     local col_ico_bg = sel and c_display or c_fondo
     local col_ico_fg = sel and c_txt_dis or c_btn_txt
     if idx_op == 4 then col_ico_fg = 8 end
+    if idx_op == 9 then col_ico_fg = 10 end
     m3_box(10, cy + 4, 19, cy + 15, col_ico_bg, nil, col_card_bg, false)
     dibujar_icono_m3(idx_op, 11, cy + 6, col_ico_fg)
 
@@ -2201,8 +2222,7 @@ function render_ventana_opciones_adicionales(c_display, c_btn_bse, c_btn_txt, c_
       m3_box(89, cy + 4, 114, cy + 15, col_ico_bg, sel and c_btn_txt or c_btn_bse, col_card_bg, false)
       pset(92, cy + 9, col_ico_fg) pset(93, cy + 8, col_ico_fg) pset(93, cy + 10, col_ico_fg)
       pset(111, cy + 9, col_ico_fg) pset(110, cy + 8, col_ico_fg) pset(110, cy + 10, col_ico_fg)
-      -- Barrido horizontal limpio recortado dentro de la pildora
-      clip(95, cy + 5 - anim_cfg_y, 14, 9)
+      clip(95, cy + 5, 14, 9)
       print(codigos_idioma[idioma_actual], 98 + anim_lang_x, ly_txt, col_ico_fg)
       clip()
 
@@ -2238,13 +2258,17 @@ function render_ventana_opciones_adicionales(c_display, c_btn_bse, c_btn_txt, c_
       m3_box(95, cy + 4, 114, cy + 15, col_ico_bg, sel and c_btn_txt or c_btn_bse, col_card_bg, false)
       pset(102, cy + 8, col_ico_fg) pset(103, cy + 9, col_ico_fg) pset(102, cy + 10, col_ico_fg)
       pset(106, cy + 8, col_ico_fg) pset(107, cy + 9, col_ico_fg) pset(106, cy + 10, col_ico_fg)
+
+    elseif idx_op == 9 then
+      print(m_data[k13], 23, ly_txt, col_lbl)
+      m3_switch(96, cy + 5, config_pin_nota == 1, col_card_bg, 9)
     end
   end
 
-  -- 4. BARRA DE SCROLL VERTICAL CON MOVIMIENTO SUAVE
+  -- 4. BARRA DE SCROLL VERTICAL CON MOVIMIENTO SUAVE (9 opciones -> divisor 8)
   rectfill(122, 20, 124, 109, c_display)
-  local thumb_h = 26
-  local thumb_meta = 20 + flr(((config_cursor - 1) / 7) * (89 - thumb_h))
+  local thumb_h = 24
+  local thumb_meta = 20 + flr(((config_cursor - 1) / 8) * (89 - thumb_h))
   thumb_vis_y = thumb_vis_y or thumb_meta
   thumb_vis_y = thumb_vis_y + flr((thumb_meta - thumb_vis_y) * 0.45)
   if abs(thumb_meta - thumb_vis_y) <= 1 then thumb_vis_y = thumb_meta end
