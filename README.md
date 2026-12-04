@@ -66,7 +66,7 @@
 <!-- APP CARD START: ADD NOTES XTREE -->
 <div>
   <!-- APP HEADER -->
-  <h3>📝 Add Notes Xtree <kbd>V0.09</kbd></h3>
+  <h3>📝 Add Notes Xtree <kbd>V0.10</kbd></h3>
   
   <!-- APP DESCRIPTION -->
   <p>
@@ -189,7 +189,13 @@
   <details>
     <summary><strong>📋 Click to view Version History & Changelog</strong></summary>
     <br>
-    <h4>Version 0.34 (Add Notes Xtree V0.09) - current version</h4>
+    <h4>Version 0.35 (Add Notes Xtree V0.10) - current version</h4>
+    <ul>
+      <li>You can now pin the note you’ve created without any issues.</li>
+      <li>Some minor issues have been resolved.</li>
+      <li>The user interface has been improved for a better experience :)</li>
+    </ul>
+    <h4>Version 0.34 (Add Notes Xtree V0.09)</h4>
     <ul>
       <li>Building on the existing design, the graphical interface has undergone a further, more refined redesign, resulting in a more modern look.</li>
       <li>Motion effects have now been incorporated when navigating between interfaces and options.</li>
