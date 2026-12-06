@@ -5,13 +5,13 @@ __lua__
 -- Licencia utilizada: GPL-3.0 license
 
 -- =========================================================
--- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.10]
+-- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.11]
 -- PARTE 1 DE 4: NÚCLEO DE INICIALIZACIÓN Y CONTROL DE FLUX
 -- =========================================================
 
 function _init()
   id_nombre = "ADD NOTES XTREE"
-  id_version = "V0.10"
+  id_version = "V0.11"
   
   -- MÁQUINA DE ESTADOS COMPATIBLE CON MIPS
   -- 0 = selector de idioma
@@ -272,7 +272,7 @@ function _update()
   end
 end
 -- =========================================================
--- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.10]
+-- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.11]
 -- PARTE 2 DE 4: DESPACHADOR DE COLOR Y SELECTORES INICIALES
 -- =========================================================
 
@@ -491,7 +491,7 @@ function render_selector_perfil()
 end
 
 -- =========================================================
--- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.10]
+-- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.11]
 -- PARTE 3 DE 4: MENÚ DE NOTAS Y MASCOTA CON EXPRESIONES
 -- =========================================================
 
@@ -924,7 +924,7 @@ end
 
 
 function actualizar_teclado_virtual()
-  -- 1. Evaluar salida o combos B + Dirección
+  -- 1. Evaluar salida o combos B + Direccion
   if btn_teclado_modo == 0 then
     if btnp(5) or stat(30) == 14 then
       modo_actual = 2
@@ -976,17 +976,22 @@ function actualizar_teclado_virtual()
     end
   end
 
-  -- 2. Movimiento por cuadrícula (6 filas normal, 7 filas si autocompletado está ON)
+  -- 2. Movimiento por cuadricula (6 filas normal, 7 filas si autocompletado esta ON)
   local max_filas = (config_autocomp == 1) and 7 or 6
   if btnp(0) and teclado_cy < 6 then teclado_cx = (teclado_cx - 1) % teclado_max_cx end
   if btnp(1) and teclado_cy < 6 then teclado_cx = (teclado_cx + 1) % teclado_max_cx end
   if btnp(2) then teclado_cy = (teclado_cy - 1) % max_filas end
   if btnp(3) then teclado_cy = (teclado_cy + 1) % max_filas end
 
-  -- 3. Selección con botón A
-  if (btn(4) or stat(30) == 13) and not (btn(5) or stat(30) == 14) then
-    if not bloqueo_a then
-      bloqueo_a = true 
+  -- 3. Seleccion con boton A protegida contra micro-rebotes de hardware en TreeFrogUI
+  local a_presionado = btn(4) or stat(30) == 13
+  local b_activo = btn(5) or stat(30) == 14
+  kb_debounce_a = kb_debounce_a or 0
+
+  if a_presionado and not b_activo then
+    if not bloqueo_a and kb_debounce_a == 0 then
+      bloqueo_a = true
+      kb_debounce_a = 5 -- Exige 5 frames limpios tras soltar antes de permitir otro clic
       
       if config_autocomp == 1 and teclado_cy == 6 then
         if #sugerencia_actual > 0 then
@@ -1009,8 +1014,13 @@ function actualizar_teclado_virtual()
       end
     end
   else
-    if not btn(4) and stat(30) != 13 then
-      bloqueo_a = false 
+    -- Solo libera el cerrojo cuando A esta fisicamente suelto y pasan los frames de estabilidad
+    if not a_presionado then
+      if kb_debounce_a > 0 then
+        kb_debounce_a = kb_debounce_a - 1
+      else
+        bloqueo_a = false
+      end
     end
   end
 end
@@ -1434,7 +1444,7 @@ function render_pantalla_acercade()
     "--- " .. t_tit .. " ---",
     "",
     "app: add notes xtree",
-    t_ver .. " v0.10",
+    t_ver .. " v0.11",
     t_dev .. " martstartiv",
     t_ia .. " collaborative ai",
     "",
