@@ -66,7 +66,7 @@
 <!-- APP CARD START: ADD NOTES XTREE -->
 <div>
   <!-- APP HEADER -->
-  <h3>📝 Add Notes Xtree <kbd>V0.10</kbd></h3>
+  <h3>📝 Add Notes Xtree <kbd>V0.11</kbd></h3>
   
   <!-- APP DESCRIPTION -->
   <p>
@@ -189,7 +189,11 @@
   <details>
     <summary><strong>📋 Click to view Version History & Changelog</strong></summary>
     <br>
-    <h4>Version 0.35 (Add Notes Xtree V0.10) - current version</h4>
+    <h4>Version 0.36 (Add Notes Xtree V0.11) - current version</h4>
+    <ul>
+      <li>An issue with extra clicks on the virtual keyboard has been fixed.</li>
+    </ul>
+    <h4>Version 0.35 (Add Notes Xtree V0.10)</h4>
     <ul>
       <li>You can now pin the note you’ve created without any issues.</li>
       <li>Some minor issues have been resolved.</li>
