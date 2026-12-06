@@ -5,13 +5,13 @@ __lua__
 -- Licencia utilizada: GPL-3.0 license
 
 -- =========================================================
--- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.11]
+-- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.12]
 -- PARTE 1 DE 4: NÚCLEO DE INICIALIZACIÓN Y CONTROL DE FLUX
 -- =========================================================
 
 function _init()
   id_nombre = "ADD NOTES XTREE"
-  id_version = "V0.11"
+  id_version = "V0.12"
   
   -- MÁQUINA DE ESTADOS COMPATIBLE CON MIPS
   -- 0 = selector de idioma
@@ -145,31 +145,31 @@ function _init()
   exp_disp_cstore = false    -- resultado del test para cstore/reload
   exp_disp_printh = false    -- resultado del test para printh
 
-  -- Mini-diccionario extendido (85 palabras clave por idioma = solo 11 tokens en total)
+  -- Base de palabras frecuentes ultra-ampliada (240+ palabras/idioma) para autocompletado y compresion 32-bit
   dict_autocomp = {
-    -- 1. Español (es)
-    "hola como estas bien gracias hoy manana ayer dia noche semana mes ano nota lista tarea idea cita clave codigo cuenta banco pago dinero precio compra venta casa cuarto cocina bano calle ciudad viaje coche tren avion trabajo oficina escuela clase libro proyecto amigo familia madre padre hermano hijo perro gato juego consola bateria pantalla boton tarjeta archivo musica foto video tiempo hora minuto bueno malo nuevo viejo grande pequeno todo nada siempre nunca aqui alli hacer decir ir ver dar saber querer poder poner tener llamar pagar recordar buscar guardar borrar abrir cerrar feliz listo",
+    -- 1. Espanol (es)
+    "hola como estas bien gracias saludos adios por favor perdon buenos dias tardes noches hoy manana ayer ahora luego despues antes pronto tarde temprano siempre nunca quizas tambien tampoco solo ademas pero porque aunque cuando donde quien cual cuanto todo nada algo alguien nadie mucho poco mas menos muy tan cada otro mismo nuevo viejo bueno malo mejor peor grande pequeno largo corto alto bajo facil dificil rapido lento importante urgente listo feliz triste cansado enfermo libre ocupado abierto cerrado cerca lejos aqui alla dentro fuera arriba abajo adelante atras de la el en con por para que una los las del al es un mi tu su sus nos les se no si ya hay ser estar tener hacer decir ir ver dar saber querer poder poner traer llevar venir salir entrar volver llegar quedar pasar seguir empezar terminar buscar encontrar guardar borrar abrir cerrar comprar pagar vender gastar ahorrar enviar recibir llamar escribir leer estudiar trabajar jugar comer beber dormir despertar caminar correr viajar conducir limpiar cocinar arreglar ayudar cuidar esperar recordar olvidar pensar creer sentir gustar amar odiar vivir morir nota lista tarea idea cita clave codigo cuenta banco tarjeta dinero precio oferta cambio factura recibo impuesto sueldo pago deuda prestamo casa cuarto sala cocina bano patio puerta ventana llave luz agua gas internet wifi telefono celular pantalla bateria cargador cable computadora consola juego archivo foto video musica pelicula libro cuaderno lapiz papel mesa silla cama ropa zapato bolsa reloj gafas carro moto bici bus tren avion calle ciudad pais tienda mercado farmacia hospital medico escuela universidad clase examen proyecto reunion oficina jefe cliente amigo familia mama papa hermano hermana hijo hija pareja perro gato comida desayuno almuerzo cena pan leche huevo carne pollo pescado arroz fruta verdura cafe te dulce sal azucar medicamento pastilla dolor fiebre cita turno hora minuto segundo dia semana mes ano lunes martes miercoles jueves viernes sabado domingo enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre cumpleanos regalo fiesta vacaciones viaje hotel playa",
     -- 2. English (en)
-    "hello how are you good thanks today tomorrow yesterday day night week month year note list task idea meeting password code account bank payment money price buy sell home room kitchen bath street city trip car train plane work office school class book project friend family mother father brother son dog cat game console battery screen button card file music photo video time hour minute nice bad new old big small all nothing always never here there make say go see give know want can put have call pay remember search save delete open close happy ready",
+    "hello hi how are you good fine thanks thank please sorry morning afternoon evening night today tomorrow yesterday now later after before soon late early always never maybe also too only besides but because although when where who which what much many some any all nothing something someone nobody more less very so each other same new old bad better worse big small long short high low easy hard fast slow important urgent ready happy sad tired sick free busy open closed near far here there inside outside up down front back the and to of a in is for on with as at by from or an be this that have has had do does did will would can could should may might must make go see get give know think take come want look use find tell ask work seem feel try leave call need become mean keep let begin help talk turn start show hear play run move like live believe hold bring happen write provide sit stand lose pay meet include continue set learn change lead understand watch follow stop create speak read allow add spend grow open walk win offer remember love consider appear buy wait serve die send expect build stay fall cut reach kill remain note list task idea meeting password code account bank card money price deal bill receipt tax salary payment debt loan house room kitchen bathroom yard door window key light water gas internet wifi phone mobile screen battery charger cable computer console game file photo video music movie book notebook pen paper table chair bed clothes shoes bag watch glasses car bike bus train plane street city country store market pharmacy hospital doctor school university class exam project office boss client friend family mom dad brother sister son daughter partner dog cat food breakfast lunch dinner bread milk egg meat chicken fish rice fruit vegetable coffee tea sugar medicine pill pain fever hour minute second day week month year monday tuesday wednesday thursday friday saturday sunday birthday gift party vacation trip hotel beach",
     -- 3. Polski (pl)
-    "czesc jak sie masz dobrze dzieki dzisiaj jutro wczoraj dzien noc tydzien miesiac rok notatka lista zadanie pomysl spotkanie haslo kod konto bank platnosc pieniadze cena zakup sprzedaz dom pokoj kuchnia lazienka ulica miasto podroz auto pociag samolot praca biuro szkola lekcja ksiazka projekt przyjaciel rodzina matka ojciec brat syn pies kot gra konsola bateria ekran przycisk karta plik muzyka zdjecie wideo czas godzina minuta dobry zly nowy stary duzy maly wszystko nic zawsze nigdy tutaj tam zrobic powiedziec isc widziec dac wiedziec chciec moc polozyc miec zadzwonic zaplacic pamietac szukac zapisac usunac otworzyc zamknac szczesliwy gotowy",
+    "czesc dzien dobry wieczor jak sie masz dobrze dziekuje prosze przepraszam dzis jutro wczoraj teraz pozniej potem przed wkrotce pozno wczesnie zawsze nigdy moze tez rowniez tylko ponadto ale poniewaz chociaz kiedy gdzie kto ktory ile wszystko nic cos ktos nikt duzo malo wiecej mniej bardzo tak kazdy inny ten sam nowy stary zly lepszy gorszy duzy maly dlugi krotki wysoki niski latwy trudny szybki wolny wazny pilny gotowy szczesliwy smutny zmeczony chory wolny zajety otwarty zamkniety blisko daleko tutaj tam wewnatrz zewnatrz gora dol przod tyl i w na z do nie to ze o jak po co od za dla bez nad pod przy przez lub czy ale lecz gdy bo juz jeszcze tylko nawet bardzo mam masz ma mamy macie maja byc robic mowic isc widziec dac wiedziec chciec moc polozyc przyniesc zabrac przyjsc wyjsc wrocic dotrzec zostac minac zaczac skonczyc szukac znalezc zapisac usunac otworzyc zamknac kupic zaplacic sprzedac wydac oszczedzac wyslac odebrac zadzwonic pisac czytac uczyc sie pracowac grac jesc pic spac obudzic sie chodzic biegac podrozowac prowadzic sprzatac gotowac naprawic pomoc dbac czekac pamietac zapomniec myslec wierzyc czuc lubic kochac zyc notatka lista zadanie pomysl spotkanie haslo kod konto bank karta pieniadze cena oferta rachunek paragon podatek pensja oplata dlug pozyczka dom pokoj kuchnia lazienka drzwi okno klucz swiatlo woda gaz internet telefon ekran bateria ladowarka kabel komputer konsola gra plik zdjecie wideo muzyka film ksiazka zeszyt dlugopis papier stol krzeslo lozko ubrania buty torba zegarek okulary samochod rower autobus pociag samolot ulica miasto kraj sklep rynek apteka szpital lekarz szkola uniwersytet lekcja egzamin projekt biuro szef klient przyjaciel rodzina mama tata brat siostra syn corka pies kot jedzenie sniadanie obiad kolacja chleb mleko jajko mieso kurczak ryba ryz owoc warzywo kawa herbata cukier lek tabletka bol goraczka godzina minuta sekunda tydzien miesiac rok poniedzialek wtorek sroda czwartek piatek sobota niedziela urodziny prezent impreza wakacje hotel plaza",
     -- 4. Russian (ru)
-    "privet kak dela horosho spasibo segodnya zavtra vchera den noch nedelya mesyac god zametka spisok zadacha ideya vstrecha parol kod schet bank platezh dengi cena pokupka prodazha dom komnata kuhnya vannaya ulica gorod poezdka mashina poezd samolet rabota ofis shkola urok kniga proekt drug semya mama papa brat syn sobaka koshka igra konsol batareya ekran knopka karta fajl muzyka foto video vremya chas minuta ploho novyj staryj bolshoj malenkij vse nichego vsegda nikogda zdes tam sdelat skazat idti videt dat znat hotet moch polozhit imet pozvonit zaplatit pomnit iskat sohranit udalit otkryt zakryt schastlivyj gotov",
-    -- 5. Português (pt)
-    "ola como esta bem obrigado hoje amanha ontem dia noite semana mes ano nota lista tarefa ideia encontro senha codigo conta banco pagamento dinheiro preco compra venda casa quarto cozinha banheiro rua cidade viagem carro trem aviao trabalho escritorio escola aula livro projeto amigo familia mae pai irmao filho cachorro gato jogo console bateria tela botao cartao arquivo musica foto video tempo hora minuto bom ruim novo velho grande pequeno tudo nada sempre nunca aqui ali fazer dizer ir ver dar saber querer poder por ter ligar pagar lembrar buscar salvar apagar abrir fechar feliz pronto",
+    "privet kak dela horosho spasibo pozhaluysta izvini utro den vecher noch segodnya zavtra vchera seychas pozzhe potom ranshe skoro pozdno rano vsegda nikogda mozhet tozhe tolko krome no potomu chto hotya kogda gde kto kotoryy skolko vse nichego chtoto ktoto nikto mnogo malo bolshe menshe ochen tak kazhdyy drugoy tot zhe novyy staryy plohoy luchshe huzhe bolshoy malenkiy dlinnyy korotkiy vysokiy nizkiy legkiy trudnyy bystryy medlennyy vazhnyy srochnyy gotovyy schastlivyy grustnyy ustavshiy bolnoy svobodnyy zanyatyy otkrytyy zakrytyy blizko daleko zdes tam vnutri snaruzhi vverh vniz vpered nazad i v na s k po za iz ot dlya bez nad pod pri cherez ili li a no esli chtoby kogda uzhe eshche tolko dazhe byt imet delat govorit idti videt dat znat hotet moch polozhit prinesti zabrat priyti uyti vernutsya ostatsya nachat zakonchit iskat nayti sohranit udalit otkryt zakryt kupit zaplatit prodat tratit kopit otpravit poluchit pozvonit pisat chitat uchitsya rabotat igrat est pit spat prosnutsya hodit begat puteshestvovat vodit ubirat gotovit chinit pomoch zhdat pomnit zabyt dumat verit chuvstvovat lyubit zhit zametka spisok zadacha ideya vstrecha parol kod schet bank karta dengi tsena skidka chek nalog zarplata plata dolg kredit dom komnata kuhnya vannaya dver okno klyuch svet voda gaz internet telefon ekran batareya zaryadka kabel kompyuter konsol igra fayl foto video muzyka film kniga tetrad ruchka bumaga stol stul krovat odezhda obuv sumka chasy ochki mashina velosiped avtobus poezd samolet ulitsa gorod strana magazin rynok apteka bolnitsa vrach shkola universitet urok ekzamen proekt ofis nachalnik klient drug semya mama papa brat sestra syn doch sobaka kot eda zavtrak obed uzhin hleb moloko yaytso myaso kuritsa ryba ris frukt ovoshch kofe chay sahar lekarstvo tabletka bol temperatura chas minuta sekunda nedelya mesyats god ponedelnik vtornik sreda chetverg pyatnitsa subbota voskresenye den rozhdeniya podarok prazdnik otpusk otel plyazh",
+    -- 5. Portugues (pt)
+    "ola tudo bem obrigado por favor desculpa bom dia boa tarde boa noite hoje ontem amanha agora depois antes logo cedo sempre nunca talvez tambem tampoco so alem mas porque embora quando onde quem qual quanto tudo nada algo alguem ninguem muito pouco mais menos tao cada outro mesmo novo velho mau melhor pior grande pequeno longo curto alto baixo facil dificil rapido lento importante urgente pronto feliz triste cansado doente livre ocupado aberto fechado perto longe aqui ali dentro fora cima baixo frente tras de a o em com por para que uma os as do no na ao aos das dos um meu teu seu sua nos lhes se nao sim ja ha ser estar ter fazer dizer ir ver dar saber querer poder por trazer levar vir sair entrar voltar chegar ficar passar comecar terminar buscar encontrar salvar apagar abrir fechar comprar pagar vender gastar poupar enviar receber ligar escrever ler estudar trabalhar jogar comer beber dormir acordar andar correr viajar dirigir limpar cozinhar consertar ajudar cuidar esperar lembrar esquecer pensar acreditar sentir gostar amar viver morrer nota lista tarefa ideia reuniao senha codigo conta banco cartao dinheiro preco oferta fatura recibo imposto salario pagamento divida emprestimo casa quarto sala cozinha banheiro quintal porta janela chave luz agua gas internet wifi telefone celular tela bateria carregador cabo computador console jogo arquivo foto video musica filme livro caderno caneta papel mesa cadeira cama roupa sapato bolsa relogio oculos carro moto bicicleta onibus trem aviao rua cidade pais loja mercado farmacia hospital medico escola universidade aula prova projeto escritorio chefe cliente amigo familia mae pai irmao irma filho filha parceiro cachorro gato comida cafe da manha almoco jantar pao leite ovo carne frango peixe arroz fruta verdura cha doce sal acucar remedio comprimido dor febre hora minuto segundo semana mes ano segunda terca quarta quinta sexta sabado domingo aniversario presente festa ferias viagem hotel praia",
     -- 6. Italiano (it)
-    "ciao come stai bene grazie oggi domani ieri giorno notte settimana mese anno nota lista compito idea appuntamento password codice conto banca pagamento soldi prezzo acquisto vendita casa stanza cucina bagno strada citta viaggio auto treno aereo lavoro ufficio scuola lezione libro progetto amico famiglia madre padre fratello figlio cane gatto gioco console batteria schermo tasto scheda file musica foto video tempo ora minuto bello brutto nuovo vecchio grande piccolo tutto niente sempre mai qui li fare dire andare vedere dare sapere volere potere mettere avere chiamare pagare ricordare cercare salvare eliminare aprire chiudere felice pronto",
-    -- 7. Français (fr)
-    "salut comment vas bien merci aujourd demain hier jour nuit semaine mois annee note liste tache idee rendez motdepasse code compte banque paiement argent prix achat vente maison chambre cuisine bain rue ville voyage voiture train avion travail bureau ecole cours livre projet ami famille mere pere frere fils chien chat jeu console batterie ecran bouton carte fichier musique photo video temps heure minute bon mauvais nouveau vieux grand petit tout rien toujours jamais ici la faire dire aller voir donner savoir vouloir pouvoir mettre avoir appeler payer rappeler chercher garder effacer ouvrir fermer heureux pret",
-    -- 8. Nihongo (jp)
-    "konnichiwa genki arigatou kyou ashita kinou hi yoru shuu tsuki toshi memo risuto shukudai aidea yotei pasuwaado koodo kouza ginkou shiharai okane nedan kaimono hanbai ie heya daidokoro ofuro michi machi ryokou kuruma densha hikouki shigoto jimusho gakkou jugyou hon purojekuto tomodachi kazoku haha chichi ani musuko inu neko geemu konsoru denchi gamen botan kaado fairu ongaku shashin douga jikan jikanmai fun ii warui atarashii furui ookii chiisai subete nanimo itsumo kesshite koko soko suru iu iku miru ageru shiru hoshii dekiru oku motsu denwa harau oboeru sagasu hozon sakujo akeru shimeru ureshii junbi",
-    -- 9. Zhongwen (cn)
-    "nihao zenme hao xiexie jintian mingtian zuotian tian wanshang xingqi yue nian biji qingdan renwu xiangfa yuehui mima daima zhanghu yinhang fukuan qian jiage goumai chushou jia fangjian chufang yushi jiedao chengshi luxing qiche huoche feiji gongzuo bangongshi xuexiao kecheng shu xiangmu pengyou jiaren mama baba xiongdi erzi gou mao youxi zhuji dianchi pingmu anjian kapian wenjian yinyue zhaopian shipin shijian xiaoshi fenzhong bucuo huai xin jiu da xiao quanbu meiyou zongshi conglai zheli nali zuo shuo qu kan gei zhidao xiang neng fang you dadianhua fuqian jizhu xunzhao baocun shanchu dakai guanbi kaixin zhunbei",
-    -- 10. Hangugeo (kr)
-    "annyeong eotteohge johayo gamsa oneul naeil eoje nal bam ju dal nyeon memo mogrog gwaje aidea yaksok bimilbeonho kodeu gyejwa eunhaeng gyeolje don gagyeok gumae panmae jip bang bueok hwadangsil geori dosi yeohaeng jadongcha gicha bihaenggi il samusil hakgyo sueop chaek peurojekteu chingu gajok eomma appa hyeongje adeul gae goyangi geim konsol baeteori hwamyeon beoteun kadeu pail eumak sajin bideo sigan siganmae bun joheun nappeun sae oraedoen keun jageun modeun amugeotdo hangsang jeoldae yeogi jeogi hada malhada gada boda juda alda wonhada halnohda gajida jeonhwa naeda gieok chatda jeojang sakje yeolda datda haengbok junbi",
+    "ciao buongiorno buonasera come stai bene grazie per favore scusa oggi domani ieri adesso dopo prima presto tardi sempre mai forse anche nemmeno solo inoltre ma perche sebbene quando dove chi quale quanto tutto niente qualcosa qualcuno nessuno molto poco piu meno cosi ogni altro stesso nuovo vecchio cattivo migliore peggiore grande piccolo lungo corto alto basso facile difficile veloce lento importante urgente pronto felice triste stanco malato libero occupato aperto chiuso vicino lontano qui la dentro fuori su giu avanti dietro di a da in con su per tra fra il lo la i gli le un uno una del al dal nel sul e o ma se che non si gia ce essere avere fare dire andare vedere dare sapere volere potere mettere portare prendere venire uscire entrare tornare arrivare restare passare iniziare finire cercare trovare salvare cancellare aprire chiudere comprare pagare vendere spendere risparmiare inviare ricevere chiamare scrivere leggere studiare lavorare giocare mangiare bere dormire svegliarsi camminare correre viaggiare guidare pulire cucinare riparare aiutare curare aspettare ricordare dimenticare pensare credere sentire piacere amare vivere morire nota lista compito idea riunione password codice conto banca carta soldi prezzo offerta fattura ricevuta tassa stipendio pagamento debito prestito casa stanza cucina bagno giardino porta finestra chiave luce acqua gas internet telefono schermo batteria caricatore cavo computer console gioco file foto video musica film libro quaderno penna carta tavolo sedia letto vestiti scarpe borsa orologio occhiali macchina bici autobus treno aereo strada citta paese negozio mercato farmacia ospedale medico scuola universita lezione esame progetto ufficio capo cliente amico famiglia mamma papa fratello sorella figlio figlia cane gatto cibo colazione pranzo cena pane latte uovo carne pollo pesce riso frutta verdura caffe te zucchero medicina pillola dolore febbre ora minuto secondo settimana mese anno lunedi martedi mercoledi giovedi venerdi sabato domenica compleanno regalo festa vacanza viaggio hotel spiaggia",
+    -- 7. Francais (fr)
+    "salut bonjour bonsoir comment ca va bien merci sil vous plait pardon aujourdhui demain hier maintenant apres avant bientot tard tot toujours jamais peut etre aussi non plus seulement en plus mais parce que bien que quand ou qui quel combien tout rien quelque chose quelquun personne beaucoup peu plus moins tres si chaque autre meme nouveau vieux mauvais meilleur pire grand petit long court haut bas facile difficile rapide lent important urgent pret heureux triste fatigue malade libre occupe ouvert ferme pres loin ici la dedans dehors haut bas devant derriere de a en dans avec pour par sur sans sous vers chez entre le la les un une des du au aux ce cette ces mon ton son notre votre leur je tu il elle nous vous ils elles ne pas oui non deja il y a etre avoir faire dire aller voir donner savoir vouloir pouvoir mettre apporter prendre venir sortir entrer revenir arriver rester passer commencer finir chercher trouver garder effacer ouvrir fermer acheter payer vendre depenser economiser envoyer recevoir appeler ecrire lire etudier travailler jouer manger boire dormir reveiller marcher courir voyager conduire nettoyer cuisiner reparer aider soigner attendre rappeler oublier penser croire sentir aimer vivre mourir note liste tache idee reunion mot de passe code compte banque carte argent prix offre facture recu impot salaire paiement dette pret maison chambre salon cuisine salle de bain porte fenetre cle lumiere eau gaz internet telephone ecran batterie chargeur cable ordinateur console jeu fichier photo video musique film livre cahier stylo papier table chaise lit vetements chaussures sac montre lunettes voiture velo bus train avion rue ville pays magasin marche pharmacie hopital medecin ecole universite cours examen projet bureau chef client ami famille maman papa frere soeur fils fille chien chat nourriture petit dejeuner dejeuner diner pain lait oeuf viande poulet poisson riz fruit legume cafe the sucre medicament pilule douleur fievre heure minute seconde semaine mois annee lundi mardi mercredi jeudi vendredi samedi dimanche anniversaire cadeau fete vacances voyage hotel plage",
+    -- 8. Nihongo Romaji (jp)
+    "konnichiwa ohayou konbanwa ogenki desu ka genki arigatou onegaishimasu sumimasen gomen kyou ashita kinou ima ato de mae ni sugu osoi hayai itsumo kesshite tabun mo mata dake hoka ni demo naze nara keredo itsu doko dare dore ikura subete nanimo nanika dareka daremo takusan sukoshi motto sukunaku totemo sou sorezore hoka onaji atarashii furui warui yoi warui ookii chiisai nagai mijikai takai hikui kantan muzukashii hayai osoi taisetsu kyuu junbi ureshii kanashii tsukareta byouki hima isogashii aite iru shimatte iru chikai tooi koko soko naka soto ue shita mae ushiro wa ga wo ni de to kara made yori no ka ne yo hai iie mou mada aru iru suru iu iku miru ageru shiru hoshii dekiru oku motte kuru tsurete iku kuru deru hairu kaeru tsuku nokoru sugiru hajimeru owaru sagasu mitsukeru hozon sakujo akeru shimeru kau harau uru tsukau tameru okuru uketoru denwa kaku yomu benkyou hataraku asobu taberu nomu neru okiru aruku hashiru ryokou unten souji ryouri naosu tetsudau matsu oboeru wasureru omou shinjiru kanjiru suki aishiteru ikiru memo risuto kadai aidea yakusoku pasuwaado koodo kouza ginkou kaado okane nedan seeru seikyuusho ryoushuusho zeikin kyuuryou shiharai shakkin ie heya daidokoro ofuro doa mado kagi denki mizu gasu intaanetto denwa gamen batterii juudenki keeburu pasokon geemu fairu shashin douga ongaku eiga hon nooto pen kami tsukue isu beddo fuku kutsu kaban tokei megane kuruma jitensha basu densha hikouki michi machi kuni mise ichiba yakkyoku byouin isha gakkou daigaku jugyou shiken purojekuto jimusho joushi kyakusama tomodachi kazoku okaasan otousan kyoudai musuko musume inu neko tabemono asagohan hirugohan bangohan pan gyuunyuu tamago niku toriniku sakana gohan kudamono yasai koohii ocha satou kusuri itami netsu jikan fun byou shuu getsu nen getsuyoubi kayoubi suiyoubi mokuyoubi kinyoubi doyoubi nichiyoubi tanjoubi purezento paatii yasumi hoteru umi",
+    -- 9. Zhongwen Pinyin (cn)
+    "nihao zaoshanghao wanshanghao ni hao ma hen hao xiexie qing duibuqi jintian mingtian zuotian xianzai yihou zhiqian mashang wan zao zongshi conglai yexu ye zhiyou lingwai danshi yinwei suiran shenmeshihou nali shei nage duoshao quanbu meiyou shenme youren meiren henduo yidian gengduo gengshao feichang zheme meige qita tongyang xin jiu huai genghao gengcha da xiao chang duan gao di rongyi kunnan kuai man zhongyao jinji zhunbei kaixin nanguo lei shengbing kongxian mang dakai guanbi jin yuan zheli nali limian waimian shangmian xiamian qianmian houmian de he zai gei wei cong dao ba bei shi you zuo shuo qu kan gei zhidao xiang neng fang dai na lai chu jin hui dao liu guo kaishi jieshu zhao zhaodao baocun shanchu mai fu mai hua shengqian fa shou dadianhua xie du xuexi gongzuo wan chi he shui qichuang zou pao lvyou kaiche dasao zuofan xiuli bangzhu zhaogu deng jide wangji xiangxin ganjue xihuan ai shenghuo biji liebiao renwu xiangfa huiyi mima daima zhanghu yinhang ka qian jiage youhui zhangdan fapiao shui gongzi zhifu zhaiwu daikuan jia fangjian chufang weishengjian men chuanghu yaoshi deng shui meiqi wangluo dianhua pingmu dianchi chongdianqi xian diannao youxiji youxi wenjian zhaopian shipin yinyue dianying shu bijiben bi zhi zhuozi yizi chuang yifu xiezi bao shoubiao yanjing qiche zixingche gongjiao huoche feiji jie chengshi guojia shangdian shichang yaodian yiyuan yisheng xuexiao daxue ke kaoshi xiangmu bangongshi laoban kehu pengyou jiaren mama baba xiongdi jiemei erzi nver gou mao shiwu zaofan wufan wanfan mianbao niunai jidan rou jirou yu mifan shuiguo shucai kafei cha tang yao tengtong fashao xiaoshi fenzhong miao zhou yue nian xingqiyi xingqier xingqisan xingqisi xingqiwu xingqiliu xingqiri shengri liwu juhui jiaqi lvcheng jiudian haitan",
+    -- 10. Hangugeo Romaji (kr)
+    "annyeonghaseyo annyeong jal jinaesseoyo jal jinaeyo gamsahamnida gomapseumnida butakhamnida joesonghamnida mianhaeyo oneul naeil eoje jigeum najunge jeone got neutge iljjik hangsang jeoldae ama do tto man geudaga hajiman waenyahamyeon eonje eodi nugu eoneu eolmana modu amugeotdo mueonga nugunga amudo manhi jogeum deo deol maeu geureohge gakgak dareun gateun sae oraedoen nappeun deo joheun deo nappeun keun jageun gin jjalbeun nopeun najeun swiun eoryeoun ppareun neurin jungyohan geuphan junbi haengbokhan seulpeun pigonhan apeun hangahan bappeun yeollin dathin gakkaun meon yeogi jeogi an bakk wi arae ap dwi ui wa gwa e eseo euro ro reul eul i ga neun eun do man kkeut ida itda hada malhada gada boda juda alda wonhada hal su itda nohda gajyeooda gajyeogada oda nagada deureogada doragada dochakhada namda jinada sijakhada kkeutnaeda chatda jeojanghada sakjehada yeolda datda sada jinaeda palda sseuda jeochukhada bonaeda batda jeonhwahada sseuda ikda gongbuhada ilhada nolda meokda masida jada ireonada geotda ttwida yeohaenghada unjeonhada cheongsohada yorihada gochida dopda dolboda gidarida gieokhada ijeobeorida saenggakhada mitda neukkida johahada saranghada salda memo mogrog gwaje aidea hoeui bimilbeonho kodeu gyejwa eunhaeng kadeu don gagyeok harin cheongguseo yeongsujeung segeum wolgeup gyeolje bit daechul jip bang bueok hwajangsil mun changmun yeolsoe bul mul gaseu inteonet jeonhwa hwamyeon baeteori chungjeongi keibeul keompyuteo konsol geim pail sajin bideo eumak yeonghwa chaek gongchaek pen jongi chaeksang uija chimdae ot sinbal gabang sigye angyeong jadongcha jajeongeo beoseu gicha bihaenggi geori dosi nara gage sijang yakguk byeongwon uisa hakgyo daehakgyo sueop siheom peurojekteu samusil sajang gogaek chingu gajok eomma appa hyeongje jamae adeul ttal gae goyangi eumsik achim jeomsim jeonyeok ppang uyu gyeran gogi dakgogi saengseon bap gwail yachae keopi cha seoltang yak tongjeung yeol sigan bun cho ju dal nyeon woryoil hwayoil suyoil mogyoil geumyoil toyoil iryoil saengil seonmul pati hyuga yeohaeng hotel haebyeon",
     -- 11. Turkce (tr)
-    "merhaba nasilsin iyiyim tesekkur bugun yarin dun gun gece hafta ay yil not liste gorev fikir randevu sifre kod hesap banka odeme para fiyat alis satis ev oda mutfak banyo sokak sehir gezi araba tren ucak is ofis okul ders kitap proje arkadas aile anne baba kardes ogul kopek kedi oyun konsol pil ekran tus kart dosya muzik fotograf video zaman saat dakika guzel kotu yeni eski buyuk kucuk hersey hicbir herzaman asla burada orada yapmak soylemek gitmek gormek vermek bilmek istemek edebilmek koymak sahip aramak odemek hatirla aramak kaydet silmek acmak kapatmak mutlu hazir"
-  }  
+    "merhaba gunaydin iyi aksamlar nasilsin iyiyim tesekkurler lutfen ozur dilerim bugun yarin dun simdi sonra once hemen gec erken her zaman asla belki de sadece ayrica ama cunku ragmen ne zaman nerede kim hangi ne kadar her sey hicbir sey bir sey birisi kimse cok az daha fazla daha az cok oyle her diger ayni yeni eski kotu daha iyi daha kotu buyuk kucuk uzun kisa yuksek alcak kolay zor hizli yavas onemli acil hazir mutlu uzgun yorgun hasta bos mesgul acik kapali yakin uzak burada orada iceride disarida yukari asagi on arka ve ile icin den dan de da bir bu su o ben sen biz siz onlar degil evet hayir zaten var olmak yapmak soylemek gitmek gormek vermek bilmek istemek edebilmek koymak getirmek goturmek gelmek cikmak girmek donmek varmak kalmak gecmek baslamak bitirmek aramak bulmak kaydetmek silmek acmak kapatmak satin almak odemek satmak harcamak biriktirmek gondermek almak yazmak okumak calismak oynamak yemek icmek uyumak uyanmak yurumek kosmak seyahat etmek surmek temizlemek pisirmek tamir etmek yardim etmek bakmak beklemek hatirlamak unutmak dusunmek inanmak hissetmek sevmek yasamak not liste gorev fikir toplanti sifre kod hesap banka kart para fiyat indirim fatura vergi maas odeme borc kredi ev oda mutfak banyo kapi pencere anahtar isik su gaz internet telefon ekran pil sarj kablo bilgisayar konsol oyun dosya fotograf video muzik film kitap defter kalem kagit masa sandalye yatak kiyafet ayakkabi canta saat gozluk araba bisiklet otobus tren ucak sokak sehir ulke magaza pazar eczane hastane doktor okul universite ders sinav proje ofis patron musteri arkadas aile anne baba kardes ogul kiz kopek kedi yemek kahvalti ogle yemegi aksam yemegi ekmek sut yumurta et tavuk balik pilav meyve sebze kahve cay seker ilac agri ates saat dakika saniye hafta ay yil pazartesi sali carsamba persembe cuma cumartesi pazar dogum gunu hediye parti tatil gezi otel plaj"
+  }
 end
 
 function _update()
@@ -272,7 +272,7 @@ function _update()
   end
 end
 -- =========================================================
--- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.11]
+-- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.12]
 -- PARTE 2 DE 4: DESPACHADOR DE COLOR Y SELECTORES INICIALES
 -- =========================================================
 
@@ -491,7 +491,7 @@ function render_selector_perfil()
 end
 
 -- =========================================================
--- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.11]
+-- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.12]
 -- PARTE 3 DE 4: MENÚ DE NOTAS Y MASCOTA CON EXPRESIONES
 -- =========================================================
 
@@ -1444,7 +1444,7 @@ function render_pantalla_acercade()
     "--- " .. t_tit .. " ---",
     "",
     "app: add notes xtree",
-    t_ver .. " v0.11",
+    t_ver .. " v0.12",
     t_dev .. " martstartiv",
     t_ia .. " collaborative ai",
     "",
@@ -1597,6 +1597,67 @@ function desempaquetar_2_chars(val)
   return c1, c2
 end
 
+-- =========================================================
+-- MOTOR HIBRIDO DE COMPRESION 32-BIT (DICCIONARIO + BCD + 6-BIT)
+-- =========================================================
+function obtener_mapa_palabras_idioma(id_lang)
+  local dic = dict_autocomp[id_lang] or ""
+  local lista_p, mapa_p = {}, {}
+  local act = ""
+  for i = 1, #dic + 1 do
+    local ch = (i <= #dic) and sub(dic, i, i) or " "
+    if ch == " " then
+      if #act >= 2 and not mapa_p[act] and #lista_p < 255 then
+        add(lista_p, act)
+        mapa_p[act] = #lista_p
+      end
+      act = ""
+    else
+      act = act .. ch
+    end
+  end
+  return lista_p, mapa_p
+end
+
+
+function h32_push_bits(st, val, nbits)
+  for b = nbits - 1, 0, -1 do
+    local p2 = 2 ^ b
+    local bit_v = flr(val / p2) % 2
+    if bit_v == 1 then
+      st.acc = st.acc + (2 ^ st.bit_pos)
+    end
+    st.bit_pos = st.bit_pos + 1
+    if st.bit_pos >= 15 then
+      if st.slot <= 62 then
+        dset(st.slot, st.acc)
+        st.slot = st.slot + 1
+      end
+      st.acc = 0
+      st.bit_pos = 0
+    end
+  end
+end
+
+function h32_pop_bits(st, nbits)
+  local res = 0
+  for b = nbits - 1, 0, -1 do
+    if st.bit_pos >= 15 then
+      st.slot = st.slot + 1
+      if st.slot > 62 then return nil end
+      st.acc = flr(dget(st.slot) or 0)
+      st.bit_pos = 0
+    end
+    local p2_in = 2 ^ st.bit_pos
+    local bit_v = flr(st.acc / p2_in) % 2
+    if bit_v == 1 then
+      res = res + (2 ^ b)
+    end
+    st.bit_pos = st.bit_pos + 1
+  end
+  return res
+end
+
 
 -- Agrega progresivamente una nota al final de xtree_notas.txt sin borrar las anteriores
 function agregar_nota_a_txt_progresivo(texto_nota)
@@ -1619,55 +1680,102 @@ function guardar_todo_en_sd()
     dset(2, idx_tema)
     dset(3, #lista_notas)
     
-    -- Empaquetado 100% entero en Slot 4 (incluye config_pin_nota * 512)
     local pin_val = config_pin_nota or 0
     local empaquetado_config = config_zoom + (config_motivacion * 2) + (btn_teclado_modo * 4) + (config_autocomp * 32) + (config_alm_plus * 64) + (config_exp_modo * 128) + (pin_val * 512)
     dset(4, empaquetado_config)
     
     if config_alm_plus == 1 then
-      local puntero_slot = 5
-      for i = 1, total_notas_permitidas do
-        if puntero_slot > 125 then break end
-        if i <= #lista_notas then
-          local nota_str = lista_notas[i]
-          local largo = #nota_str
-          dset(puntero_slot, largo)
-          puntero_slot = puntero_slot + 1
+      -- MOTOR HIBRIDO 32-BIT (Slots 5..62; Slot 63 queda libre de reserva)
+      for s = 5, 62 do dset(s, 0) end
+      local _, mapa_p = obtener_mapa_palabras_idioma(idioma_actual)
+      local st = {slot = 5, acc = 0, bit_pos = 0}
 
-          local ids = {}
-          for c = 1, largo do
-            local letra = sub(nota_str, c, c)
-            local id_char = 1
-            for k = 1, #comp_dict do
-              if comp_dict[k] == letra then
-                id_char = k
-                break
-              end
+      -- Lookup rapido de caracteres en comp_dict
+      local mapa_c = {}
+      for k = 1, #comp_dict do
+        mapa_c[comp_dict[k]] = k
+      end
+
+      for i = 1, #lista_notas do
+        if st.slot > 62 then break end
+        local txt = lista_notas[i]
+        local pos = 1
+        local len_t = #txt
+
+        while pos <= len_t and st.slot <= 62 do
+          local ch = sub(txt, pos, pos)
+
+          -- 1. Detectar secuencia numerica (2 a 15 digitos seguidos -> 4 bits/digito)
+          if ch >= "0" and ch <= "9" then
+            local j = pos
+            while j <= len_t and (j - pos) < 15 do
+              local cj = sub(txt, j, j)
+              if cj >= "0" and cj <= "9" then j = j + 1 else break end
             end
-            add(ids, id_char)
-          end
+            local cant_d = j - pos
+            if cant_d >= 2 then
+              h32_push_bits(st, 2, 2)       -- Prefijo 10 (BCD numerico)
+              h32_push_bits(st, cant_d, 4)  -- Cantidad de digitos (1..15)
+              for d = pos, j - 1 do
+                h32_push_bits(st, tonum(sub(txt, d, d)) or 0, 4)
+              end
+              pos = j
+            else
+              h32_push_bits(st, 3, 2)
+              h32_push_bits(st, mapa_c[ch] or 1, 6)
+              pos = pos + 1
+            end
 
-          for b = 1, largo, 2 do
-            if puntero_slot > 125 then break end
-            local v1 = ids[b] or 0
-            local v2 = ids[b + 1] or 0
-            dset(puntero_slot, empaquetar_2_chars(v1, v2))
-            puntero_slot = puntero_slot + 1
+          -- 2. Detectar palabra del diccionario multilingue (8 bits palabra completa)
+          elseif ch >= "a" and ch <= "z" then
+            local j = pos
+            while j <= len_t do
+              local cj = sub(txt, j, j)
+              if cj >= "a" and cj <= "z" then j = j + 1 else break end
+            end
+            local pal = sub(txt, pos, j - 1)
+            local id_pal = mapa_p[pal]
+            -- Absorbe espacio posterior si existe para ahorrar 8 bits extra
+            local con_esp = (j <= len_t and sub(txt, j, j) == " ")
+            if id_pal and (con_esp or j > len_t) then
+              h32_push_bits(st, 0, 1)         -- Prefijo 0 (Diccionario)
+              h32_push_bits(st, id_pal, 8)    -- Indice 1..255
+              pos = con_esp and (j + 1) or j
+            else
+              for c = pos, j - 1 do
+                h32_push_bits(st, 3, 2)
+                h32_push_bits(st, mapa_c[sub(txt, c, c)] or 1, 6)
+              end
+              pos = j
+            end
+
+          -- 3. Caracter literal (simbolos +, *, /, @, puntuacion, espacios sueltos)
+          else
+            h32_push_bits(st, 3, 2)           -- Prefijo 11 (Literal 6-bit)
+            h32_push_bits(st, mapa_c[ch] or 1, 6)
+            pos = pos + 1
           end
-        else
-          dset(puntero_slot, 0)
-          puntero_slot = puntero_slot + 1
         end
+
+        -- Marca fin de nota (11 + 000000)
+        h32_push_bits(st, 3, 2)
+        h32_push_bits(st, 0, 6)
+      end
+
+      -- Volcado final de bits pendientes en el ultimo bloque activo
+      if st.bit_pos > 0 and st.slot <= 62 then
+        dset(st.slot, st.acc)
       end
     else
+      -- MOTOR CLASICO ORIGINAL (Intacto)
       for i = 1, total_notas_permitidas do
         local slot_base = 10 + (i - 1) * 130
-        if slot_base > 125 then break end
+        if slot_base > 63 then break end
         if i <= #lista_notas then
           local nota_str = lista_notas[i]
           dset(slot_base, #nota_str)
           for c = 1, #nota_str do
-            if (slot_base + c) > 125 then break end
+            if (slot_base + c) > 63 then break end
             local letra = sub(nota_str, c, c)
             local id_char = 1
             for k = 1, #comp_dict do
@@ -1724,52 +1832,77 @@ function cargar_configuracion_inicial()
     if config_alm_plus < 0 or config_alm_plus > 1 then config_alm_plus = 0 end
     if config_exp_modo < 0 or config_exp_modo > 3 then config_exp_modo = 0 end
     if config_pin_nota < 0 or config_pin_nota > 1 then config_pin_nota = 0 end
-
-    -- Auto-recuperacion si dget(3) marcaba 0 pero existen datos en SD
-    if total_g == 0 then
-      if config_alm_plus == 1 and flr(dget(5) or 0) > 0 then
-        total_g = total_notas_permitidas
-      elseif config_alm_plus == 0 and flr(dget(10) or 0) > 0 then
-        total_g = 1
-      end
-    end
     
     if config_alm_plus == 1 then
-      local puntero_slot = 5
-      for i = 1, total_g do
-        if puntero_slot > 125 then break end
-        local largo = flr(dget(puntero_slot) or 0)
-        puntero_slot = puntero_slot + 1
-        if largo <= 0 or largo > 120 then break end
+      -- LECTURA MOTOR HIBRIDO 32-BIT (Slots 5..62; Slot 63 libre de reserva)
+      local lista_p = obtener_mapa_palabras_idioma(idioma_actual)
+      local st = {slot = 5, acc = dget(5) or 0, bit_pos = 0}
 
-        local texto_reconstruido = ""
-        local bloques = flr((largo + 1) / 2)
-        for b = 1, bloques do
-          if puntero_slot > 125 then break end
-          local c1, c2 = desempaquetar_2_chars(dget(puntero_slot))
-          puntero_slot = puntero_slot + 1
-          
-          if #texto_reconstruido < largo then
-            texto_reconstruido = texto_reconstruido .. (comp_dict[c1] or " ")
-          end
-          if #texto_reconstruido < largo then
-            texto_reconstruido = texto_reconstruido .. (comp_dict[c2] or " ")
+      for i = 1, total_g do
+        if st.slot > 62 then break end
+        local txt = ""
+        local fin_nota = false
+
+        while not fin_nota and st.slot <= 62 do
+          local b0 = h32_pop_bits(st, 1)
+          if b0 == nil then break end
+
+          if b0 == 0 then
+            -- Token de diccionario multilingue (8 bits -> 1..255)
+            local id_p = h32_pop_bits(st, 8)
+            if id_p == nil then break end
+            local pal = lista_p[id_p]
+            if pal then
+              if #txt > 0 and sub(txt, #txt, #txt) != " " then
+                txt = txt .. " "
+              end
+              txt = txt .. pal .. " "
+            end
+          else
+            local b1 = h32_pop_bits(st, 1)
+            if b1 == nil then break end
+
+            if b1 == 0 then
+              -- Secuencia numerica BCD (4 bits largo + 4 bits/digito)
+              local cant_d = h32_pop_bits(st, 4)
+              if cant_d == nil then break end
+              for d = 1, cant_d do
+                local dig = h32_pop_bits(st, 4)
+                if dig == nil then break end
+                txt = txt .. tostr(dig)
+              end
+            else
+              -- Caracter literal 6-bit (0 = fin de nota, 1..61 = comp_dict)
+              local id_c = h32_pop_bits(st, 6)
+              if id_c == nil or id_c == 0 then
+                fin_nota = true
+              else
+                txt = txt .. (comp_dict[id_c] or " ")
+              end
+            end
           end
         end
-        if #texto_reconstruido > 0 then
-          add(lista_notas, texto_reconstruido)
+
+        -- Limpia espacio final sobrante si la nota termino con palabra de diccionario
+        if #txt > 0 and sub(txt, #txt, #txt) == " " then
+          txt = sub(txt, 1, #txt - 1)
+        end
+        if #txt > 120 then txt = sub(txt, 1, 120) end
+        if #txt > 0 then
+          add(lista_notas, txt)
         end
       end
     else
+      -- LECTURA MOTOR CLASICO ORIGINAL (Intacto)
       for i = 1, total_g do
         local slot_base = 10 + (i - 1) * 130
-        if slot_base > 125 then break end
+        if slot_base > 63 then break end
         local longitud_texto = flr(dget(slot_base) or 0)
         if longitud_texto <= 0 or longitud_texto > 120 then break end
         
         local texto_reconstruido = ""
         for c = 1, longitud_texto do
-          if (slot_base + c) > 125 then break end
+          if (slot_base + c) > 63 then break end
           local id_char = flr(dget(slot_base + c) or 1)
           if id_char >= 1 and id_char <= #comp_dict then
             texto_reconstruido = texto_reconstruido .. comp_dict[id_char]
@@ -1789,6 +1922,7 @@ function cargar_configuracion_inicial()
     modo_actual = 0 
   end
 end
+
 
 
 function actualizar_opciones_adicionales()
