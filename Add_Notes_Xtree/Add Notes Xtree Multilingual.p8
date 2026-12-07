@@ -5,13 +5,13 @@ __lua__
 -- Licencia utilizada: GPL-3.0 license
 
 -- =========================================================
--- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.13]
+-- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.14]
 -- PARTE 1 DE 4: NÚCLEO DE INICIALIZACIÓN Y CONTROL DE FLUX
 -- =========================================================
 
 function _init()
   id_nombre = "ADD NOTES XTREE"
-  id_version = "V0.13"
+  id_version = "V0.14"
   
   -- MÁQUINA DE ESTADOS COMPATIBLE CON MIPS
   -- 0 = selector de idioma
@@ -272,7 +272,7 @@ function _update()
   end
 end
 -- =========================================================
--- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.13]
+-- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.14]
 -- PARTE 2 DE 4: DESPACHADOR DE COLOR Y SELECTORES INICIALES
 -- =========================================================
 
@@ -491,7 +491,7 @@ function render_selector_perfil()
 end
 
 -- =========================================================
--- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.13]
+-- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.14]
 -- PARTE 3 DE 4: MENÚ DE NOTAS Y MASCOTA CON EXPRESIONES
 -- =========================================================
 
@@ -539,7 +539,7 @@ function actualizar_menu_principal_notas()
         end
         
       elseif btnp(4) and cursor_menu == 1 then
-        if total_actual < total_notas_permitidas then
+        if total_actual < max_notas_app() then
           texto_nota_buffer = ""
           cursor_texto_pos = 1
           modo_actual = 3 
@@ -558,7 +558,6 @@ function actualizar_menu_principal_notas()
     if not bloqueo_borrar_combo then
       bloqueo_borrar_combo = true 
       local idx_a_borrar = cursor_menu - 1
-      -- Escudo si la nota #1 esta fijada
       if idx_a_borrar == 1 and config_pin_nota == 1 then
         aviso_texto = "pin!"
         aviso_timer = 35
@@ -572,6 +571,7 @@ function actualizar_menu_principal_notas()
     bloqueo_borrar_combo = false 
   end
 end
+
 
 
 function render_pantalla_menu_notas(c_fondo, c_display, c_txt_dis, c_btn_bse, c_btn_txt)
@@ -611,7 +611,7 @@ function render_pantalla_menu_notas(c_fondo, c_display, c_txt_dis, c_btn_bse, c_
   print(str_reloj, 92, 4, c_btn_txt)
 
   -- 2. SUBHEADER + CHIPS SUPERIORES
-  print(t_lang .. " " .. total_actual .. "/" .. total_notas_permitidas, 5, 18, c_btn_txt)
+  print(t_lang .. " " .. total_actual .. "/" .. max_notas_app(), 5, 18, c_btn_txt)
 
   local tag_lang = codigos_idioma[idioma_actual] or "es"
   local c1_sel = (cursor_menu == 0 and columna_menu_cero == 1)
@@ -1027,6 +1027,7 @@ end
 
 function procesar_caracter_seguro(car)
   texto_nota_buffer = texto_nota_buffer or ""
+  local lim_c = max_chars_nota()
 
   if car == "ok" then
     if #texto_nota_buffer > 0 then
@@ -1035,7 +1036,6 @@ function procesar_caracter_seguro(car)
       if nota_seleccionada_idx then
         lista_notas[nota_seleccionada_idx] = texto_nota_buffer
       else
-        -- Si hay nota fijada y ya existe al menos 1 nota, inserta en #2 para respetar la #1 fijada
         if config_pin_nota == 1 and #lista_notas >= 1 then
           add(lista_notas, texto_nota_buffer, 2)
         else
@@ -1084,13 +1084,14 @@ function procesar_caracter_seguro(car)
     return
   end
 
-  if #texto_nota_buffer < 120 then
+  if #texto_nota_buffer < lim_c then
     local parte1 = sub(texto_nota_buffer, 1, cursor_texto_pos - 1)
     local parte2 = sub(texto_nota_buffer, cursor_texto_pos)
     texto_nota_buffer = parte1 .. car .. parte2
     cursor_texto_pos = cursor_texto_pos + 1
   end
 end
+
 
 function render_pantalla_teclado_virtual(c_fondo, c_display, c_txt_dis, c_btn_bse, c_btn_txt)
   cls(c_fondo)
@@ -1137,9 +1138,11 @@ function render_pantalla_teclado_virtual(c_fondo, c_display, c_txt_dis, c_btn_bs
     print(preview_sug, 8 + (#texto_imprimir * 4), 6, 6)
   end
 
-  -- Pildora contadora de caracteres integrada en el campo
-  m3_box(90, 14, 122, 22, c_fondo, c_btn_bse, c_display, false)
-  print(#texto_nota_buffer .. "/120", 93, 16, c_btn_txt)
+  -- Pildora contadora dinamica (120 o 2500) integrada en el campo
+  local str_kb_cnt = #texto_nota_buffer .. "/" .. max_chars_nota()
+  local x_kb_cnt = 119 - (#str_kb_cnt * 4)
+  m3_box(x_kb_cnt - 3, 14, 122, 22, c_fondo, c_btn_bse, c_display, false)
+  print(str_kb_cnt, x_kb_cnt, 16, c_btn_txt)
 
   -- 2. PANEL CONTENEDOR DEL TECLADO (Material Keyboard Surface)
   local auto_on = (config_autocomp == 1)
@@ -1294,7 +1297,6 @@ end
 function render_pantalla_visor_nota(c_fondo, c_display, c_txt_dis, c_btn_bse, c_btn_txt)
   cls(c_fondo)
 
-  -- Helper de caja redondeada limpia (curva de 2px adaptada al fondo exterior)
   local function m3_box(x1, y1, x2, y2, col_bg, col_brd, col_outer, elev)
     if elev then
       line(x1 + 2, y2 + 1, x2 - 2, y2 + 1, 0)
@@ -1321,29 +1323,28 @@ function render_pantalla_visor_nota(c_fondo, c_display, c_txt_dis, c_btn_bse, c_
   rectfill(0, 0, 127, 14, c_display)
   line(0, 15, 127, 15, c_btn_bse)
 
-  -- Mini-icono de lectura pixel-art
   rect(5, 4, 9, 10, c_btn_bse)
   line(6, 6, 8, 6, c_btn_txt)
   line(6, 8, 8, 8, c_btn_txt)
   print(mat_sys[k8] .. " #" .. nota_seleccionada_idx, 13, 5, c_txt_dis)
 
-  -- Pildora redondeada de contador de caracteres
-  m3_box(89, 2, 124, 12, c_fondo, c_btn_bse, c_display, false)
-  print(#texto_completo .. "/120", 92, 4, c_btn_txt)
+  -- Pildora contadora dinamica (120 o 2500)
+  local str_cnt = #texto_completo .. "/" .. max_chars_nota()
+  local x_cnt = 121 - (#str_cnt * 4)
+  m3_box(x_cnt - 3, 2, 124, 12, c_fondo, c_btn_bse, c_display, false)
+  print(str_cnt, x_cnt, 4, c_btn_txt)
 
-  -- 2. TARJETA DE LECTURA PRINCIPAL (Material Reading Sheet)
+  -- 2. TARJETA DE LECTURA PRINCIPAL
   local zoom_on = (config_zoom == 1)
   local salto_linea = zoom_on and 13 or 10
   local col_texto_nota = zoom_on and c_btn_txt or c_txt_dis
 
   m3_box(4, 18, 123, 103, c_display, c_btn_bse, c_fondo, true)
 
-  -- Calculo de renglones totales y tope de scroll
   local total_renglones = max(1, flr((#texto_completo + 23) / 24))
   local max_scroll = max(0, (total_renglones * salto_linea) - 76)
   if visor_scroll_y > max_scroll then visor_scroll_y = max_scroll end
 
-  -- Interpolacion suave para el desplazamiento vertical (Smooth Scroll)
   visor_vis_y = visor_vis_y or visor_scroll_y
   local diff_s = visor_scroll_y - visor_vis_y
   if abs(diff_s) <= 1 then
@@ -1364,7 +1365,6 @@ function render_pantalla_visor_nota(c_fondo, c_display, c_txt_dis, c_btn_bse, c_
   end
   clip()
 
-  -- Barra de desplazamiento moderna dentro de la tarjeta
   if max_scroll > 0 then
     rectfill(118, 21, 120, 100, c_fondo)
     local bar_h = max(12, flr(79 * (79 / (total_renglones * salto_linea))))
@@ -1372,24 +1372,21 @@ function render_pantalla_visor_nota(c_fondo, c_display, c_txt_dis, c_btn_bse, c_
     rectfill(118, bar_y, 120, bar_y + bar_h, c_btn_txt)
   end
 
-  -- 3. BOTTOM ACTION BAR CON PILDORAS INTERACTIVAS
+  -- 3. BOTTOM ACTION BAR
   rectfill(0, 108, 127, 127, c_display)
   line(0, 108, 127, 108, c_btn_bse)
 
-  -- Chip de accion primaria: (A) Editar
   local lbl_edit = "(a):" .. mat_sys[k9]
   local w_edit = #lbl_edit * 4 + 8
   m3_box(4, 112, 4 + w_edit, 124, c_btn_bse, c_btn_txt, c_display, false)
   print(lbl_edit, 8, 116, c_btn_txt)
 
-  -- Chip de accion secundaria: (B) Salir
   local lbl_exit = "(b):" .. mat_sys[k14]
   local x_exit = 4 + w_edit + 4
   local w_exit = #lbl_exit * 4 + 8
   m3_box(x_exit, 112, x_exit + w_exit, 124, c_fondo, c_btn_bse, c_display, false)
   print(lbl_exit, x_exit + 4, 116, c_txt_dis)
 
-  -- Mascota integrada a la derecha
   render_ranita_completa(ranita_x, ranita_y)
 end
 
@@ -1444,7 +1441,7 @@ function render_pantalla_acercade()
     "--- " .. t_tit .. " ---",
     "",
     "app: add notes xtree",
-    t_ver .. " v0.13",
+    t_ver .. " v0.14",
     t_dev .. " martstartiv",
     t_ia .. " collaborative ai",
     "",
@@ -1627,7 +1624,16 @@ function obtener_mapa_palabras_idioma(id_lang)
 end
 
 
+function max_notas_app()
+  return (config_exp_1mb == 1) and 400 or total_notas_permitidas
+end
+
+function max_chars_nota()
+  return (config_exp_1mb == 1) and 2500 or 120
+end
+
 function h32_push_bits(st, val, nbits)
+  local tope_slot = (config_exp_1mb == 1) and 250000 or 62
   for b = nbits - 1, 0, -1 do
     local p2 = 2 ^ b
     local bit_v = flr(val / p2) % 2
@@ -1636,9 +1642,13 @@ function h32_push_bits(st, val, nbits)
     end
     st.bit_pos = st.bit_pos + 1
     if st.bit_pos >= 15 then
-      if st.slot <= 62 then
+      if st.slot <= tope_slot then
         dset(st.slot, st.acc)
         st.slot = st.slot + 1
+        -- Salto continuo del bloque 62 al 72 (protege 63 y reserva 66..71)
+        if st.slot == 63 and config_exp_1mb == 1 then
+          st.slot = 72
+        end
       end
       st.acc = 0
       st.bit_pos = 0
@@ -1647,11 +1657,15 @@ function h32_push_bits(st, val, nbits)
 end
 
 function h32_pop_bits(st, nbits)
+  local tope_slot = (config_exp_1mb == 1) and 250000 or 62
   local res = 0
   for b = nbits - 1, 0, -1 do
     if st.bit_pos >= 15 then
       st.slot = st.slot + 1
-      if st.slot > 62 then return nil end
+      if st.slot == 63 and config_exp_1mb == 1 then
+        st.slot = 72
+      end
+      if st.slot > tope_slot then return nil end
       st.acc = flr(dget(st.slot) or 0)
       st.bit_pos = 0
     end
@@ -1664,6 +1678,7 @@ function h32_pop_bits(st, nbits)
   end
   return res
 end
+
 
 
 -- Agrega progresivamente una nota al final de xtree_notas.txt sin borrar las anteriores
@@ -1685,34 +1700,39 @@ function guardar_todo_en_sd()
     dset(0, idioma_actual)
     dset(1, perfil_sexo)
     dset(2, idx_tema)
-    dset(3, #lista_notas)
+    dset(3, min(255, #lista_notas))
     
     local pin_val = config_pin_nota or 0
-    local empaquetado_config = config_zoom + (config_motivacion * 2) + (btn_teclado_modo * 4) + (config_autocomp * 32) + (config_alm_plus * 64) + (config_exp_modo * 128) + (pin_val * 512)
+    local m1b_val = config_exp_1mb or 0
+    if m1b_val == 1 then config_alm_plus = 1 end
+    local empaquetado_config = config_zoom + (config_motivacion * 2) + (btn_teclado_modo * 4) + (config_autocomp * 32) + (config_alm_plus * 64) + (config_exp_modo * 128) + (pin_val * 512) + (m1b_val * 2048)
     dset(4, empaquetado_config)
+
+    if m1b_val == 1 then
+      dset(66, #lista_notas)
+    end
     
-    if config_alm_plus == 1 then
-      -- MOTOR HIBRIDO 32-BIT (Slots 5..62; Slot 63 queda libre de reserva)
-      for s = 5, 62 do dset(s, 0) end
+    if config_alm_plus == 1 or m1b_val == 1 then
+      local tope_slot = (m1b_val == 1) and 250000 or 62
+      local ult_limp = (m1b_val == 1) and max(62, flr(dget(67) or 62)) or 62
+
       local _, mapa_p = obtener_mapa_palabras_idioma(idioma_actual)
       local st = {slot = 5, acc = 0, bit_pos = 0}
 
-      -- Lookup rapido de caracteres en comp_dict
       local mapa_c = {}
       for k = 1, #comp_dict do
         mapa_c[comp_dict[k]] = k
       end
 
       for i = 1, #lista_notas do
-        if st.slot > 62 then break end
+        if st.slot > tope_slot then break end
         local txt = lista_notas[i]
         local pos = 1
         local len_t = #txt
 
-        while pos <= len_t and st.slot <= 62 do
+        while pos <= len_t and st.slot <= tope_slot do
           local ch = sub(txt, pos, pos)
 
-          -- 1. Detectar secuencia numerica (Diccionario 9-bit o Base-1000 de 10 bits/3 digitos)
           if ch >= "0" and ch <= "9" then
             local j = pos
             while j <= len_t and (j - pos) < 31 do
@@ -1724,29 +1744,26 @@ function guardar_todo_en_sd()
             local con_esp = (j <= len_t and sub(txt, j, j) == " ")
 
             if id_num and (con_esp or j > len_t) then
-              h32_push_bits(st, 0, 1)         -- Prefijo 0 (Diccionario numerico)
-              h32_push_bits(st, id_num, 8)    -- Indice 1..255 (9 bits con espacio)
+              h32_push_bits(st, 0, 1)
+              h32_push_bits(st, id_num, 8)
               pos = con_esp and (j + 1) or j
             else
               local cant_d = j - pos
               if cant_d >= 2 then
-                h32_push_bits(st, 2, 2)                       -- Prefijo 10 (Base-1000)
-                h32_push_bits(st, cant_d, 5)                  -- Largo (2..31 digitos)
-                h32_push_bits(st, con_esp and 1 or 0, 1)      -- 1 bit: absorbe espacio final
+                h32_push_bits(st, 2, 2)
+                h32_push_bits(st, cant_d, 5)
+                h32_push_bits(st, con_esp and 1 or 0, 1)
                 local k = pos
                 while k < j do
                   local rem = j - k
                   if rem >= 3 then
-                    local v3 = tonum(sub(txt, k, k + 2)) or 0
-                    h32_push_bits(st, v3, 10)                 -- 3 digitos (000..999) en 10 bits
+                    h32_push_bits(st, tonum(sub(txt, k, k + 2)) or 0, 10)
                     k = k + 3
                   elseif rem == 2 then
-                    local v2 = tonum(sub(txt, k, k + 1)) or 0
-                    h32_push_bits(st, v2, 7)                  -- 2 digitos (00..99) en 7 bits
+                    h32_push_bits(st, tonum(sub(txt, k, k + 1)) or 0, 7)
                     k = k + 2
                   else
-                    local v1 = tonum(sub(txt, k, k)) or 0
-                    h32_push_bits(st, v1, 4)                  -- 1 digito (0..9) en 4 bits
+                    h32_push_bits(st, tonum(sub(txt, k, k)) or 0, 4)
                     k = k + 1
                   end
                 end
@@ -1758,7 +1775,6 @@ function guardar_todo_en_sd()
               end
             end
 
-          -- 2. Detectar palabra del diccionario multilingue (8 bits palabra completa)
           elseif ch >= "a" and ch <= "z" then
             local j = pos
             while j <= len_t do
@@ -1767,11 +1783,10 @@ function guardar_todo_en_sd()
             end
             local pal = sub(txt, pos, j - 1)
             local id_pal = mapa_p[pal]
-            -- Absorbe espacio posterior si existe para ahorrar 8 bits extra
             local con_esp = (j <= len_t and sub(txt, j, j) == " ")
             if id_pal and (con_esp or j > len_t) then
-              h32_push_bits(st, 0, 1)         -- Prefijo 0 (Diccionario)
-              h32_push_bits(st, id_pal, 8)    -- Indice 1..255
+              h32_push_bits(st, 0, 1)
+              h32_push_bits(st, id_pal, 8)
               pos = con_esp and (j + 1) or j
             else
               for c = pos, j - 1 do
@@ -1781,25 +1796,35 @@ function guardar_todo_en_sd()
               pos = j
             end
 
-          -- 3. Caracter literal (simbolos +, *, /, @, puntuacion, espacios sueltos)
           else
-            h32_push_bits(st, 3, 2)           -- Prefijo 11 (Literal 6-bit)
+            h32_push_bits(st, 3, 2)
             h32_push_bits(st, mapa_c[ch] or 1, 6)
             pos = pos + 1
           end
         end
 
-        -- Marca fin de nota (11 + 000000)
         h32_push_bits(st, 3, 2)
         h32_push_bits(st, 0, 6)
       end
 
-      -- Volcado final de bits pendientes en el ultimo bloque activo
-      if st.bit_pos > 0 and st.slot <= 62 then
+      -- Vuelca ultimo bloque parcial o cierra en 0
+      if st.slot <= tope_slot then
         dset(st.slot, st.acc)
       end
+
+      -- Limpia unicamente los bloques residuales posteriores al nuevo final
+      local s_limp = st.slot + 1
+      if s_limp == 63 then s_limp = 72 end
+      for s = s_limp, ult_limp do
+        if s != 63 and (s < 66 or s > 71) then
+          dset(s, 0)
+        end
+      end
+
+      if m1b_val == 1 then
+        dset(67, st.slot)
+      end
     else
-      -- MOTOR CLASICO ORIGINAL (Intacto)
       for i = 1, total_notas_permitidas do
         local slot_base = 10 + (i - 1) * 130
         if slot_base > 63 then break end
@@ -1844,10 +1869,6 @@ function cargar_configuracion_inicial()
     perfil_sexo = (sex >= 1 and sex <= 3) and sex or 3
     idx_tema = (tema >= 1 and tema <= 7) and tema or 1
     
-    lista_notas = {}
-    local total_g = flr(dget(3) or 0)
-    if total_g < 0 or total_g > total_notas_permitidas then total_g = 0 end
-    
     local empaquetado_config = flr(dget(4) or 0)
     config_zoom = empaquetado_config % 2
     config_motivacion = flr(empaquetado_config / 2) % 2
@@ -1856,6 +1877,7 @@ function cargar_configuracion_inicial()
     config_alm_plus = flr(empaquetado_config / 64) % 2
     config_exp_modo = flr(empaquetado_config / 128) % 4
     config_pin_nota = flr(empaquetado_config / 512) % 2
+    config_exp_1mb = flr(empaquetado_config / 2048) % 2
     
     if config_zoom < 0 or config_zoom > 1 then config_zoom = 0 end
     if config_motivacion < 0 or config_motivacion > 1 then config_motivacion = 0 end
@@ -1864,23 +1886,47 @@ function cargar_configuracion_inicial()
     if config_alm_plus < 0 or config_alm_plus > 1 then config_alm_plus = 0 end
     if config_exp_modo < 0 or config_exp_modo > 3 then config_exp_modo = 0 end
     if config_pin_nota < 0 or config_pin_nota > 1 then config_pin_nota = 0 end
+    if config_exp_1mb < 0 or config_exp_1mb > 1 then config_exp_1mb = 0 end
+
+    -- Auto-verificacion de seguridad: si el cartucho se abre en Picante8 (64 bloques), desactiva 1MB sin borrar datos
+    if config_exp_1mb == 1 then
+      local ok_1mb = false
+      pcall(function()
+        local prev129 = dget(129) or 0
+        dset(129, 12345)
+        if flr(dget(129) or 0) == 12345 then ok_1mb = true end
+        dset(129, prev129)
+      end)
+      if not ok_1mb then
+        config_exp_1mb = 0
+      end
+    end
+
+    lista_notas = {}
+    local lim_n = max_notas_app()
+    local lim_c = max_chars_nota()
+    local total_g = flr(dget(3) or 0)
+    if config_exp_1mb == 1 then
+      local tot66 = flr(dget(66) or 0)
+      if tot66 > 0 then total_g = tot66 end
+    end
+    if total_g < 0 or total_g > lim_n then total_g = 0 end
     
-    if config_alm_plus == 1 then
-      -- LECTURA MOTOR HIBRIDO 32-BIT (Slots 5..62; Slot 63 libre de reserva)
+    if config_alm_plus == 1 or config_exp_1mb == 1 then
+      local tope_slot = (config_exp_1mb == 1) and 250000 or 62
       local lista_p = obtener_mapa_palabras_idioma(idioma_actual)
-      local st = {slot = 5, acc = dget(5) or 0, bit_pos = 0}
+      local st = {slot = 5, acc = flr(dget(5) or 0), bit_pos = 0}
 
       for i = 1, total_g do
-        if st.slot > 62 then break end
+        if st.slot > tope_slot then break end
         local txt = ""
         local fin_nota = false
 
-        while not fin_nota and st.slot <= 62 do
+        while not fin_nota and st.slot <= tope_slot do
           local b0 = h32_pop_bits(st, 1)
           if b0 == nil then break end
 
           if b0 == 0 then
-            -- Token de diccionario multilingue (8 bits -> 1..255)
             local id_p = h32_pop_bits(st, 8)
             if id_p == nil then break end
             local pal = lista_p[id_p]
@@ -1895,7 +1941,6 @@ function cargar_configuracion_inicial()
             if b1 == nil then break end
 
             if b1 == 0 then
-              -- Secuencia numerica Base-1000 (5 bits largo + 1 bit espacio + 10 bits/3 digitos)
               local cant_d = h32_pop_bits(st, 5)
               local con_esp = h32_pop_bits(st, 1)
               if cant_d == nil or con_esp == nil then break end
@@ -1927,7 +1972,6 @@ function cargar_configuracion_inicial()
                 txt = txt .. " "
               end
             else
-              -- Caracter literal 6-bit (0 = fin de nota, 1..61 = comp_dict)
               local id_c = h32_pop_bits(st, 6)
               if id_c == nil or id_c == 0 then
                 fin_nota = true
@@ -1938,17 +1982,15 @@ function cargar_configuracion_inicial()
           end
         end
 
-        -- Limpia espacio final sobrante si la nota termino con palabra de diccionario
         if #txt > 0 and sub(txt, #txt, #txt) == " " then
           txt = sub(txt, 1, #txt - 1)
         end
-        if #txt > 120 then txt = sub(txt, 1, 120) end
+        if #txt > lim_c then txt = sub(txt, 1, lim_c) end
         if #txt > 0 then
           add(lista_notas, txt)
         end
       end
     else
-      -- LECTURA MOTOR CLASICO ORIGINAL (Intacto)
       for i = 1, total_g do
         local slot_base = 10 + (i - 1) * 130
         if slot_base > 63 then break end
@@ -1996,7 +2038,6 @@ function actualizar_opciones_adicionales()
     return
   end
 
-  -- Navegacion sobre 9 opciones
   if btnp(2) then
     config_cursor = config_cursor - 1
     if config_cursor < 1 then config_cursor = 9 end
@@ -2047,7 +2088,9 @@ function actualizar_opciones_adicionales()
     if (btnp(4) or stat(30) == 13) and confirma_borrado then
       pcall(function()
         cartdata("xtree_notes_pro")
-        for slot = 0, 125 do dset(slot, 0) end 
+        for slot = 0, 63 do dset(slot, 0) end
+        dset(66, 0)
+        dset(67, 0)
       end)
       lista_notas = {}
       idioma_actual = 1
@@ -2060,6 +2103,7 @@ function actualizar_opciones_adicionales()
       config_alm_plus = 0
       config_exp_modo = 0
       config_pin_nota = 0
+      config_exp_1mb = 0
       config_abierta = false
       config_scroll = 0
       modo_actual = 0 
@@ -2097,14 +2141,17 @@ function actualizar_opciones_adicionales()
       exp_abierta = true
       exp_cursor = 1
       exp_temp_modo = config_exp_modo
-      if config_exp_modo > 0 then
+      exp_temp_1mb = config_exp_1mb or 0
+      if config_exp_modo > 0 or config_exp_1mb == 1 then
         exp_test_hecho = true
         exp_disp_cstore = (config_exp_modo == 1 or config_exp_modo == 3)
         exp_disp_printh = (config_exp_modo == 2 or config_exp_modo == 3)
+        exp_disp_1mb = (config_exp_1mb == 1)
       else
         exp_test_hecho = false
         exp_disp_cstore = false
         exp_disp_printh = false
+        exp_disp_1mb = false
       end
       bloqueo_a = true
       anim_sub_y = 96
@@ -2112,7 +2159,6 @@ function actualizar_opciones_adicionales()
     end
 
   elseif config_cursor == 9 then
-    -- 9. Fijar / Anclar Nota #1
     if btnp(0) or btnp(1) or btnp(4) or stat(30) == 13 then
       config_pin_nota = (config_pin_nota == 1) and 0 or 1
     end
@@ -2159,94 +2205,138 @@ function actualizar_aviso_alm_plus()
 end
 
 
+function ejecutar_test_hardware_experimental()
+  exp_disp_cstore = false
+  exp_disp_printh = false
+  exp_disp_1mb = false
+
+  pcall(function()
+    if type(cstore) == "function" and type(poke) == "function" and type(peek) == "function" then
+      local prev = peek(0x1000)
+      poke(0x1000, 170)
+      cstore(0x1000, 0x1000, 1)
+      poke(0x1000, prev)
+      exp_disp_cstore = true
+    end
+  end)
+
+  pcall(function()
+    if type(printh) == "function" then
+      printh("--- test hardware xtree notes ---", "xtree_notes.txt", false)
+      exp_disp_printh = true
+    end
+  end)
+
+  -- Test de bloques ampliados (66, 129 y 270) con restauracion condicional segura
+  pcall(function()
+    cartdata("xtree_notes_pro")
+    local p66 = dget(66) or 0
+    local p129 = dget(129) or 0
+    local p270 = dget(270) or 0
+
+    dset(66, 11122)
+    dset(129, 22233)
+    dset(270, 31144)
+
+    local v66 = flr(dget(66) or 0)
+    local v129 = flr(dget(129) or 0)
+    local v270 = flr(dget(270) or 0)
+
+    if v66 == 11122 and v129 == 22233 and v270 == 31144 then
+      dset(66, p66)
+      dset(129, p129)
+      dset(270, p270)
+      exp_disp_1mb = true
+    end
+  end)
+
+  exp_test_hecho = true
+end
+
+
 function actualizar_ventana_experimentales()
-  if btnp(5) or stat(30) == 14 then
-    exp_abierta = false
-    bloqueo_a = false
+  if bloqueo_a then
+    if not btn(4) and not btnp(4) and stat(30) != 13 then
+      bloqueo_a = false
+    end
     return
   end
 
   if btnp(2) then
     exp_cursor = exp_cursor - 1
-    if exp_cursor < 1 then exp_cursor = 5 end
+    if exp_cursor < 1 then exp_cursor = 6 end
   end
   if btnp(3) then
     exp_cursor = exp_cursor + 1
-    if exp_cursor > 5 then exp_cursor = 1 end
+    if exp_cursor > 6 then exp_cursor = 1 end
   end
 
-  if exp_cursor == 4 and btnp(1) then exp_cursor = 5 end
-  if exp_cursor == 5 and btnp(0) then exp_cursor = 4 end
+  if exp_cursor == 5 and btnp(1) then exp_cursor = 6 end
+  if exp_cursor == 6 and btnp(0) then exp_cursor = 5 end
 
-  if exp_test_hecho then
-    if exp_cursor == 2 and exp_disp_cstore and (btnp(0) or btnp(1)) then
-      local c_on = (exp_temp_modo == 1 or exp_temp_modo == 3)
-      local p_on = (exp_temp_modo == 2 or exp_temp_modo == 3)
-      c_on = not c_on
-      exp_temp_modo = (c_on and 1 or 0) + (p_on and 2 or 0)
-    elseif exp_cursor == 3 and exp_disp_printh and (btnp(0) or btnp(1)) then
-      local c_on = (exp_temp_modo == 1 or exp_temp_modo == 3)
-      local p_on = (exp_temp_modo == 2 or exp_temp_modo == 3)
-      p_on = not p_on
-      exp_temp_modo = (c_on and 1 or 0) + (p_on and 2 or 0)
+  local pulsa_a = btnp(4) or stat(30) == 13
+  local pulsa_lr = btnp(0) or btnp(1)
+
+  if exp_cursor == 1 then
+    if pulsa_a then
+      ejecutar_test_hardware_experimental()
+      local c_ok = exp_disp_cstore and 1 or 0
+      local p_ok = exp_disp_printh and 2 or 0
+      exp_temp_modo = c_ok + p_ok
+      exp_temp_1mb = exp_disp_1mb and 1 or 0
     end
-  end
 
-  if btn(4) or stat(30) == 13 then
-    if not bloqueo_a then
-      bloqueo_a = true
-      if exp_cursor == 1 then
-        exp_disp_cstore = false
-        exp_disp_printh = false
-        if type(cstore) == "function" and type(reload) == "function" then
-          pcall(function()
-            poke(0x2000, 170)
-            cstore(0x2000, 0x2000, 1)
-            poke(0x2000, 0)
-            reload(0x2000, 0x2000, 1)
-            if peek(0x2000) == 170 then exp_disp_cstore = true end
-            poke(0x2000, 0)
-          end)
-        end
-        if type(printh) == "function" then
-          local ok_p = pcall(function()
-            printh("test", "xtree_test.tmp", true)
-          end)
-          if ok_p then exp_disp_printh = true end
-        end
-        exp_test_hecho = true
+  elseif exp_cursor == 2 then
+    if exp_test_hecho and exp_disp_cstore and (pulsa_a or pulsa_lr) then
+      local c_act = (exp_temp_modo == 1 or exp_temp_modo == 3)
+      local p_act = (exp_temp_modo == 2 or exp_temp_modo == 3)
+      c_act = not c_act
+      exp_temp_modo = (c_act and 1 or 0) + (p_act and 2 or 0)
+    end
 
-      elseif exp_cursor == 4 then
-        if not exp_disp_cstore and (exp_temp_modo == 1 or exp_temp_modo == 3) then
-          exp_temp_modo = exp_temp_modo - 1
-        end
-        if not exp_disp_printh and (exp_temp_modo == 2 or exp_temp_modo == 3) then
-          exp_temp_modo = exp_temp_modo - 2
-        end
-        
-        config_exp_modo = exp_temp_modo
-        pcall(function() cartdata("xtree_notes_pro") end)
-        guardar_todo_en_sd()
+  elseif exp_cursor == 3 then
+    if exp_test_hecho and exp_disp_printh and (pulsa_a or pulsa_lr) then
+      local c_act = (exp_temp_modo == 1 or exp_temp_modo == 3)
+      local p_act = (exp_temp_modo == 2 or exp_temp_modo == 3)
+      p_act = not p_act
+      exp_temp_modo = (c_act and 1 or 0) + (p_act and 2 or 0)
+    end
 
-        if config_exp_modo == 2 or config_exp_modo == 3 then
-          pcall(function()
-            printh("=== add notes xtree ===", "xtree_notas.txt", true)
-            for i = 1, #lista_notas do
-              agregar_nota_a_txt_progresivo(lista_notas[i])
-            end
-          end)
+  elseif exp_cursor == 4 then
+    -- Opcion 4: Activar/Desactivar CSData 1MB (400 notas / 2500 chars)
+    if exp_test_hecho and exp_disp_1mb and (pulsa_a or pulsa_lr) then
+      exp_temp_1mb = (exp_temp_1mb == 1) and 0 or 1
+    end
+
+  elseif exp_cursor == 5 then
+    if pulsa_a then
+      config_exp_modo = exp_temp_modo
+      config_exp_1mb = exp_temp_1mb or 0
+      if config_exp_1mb == 1 then
+        config_alm_plus = 1
+      else
+        -- Si se desactiva 1MB, ajusta lista al limite normal sin perder las primeras 10
+        while #lista_notas > total_notas_permitidas do
+          deli(lista_notas, #lista_notas)
         end
-
-        aviso_texto = "ok!"
-        aviso_timer = 35
-        exp_abierta = false
-
-      elseif exp_cursor == 5 then
-        exp_abierta = false
+        for i = 1, #lista_notas do
+          if #lista_notas[i] > 120 then
+            lista_notas[i] = sub(lista_notas[i], 1, 120)
+          end
+        end
       end
+      guardar_todo_en_sd()
+      exp_abierta = false
+      bloqueo_a = true
+      return
     end
-  else
-    bloqueo_a = false
+
+  elseif exp_cursor == 6 or btnp(5) or stat(30) == 14 then
+    if pulsa_a or btnp(5) or stat(30) == 14 then
+      exp_abierta = false
+      bloqueo_a = true
+      return
+    end
   end
 end
 
@@ -2508,39 +2598,51 @@ end
 
 function render_ventana_experimentales(c_display, c_btn_bse, c_btn_txt, c_txt_dis)
   local t_exp = {
-    {"func. experim.", "ejecutar test",  "alm. 12kb cart", "exportar .txt", "guardar",  "cancelar", "bloq", "no disp."},
-    {"exp. features",  "run hardware test","12kb cart save","export .txt",   "save",     "cancel",   "lock", "unavail."},
-    {"funkcje eksp.",  "uruchom test",   "pamiec 12kb",    "eksport .txt",  "zapisz",   "anuluj",   "blok", "niedost."},
-    {"eksp. funkcii",  "zapustit test",  "pamyat 12kb",    "eksport .txt",  "sohranit", "otmena",   "blok", "nedost."},
-    {"func. experim.", "executar test",  "armaz. 12kb",    "exportar .txt", "salvar",   "cancelar", "bloq", "indisp."},
-    {"funz. sperim.",  "esegui test",    "memoria 12kb",   "esporta .txt",  "salva",    "annulla",  "bloc", "non disp."},
-    {"fonct. exper.",  "lancer le test", "stock. 12kb",    "exporter .txt", "garder",   "annuler",  "bloq", "indisp."},
-    {"jikken kinou",   "tesuto jikkou",  "12kb hozon",     ".txt shutsury.", "hozon",    "chuushi",  "lock", "fuka"},
-    {"shiyan gongn.",  "yunxing ceshi",  "12kb cunchu",    "daochu .txt",   "baocun",   "quxiao",   "suo",  "bukeyong"},
-    {"silheom gineu",  "teseuteu silh.", "12kb jeojang",   ".txt naebon.",  "jeojang",  "chwiso",   "jamg", "bulga"},
-    {"deneysel oz.",   "testi calistir", "12kb depolama",  ".txt aktar",    "kaydet",   "iptal",    "kilit","yok"}
+    {"func. experim.", "ejecutar test",  "alm. 12kb cart", "exportar .txt", "guardar",  "cancelar", "bloq", "no disp.", "csdata 1mb"},
+    {"exp. features",  "run hardware test","12kb cart save","export .txt",   "save",     "cancel",   "lock", "unavail.", "csdata 1mb"},
+    {"funkcje eksp.",  "uruchom test",   "pamiec 12kb",    "eksport .txt",  "zapisz",   "anuluj",   "blok", "niedost.", "csdata 1mb"},
+    {"eksp. funkcii",  "zapustit test",  "pamyat 12kb",    "eksport .txt",  "sohranit", "otmena",   "blok", "nedost.",  "csdata 1mb"},
+    {"func. experim.", "executar test",  "armaz. 12kb",    "exportar .txt", "salvar",   "cancelar", "bloq", "indisp.",  "csdata 1mb"},
+    {"funz. sperim.",  "esegui test",    "memoria 12kb",   "esporta .txt",  "salva",    "annulla",  "bloc", "non disp.","csdata 1mb"},
+    {"fonct. exper.",  "lancer le test", "stock. 12kb",    "exporter .txt", "garder",   "annuler",  "bloq", "indisp.",  "csdata 1mb"},
+    {"jikken kinou",   "tesuto jikkou",  "12kb hozon",     ".txt shutsury.", "hozon",    "chuushi",  "lock", "fuka",     "csdata 1mb"},
+    {"shiyan gongn.",  "yunxing ceshi",  "12kb cunchu",    "daochu .txt",   "baocun",   "quxiao",   "suo",  "bukeyong", "csdata 1mb"},
+    {"silheom gineu",  "teseuteu silh.", "12kb jeojang",   ".txt naebon.",  "jeojang",  "chwiso",   "jamg", "bulga",    "csdata 1mb"},
+    {"deneysel oz.",   "testi calistir", "12kb depolama",  ".txt aktar",    "kaydet",   "iptal",    "kilit","yok",      "csdata 1mb"}
   }
 
   local e_data = t_exp[idioma_actual]
-  local j1, j2, j3, j4, j5, j6, j7, j8 = 1, 2, 3, 4, 5, 6, 7, 8
-  local ex, ey, ew, eh = 6, 13, 116, 102
+  local j1, j2, j3, j4, j5, j6, j7, j8, j9 = 1, 2, 3, 4, 5, 6, 7, 8, 9
+  local ex, ey, ew, eh = 6, 8, 116, 112
 
-  md_card(ex, ey, ex + ew, ey + eh, 1, 14, 0)
+  local function box_exp(x1, y1, x2, y2, bg, brd, out)
+    rectfill(x1, y1, x2, y2, bg)
+    if brd then rect(x1, y1, x2, y2, brd) end
+    pset(x1, y1, out) pset(x2, y1, out)
+    pset(x1, y2, out) pset(x2, y2, out)
+  end
+
+  local function sw_exp(sx, sy, on)
+    box_exp(sx, sy, sx + 14, sy + 6, on and 3 or 0, on and 11 or 5, 1)
+    circfill(sx + (on and 10 or 4), sy + 3, 2, on and 11 or 6)
+  end
+
+  box_exp(ex, ey, ex + ew, ey + eh, 1, 14, 0)
   rectfill(ex + 2, ey + 2, ex + ew - 2, ey + 11, c_display)
   print(e_data[j1], ex + 6, ey + 4, 7)
 
-  -- Fila 1: Botón Material Contained [Ejecutar Test]
-  local y1 = ey + 16
+  -- Fila 1: Ejecutar Test
+  local y1 = ey + 15
   if exp_cursor == 1 then
-    md_card(ex + 5, y1 - 2, ex + ew - 5, y1 + 8, 11, 7, 0)
-    print(e_data[j2], ex + 12, y1, 0)
+    box_exp(ex + 5, y1 - 2, ex + ew - 5, y1 + 8, 11, 7, 1)
+    print(e_data[j2], ex + 10, y1, 0)
   else
-    md_card(ex + 5, y1 - 2, ex + ew - 5, y1 + 8, 0, 11, nil)
-    print(e_data[j2], ex + 12, y1, 11)
+    box_exp(ex + 5, y1 - 2, ex + ew - 5, y1 + 8, 0, 11, 1)
+    print(e_data[j2], ex + 10, y1, 11)
   end
 
-  -- Fila 2: Almacenamiento Extra 12KB con Material Switch
-  local y2 = ey + 34
+  -- Fila 2: Alm 12KB Cart
+  local y2 = ey + 31
   local c_act = (exp_temp_modo == 1 or exp_temp_modo == 3)
   if exp_cursor == 2 then rectfill(ex + 4, y2 - 2, ex + ew - 4, y2 + 8, c_btn_bse) end
   print(e_data[j3], ex + 6, y2, exp_cursor == 2 and c_btn_txt or (exp_test_hecho and 7 or 5))
@@ -2549,11 +2651,11 @@ function render_ventana_experimentales(c_display, c_btn_bse, c_btn_txt, c_txt_di
   elseif not exp_disp_cstore then
     print(e_data[j8], ex + 78, y2, 8)
   else
-    md_switch(ex + 94, y2 - 1, c_act, 3, 5)
+    sw_exp(ex + 94, y2 - 1, c_act)
   end
 
-  -- Fila 3: Exportación .txt con Material Switch
-  local y3 = ey + 49
+  -- Fila 3: Exportar .txt
+  local y3 = ey + 45
   local p_act = (exp_temp_modo == 2 or exp_temp_modo == 3)
   if exp_cursor == 3 then rectfill(ex + 4, y3 - 2, ex + ew - 4, y3 + 8, c_btn_bse) end
   print(e_data[j4], ex + 6, y3, exp_cursor == 3 and c_btn_txt or (exp_test_hecho and 7 or 5))
@@ -2562,28 +2664,41 @@ function render_ventana_experimentales(c_display, c_btn_bse, c_btn_txt, c_txt_di
   elseif not exp_disp_printh then
     print(e_data[j8], ex + 78, y3, 8)
   else
-    md_switch(ex + 94, y3 - 1, p_act, 3, 5)
+    sw_exp(ex + 94, y3 - 1, p_act)
   end
 
-  -- Botones inferiores estilo Material Dialog Actions
-  line(ex + 4, ey + 64, ex + ew - 4, ey + 64, 5)
-  local y_btn = ey + 70
+  -- Fila 4: CSData 1MB (Bloques 66, 129, 270 -> 400 notas / 2500c)
+  local y4 = ey + 59
+  local m1_act = (exp_temp_1mb == 1)
+  if exp_cursor == 4 then rectfill(ex + 4, y4 - 2, ex + ew - 4, y4 + 8, c_btn_bse) end
+  print(e_data[j9], ex + 6, y4, exp_cursor == 4 and c_btn_txt or (exp_test_hecho and 10 or 5))
+  if not exp_test_hecho then
+    print("[" .. e_data[j7] .. "]", ex + 82, y4, 8)
+  elseif not exp_disp_1mb then
+    print(e_data[j8], ex + 78, y4, 8)
+  else
+    sw_exp(ex + 94, y4 - 1, m1_act)
+  end
+
+  -- Botones Guardar / Cancelar
+  line(ex + 4, ey + 72, ex + ew - 4, ey + 72, 5)
+  local y_btn = ey + 77
 
   local gx = ex + 31 - (#e_data[j5] * 2)
-  if exp_cursor == 4 then
-    md_card(ex + 8, y_btn, ex + 54, y_btn + 11, 11, 7, 0)
+  if exp_cursor == 5 then
+    box_exp(ex + 8, y_btn, ex + 54, y_btn + 11, 11, 7, 1)
     print(e_data[j5], gx, y_btn + 3, 0)
   else
-    md_card(ex + 8, y_btn, ex + 54, y_btn + 11, 0, 3, nil)
+    box_exp(ex + 8, y_btn, ex + 54, y_btn + 11, 0, 3, 1)
     print(e_data[j5], gx, y_btn + 3, 11)
   end
 
   local cx = ex + 85 - (#e_data[j6] * 2)
-  if exp_cursor == 5 then
-    md_card(ex + 62, y_btn, ex + 108, y_btn + 11, 8, 7, 0)
+  if exp_cursor == 6 then
+    box_exp(ex + 62, y_btn, ex + 108, y_btn + 11, 8, 7, 1)
     print(e_data[j6], cx, y_btn + 3, 7)
   else
-    md_card(ex + 62, y_btn, ex + 108, y_btn + 11, 0, 2, nil)
+    box_exp(ex + 62, y_btn, ex + 108, y_btn + 11, 0, 2, 1)
     print(e_data[j6], cx, y_btn + 3, 8)
   end
 
@@ -2597,7 +2712,7 @@ function render_ventana_experimentales(c_display, c_btn_bse, c_btn_txt, c_txt_di
   }
   local est_txt = exp_test_hecho and t_pie_ok[idioma_actual] or t_pie_no[idioma_actual]
   local px_est = ex + flr((ew - (#est_txt * 4)) / 2)
-  print(est_txt, px_est, ey + 89, exp_test_hecho and 11 or 6)
+  print(est_txt, px_est, ey + 96, exp_test_hecho and 11 or 6)
 end
 
 
