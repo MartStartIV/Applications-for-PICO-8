@@ -66,7 +66,7 @@
 <!-- APP CARD START: ADD NOTES XTREE -->
 <div>
   <!-- APP HEADER -->
-  <h3>📝 Add Notes Xtree <kbd>V0.12</kbd></h3>
+  <h3>📝 Add Notes Xtree <kbd>V0.13</kbd></h3>
   
   <!-- APP DESCRIPTION -->
   <p>
@@ -189,7 +189,13 @@
   <details>
     <summary><strong>📋 Click to view Version History & Changelog</strong></summary>
     <br>
-    <h4>Version 0.37 (Add Notes Xtree V0.12) - current version</h4>
+    <h4>Version 0.38 (Add Notes Xtree V0.13) - current version</h4>
+    <ul>
+      <li>The extended save system has been further improved and now includes numerical compression, thanks to the integration of a mini dictionary.</li>
+      <li>You can now store more than two full notes, provided that the content you write doesn't vary too significantly.</li>
+      <li>Please note that some existing entries containing specific letters or numbers may change as a result of these enhancements to the extended storage feature. :)</li>
+    </ul>
+    <h4>Version 0.37 (Add Notes Xtree V0.12)</h4>
     <ul>
       <li>The additional save system has been upgraded to a better, hybrid-approach version, ensuring that text can be saved within each note.</li>
       <li>The built in mini dictionary has been improved.</li>
