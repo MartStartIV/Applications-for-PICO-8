@@ -5,13 +5,13 @@ __lua__
 -- Licencia utilizada: GPL-3.0 license
 
 -- =========================================================
--- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.12]
+-- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.13]
 -- PARTE 1 DE 4: NÚCLEO DE INICIALIZACIÓN Y CONTROL DE FLUX
 -- =========================================================
 
 function _init()
   id_nombre = "ADD NOTES XTREE"
-  id_version = "V0.12"
+  id_version = "V0.13"
   
   -- MÁQUINA DE ESTADOS COMPATIBLE CON MIPS
   -- 0 = selector de idioma
@@ -272,7 +272,7 @@ function _update()
   end
 end
 -- =========================================================
--- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.12]
+-- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.13]
 -- PARTE 2 DE 4: DESPACHADOR DE COLOR Y SELECTORES INICIALES
 -- =========================================================
 
@@ -491,7 +491,7 @@ function render_selector_perfil()
 end
 
 -- =========================================================
--- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.12]
+-- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.13]
 -- PARTE 3 DE 4: MENÚ DE NOTAS Y MASCOTA CON EXPRESIONES
 -- =========================================================
 
@@ -1444,7 +1444,7 @@ function render_pantalla_acercade()
     "--- " .. t_tit .. " ---",
     "",
     "app: add notes xtree",
-    t_ver .. " v0.12",
+    t_ver .. " v0.13",
     t_dev .. " martstartiv",
     t_ia .. " collaborative ai",
     "",
@@ -1602,20 +1602,27 @@ end
 -- =========================================================
 function obtener_mapa_palabras_idioma(id_lang)
   local dic = dict_autocomp[id_lang] or ""
+  local nums_univ = "0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 24 25 30 40 45 50 60 70 75 80 90 100 150 200 250 300 500 1000 2000 2025 2026 2027 2028 2030 1234 0000"
   local lista_p, mapa_p = {}, {}
-  local act = ""
-  for i = 1, #dic + 1 do
-    local ch = (i <= #dic) and sub(dic, i, i) or " "
-    if ch == " " then
-      if #act >= 2 and not mapa_p[act] and #lista_p < 255 then
-        add(lista_p, act)
-        mapa_p[act] = #lista_p
+
+  local function cargar_cadena(cad, min_len)
+    local act = ""
+    for i = 1, #cad + 1 do
+      local ch = (i <= #cad) and sub(cad, i, i) or " "
+      if ch == " " then
+        if #act >= min_len and not mapa_p[act] and #lista_p < 255 then
+          add(lista_p, act)
+          mapa_p[act] = #lista_p
+        end
+        act = ""
+      else
+        act = act .. ch
       end
-      act = ""
-    else
-      act = act .. ch
     end
   end
+
+  cargar_cadena(dic, 2)
+  cargar_cadena(nums_univ, 1)
   return lista_p, mapa_p
 end
 
@@ -1705,25 +1712,50 @@ function guardar_todo_en_sd()
         while pos <= len_t and st.slot <= 62 do
           local ch = sub(txt, pos, pos)
 
-          -- 1. Detectar secuencia numerica (2 a 15 digitos seguidos -> 4 bits/digito)
+          -- 1. Detectar secuencia numerica (Diccionario 9-bit o Base-1000 de 10 bits/3 digitos)
           if ch >= "0" and ch <= "9" then
             local j = pos
-            while j <= len_t and (j - pos) < 15 do
+            while j <= len_t and (j - pos) < 31 do
               local cj = sub(txt, j, j)
               if cj >= "0" and cj <= "9" then j = j + 1 else break end
             end
-            local cant_d = j - pos
-            if cant_d >= 2 then
-              h32_push_bits(st, 2, 2)       -- Prefijo 10 (BCD numerico)
-              h32_push_bits(st, cant_d, 4)  -- Cantidad de digitos (1..15)
-              for d = pos, j - 1 do
-                h32_push_bits(st, tonum(sub(txt, d, d)) or 0, 4)
-              end
-              pos = j
+            local num_str = sub(txt, pos, j - 1)
+            local id_num = mapa_p[num_str]
+            local con_esp = (j <= len_t and sub(txt, j, j) == " ")
+
+            if id_num and (con_esp or j > len_t) then
+              h32_push_bits(st, 0, 1)         -- Prefijo 0 (Diccionario numerico)
+              h32_push_bits(st, id_num, 8)    -- Indice 1..255 (9 bits con espacio)
+              pos = con_esp and (j + 1) or j
             else
-              h32_push_bits(st, 3, 2)
-              h32_push_bits(st, mapa_c[ch] or 1, 6)
-              pos = pos + 1
+              local cant_d = j - pos
+              if cant_d >= 2 then
+                h32_push_bits(st, 2, 2)                       -- Prefijo 10 (Base-1000)
+                h32_push_bits(st, cant_d, 5)                  -- Largo (2..31 digitos)
+                h32_push_bits(st, con_esp and 1 or 0, 1)      -- 1 bit: absorbe espacio final
+                local k = pos
+                while k < j do
+                  local rem = j - k
+                  if rem >= 3 then
+                    local v3 = tonum(sub(txt, k, k + 2)) or 0
+                    h32_push_bits(st, v3, 10)                 -- 3 digitos (000..999) en 10 bits
+                    k = k + 3
+                  elseif rem == 2 then
+                    local v2 = tonum(sub(txt, k, k + 1)) or 0
+                    h32_push_bits(st, v2, 7)                  -- 2 digitos (00..99) en 7 bits
+                    k = k + 2
+                  else
+                    local v1 = tonum(sub(txt, k, k)) or 0
+                    h32_push_bits(st, v1, 4)                  -- 1 digito (0..9) en 4 bits
+                    k = k + 1
+                  end
+                end
+                pos = con_esp and (j + 1) or j
+              else
+                h32_push_bits(st, 3, 2)
+                h32_push_bits(st, mapa_c[ch] or 1, 6)
+                pos = pos + 1
+              end
             end
 
           -- 2. Detectar palabra del diccionario multilingue (8 bits palabra completa)
@@ -1863,13 +1895,36 @@ function cargar_configuracion_inicial()
             if b1 == nil then break end
 
             if b1 == 0 then
-              -- Secuencia numerica BCD (4 bits largo + 4 bits/digito)
-              local cant_d = h32_pop_bits(st, 4)
-              if cant_d == nil then break end
-              for d = 1, cant_d do
-                local dig = h32_pop_bits(st, 4)
-                if dig == nil then break end
-                txt = txt .. tostr(dig)
+              -- Secuencia numerica Base-1000 (5 bits largo + 1 bit espacio + 10 bits/3 digitos)
+              local cant_d = h32_pop_bits(st, 5)
+              local con_esp = h32_pop_bits(st, 1)
+              if cant_d == nil or con_esp == nil then break end
+
+              local rem = cant_d
+              while rem > 0 do
+                if rem >= 3 then
+                  local v3 = h32_pop_bits(st, 10)
+                  if v3 == nil then break end
+                  local s3 = tostr(v3)
+                  while #s3 < 3 do s3 = "0" .. s3 end
+                  txt = txt .. s3
+                  rem = rem - 3
+                elseif rem == 2 then
+                  local v2 = h32_pop_bits(st, 7)
+                  if v2 == nil then break end
+                  local s2 = tostr(v2)
+                  while #s2 < 2 do s2 = "0" .. s2 end
+                  txt = txt .. s2
+                  rem = rem - 2
+                else
+                  local v1 = h32_pop_bits(st, 4)
+                  if v1 == nil then break end
+                  txt = txt .. tostr(v1)
+                  rem = rem - 1
+                end
+              end
+              if con_esp == 1 then
+                txt = txt .. " "
               end
             else
               -- Caracter literal 6-bit (0 = fin de nota, 1..61 = comp_dict)
