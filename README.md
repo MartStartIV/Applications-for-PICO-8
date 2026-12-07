@@ -66,7 +66,7 @@
 <!-- APP CARD START: ADD NOTES XTREE -->
 <div>
   <!-- APP HEADER -->
-  <h3>📝 Add Notes Xtree <kbd>V0.13</kbd></h3>
+  <h3>📝 Add Notes Xtree <kbd>V0.14</kbd></h3>
   
   <!-- APP DESCRIPTION -->
   <p>
@@ -189,7 +189,15 @@
   <details>
     <summary><strong>📋 Click to view Version History & Changelog</strong></summary>
     <br>
-    <h4>Version 0.38 (Add Notes Xtree V0.13) - current version</h4>
+    <h4>Version 0.39 (Add Notes Xtree V0.14) - current version</h4>
+    <ul>
+      <li>Support has been initiated for the new PICO-8 app port currently being developed by Jose Silva. We are in communication to potentially make this the recommended app for the PICO-8 projects I am developing for the `picante8_libretro.so` core. Naturally, compatibility with the existing core will be maintained, resulting in a dual compatibility setup that’s the plan! :)</li>
+      <li>A new experimental feature has been added, allowing you to unlock extended storage. For now, this leverages the 1MB of storage provided by Jose Silva’s app for all `csdata` files. It remains compatible with any notes you saved in the previous version (0.13) and includes an intelligent block allocation system that kicks in once the default 64-block limit is exceeded.</li>
+      <li>The experimental feature has been redesigned to align with the various improvements made elsewhere.</li>
+      <li>To use it, run the built in test to check whether this option can be enabled on your system.</li>
+      <li>Several minor issues have been resolved.</li>
+    </ul>
+    <h4>Version 0.38 (Add Notes Xtree V0.13)</h4>
     <ul>
       <li>The extended save system has been further improved and now includes numerical compression, thanks to the integration of a mini dictionary.</li>
       <li>You can now store more than two full notes, provided that the content you write doesn't vary too significantly.</li>
