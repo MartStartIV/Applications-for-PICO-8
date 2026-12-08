@@ -5,13 +5,13 @@ __lua__
 -- Licencia utilizada: GPL-3.0 license
 
 -- =========================================================
--- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.14]
+-- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.15]
 -- PARTE 1 DE 4: NÚCLEO DE INICIALIZACIÓN Y CONTROL DE FLUX
 -- =========================================================
 
 function _init()
   id_nombre = "ADD NOTES XTREE"
-  id_version = "V0.14"
+  id_version = "V0.15"
   
   -- MÁQUINA DE ESTADOS COMPATIBLE CON MIPS
   -- 0 = selector de idioma
@@ -272,7 +272,7 @@ function _update()
   end
 end
 -- =========================================================
--- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.14]
+-- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.15]
 -- PARTE 2 DE 4: DESPACHADOR DE COLOR Y SELECTORES INICIALES
 -- =========================================================
 
@@ -491,7 +491,7 @@ function render_selector_perfil()
 end
 
 -- =========================================================
--- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.14]
+-- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.15]
 -- PARTE 3 DE 4: MENÚ DE NOTAS Y MASCOTA CON EXPRESIONES
 -- =========================================================
 
@@ -1441,7 +1441,7 @@ function render_pantalla_acercade()
     "--- " .. t_tit .. " ---",
     "",
     "app: add notes xtree",
-    t_ver .. " v0.14",
+    t_ver .. " v0.15",
     t_dev .. " martstartiv",
     t_ia .. " collaborative ai",
     "",
@@ -1683,14 +1683,78 @@ end
 
 -- Agrega progresivamente una nota al final de xtree_notas.txt sin borrar las anteriores
 function agregar_nota_a_txt_progresivo(texto_nota)
-  if (config_exp_modo != 2 and config_exp_modo != 3) or type(printh) != "function" then return end
-  if not texto_nota or #texto_nota == 0 then return end
+  local export_activa = (config_exp_modo == 2 or config_exp_modo == 3)
+  if not export_activa or not texto_nota or #texto_nota == 0 then return end
+
   pcall(function()
-    local anio = stat(90) or 2026
-    local mes = stat(91) or 1
-    local dia = stat(92) or 1
-    local marca = "[" .. anio .. "-" .. mes .. "-" .. dia .. " " .. (str_reloj or "00:00") .. "]"
-    printh(marca .. " " .. texto_nota, "xtree_notas.txt", false)
+    if type(printh) != "function" then return end
+
+    local lbl_nota = {
+      "nota", "note", "notatka", "zametka", "nota",
+      "nota", "note", "memo", "biji", "memo", "not"
+    }
+    local lbl_fecha = {
+      "fecha", "date", "data", "data", "data",
+      "data", "date", "hidzuke", "riqi", "naljja", "tarih"
+    }
+    local lbl_largo = {
+      "largo", "len", "dlug.", "dlina", "tam.",
+      "lung.", "long.", "nagasa", "changdu", "giri", "uzunluk"
+    }
+
+    local l_n = lbl_nota[idioma_actual] or "nota"
+    local l_f = lbl_fecha[idioma_actual] or "fecha"
+    local l_l = lbl_largo[idioma_actual] or "largo"
+    local num_nota = nota_seleccionada_idx or 1
+    local cod_id = codigos_idioma[idioma_actual] or "es"
+
+    local y = stat(90) or 2026
+    local m = stat(91) or 1
+    local d = stat(92) or 1
+    local hh = stat(93) or 0
+    local mm = stat(94) or 0
+    local ss = stat(95) or 0
+
+    local sm = (m < 10) and ("0" .. m) or tostr(m)
+    local sd = (d < 10) and ("0" .. d) or tostr(d)
+    local sh = (hh < 10) and ("0" .. hh) or tostr(hh)
+    local smin = (mm < 10) and ("0" .. mm) or tostr(mm)
+    local ssec = (ss < 10) and ("0" .. ss) or tostr(ss)
+    local fecha_str = y .. "-" .. sm .. "-" .. sd .. " " .. sh .. ":" .. smin .. ":" .. ssec
+
+    local sep_doble = "========================================"
+    local sep_simple = "----------------------------------------"
+    local estado_edit = nota_seleccionada_idx and " [edit]" or ""
+
+    printh("", "xtree_notes.txt", false)
+    printh(sep_doble, "xtree_notes.txt", false)
+    printh(l_n .. " #" .. num_nota .. estado_edit .. "  |  " .. l_f .. ": " .. fecha_str, "xtree_notes.txt", false)
+    printh("lang: " .. cod_id .. "  |  " .. l_l .. ": " .. #texto_nota .. " chars", "xtree_notes.txt", false)
+    printh(sep_simple, "xtree_notes.txt", false)
+
+    -- Ajuste limpio de lineas (max 42 chars por renglon sin cortar palabras)
+    local pos = 1
+    local total_len = #texto_nota
+    while pos <= total_len do
+      local fin = min(total_len, pos + 41)
+      if fin < total_len then
+        local corte = fin
+        while corte > pos and sub(texto_nota, corte, corte) != " " do
+          corte = corte - 1
+        end
+        if corte > pos then
+          fin = corte - 1
+        end
+      end
+      local renglon = sub(texto_nota, pos, fin)
+      printh(renglon, "xtree_notes.txt", false)
+      pos = fin + 1
+      while pos <= total_len and sub(texto_nota, pos, pos) == " " do
+        pos = pos + 1
+      end
+    end
+
+    printh(sep_doble, "xtree_notes.txt", false)
   end)
 end
 
@@ -1888,20 +1952,6 @@ function cargar_configuracion_inicial()
     if config_pin_nota < 0 or config_pin_nota > 1 then config_pin_nota = 0 end
     if config_exp_1mb < 0 or config_exp_1mb > 1 then config_exp_1mb = 0 end
 
-    -- Auto-verificacion de seguridad: si el cartucho se abre en Picante8 (64 bloques), desactiva 1MB sin borrar datos
-    if config_exp_1mb == 1 then
-      local ok_1mb = false
-      pcall(function()
-        local prev129 = dget(129) or 0
-        dset(129, 12345)
-        if flr(dget(129) or 0) == 12345 then ok_1mb = true end
-        dset(129, prev129)
-      end)
-      if not ok_1mb then
-        config_exp_1mb = 0
-      end
-    end
-
     lista_notas = {}
     local lim_n = max_notas_app()
     local lim_c = max_chars_nota()
@@ -1921,29 +1971,42 @@ function cargar_configuracion_inicial()
         if st.slot > tope_slot then break end
         local txt = ""
         local fin_nota = false
+        local ceros_seguidos = 0
 
         while not fin_nota and st.slot <= tope_slot do
+          -- Escudo anti-basura si un bloque ampliado viene en 0 desde disco
+          if st.slot >= 72 and st.acc == 0 and st.bit_pos == 0 then
+            fin_nota = true
+            break
+          end
+
           local b0 = h32_pop_bits(st, 1)
           if b0 == nil then break end
 
           if b0 == 0 then
             local id_p = h32_pop_bits(st, 8)
-            if id_p == nil then break end
-            local pal = lista_p[id_p]
-            if pal then
-              if #txt > 0 and sub(txt, #txt, #txt) != " " then
-                txt = txt .. " "
+            if id_p == nil or id_p == 0 then
+              ceros_seguidos = ceros_seguidos + 1
+              if ceros_seguidos > 3 then break end
+            else
+              ceros_seguidos = 0
+              local pal = lista_p[id_p]
+              if pal then
+                if #txt > 0 and sub(txt, #txt, #txt) != " " then
+                  txt = txt .. " "
+                end
+                txt = txt .. pal .. " "
               end
-              txt = txt .. pal .. " "
             end
           else
+            ceros_seguidos = 0
             local b1 = h32_pop_bits(st, 1)
             if b1 == nil then break end
 
             if b1 == 0 then
               local cant_d = h32_pop_bits(st, 5)
               local con_esp = h32_pop_bits(st, 1)
-              if cant_d == nil or con_esp == nil then break end
+              if cant_d == nil or cant_d == 0 or con_esp == nil then break end
 
               local rem = cant_d
               while rem > 0 do
