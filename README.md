@@ -126,7 +126,7 @@
   <!-- APP CARD START: COUNTER GAMES XTREE -->
 <div>
   <!-- APP HEADER -->
-  <h3>🏆 Counter Games Xtree <kbd>V0.15</kbd></h3>
+  <h3>🏆 Counter Games Xtree <kbd>V0.16</kbd></h3>
   
   <!-- APP DESCRIPTION -->
   <p>
@@ -189,7 +189,13 @@
   <details>
     <summary><strong>📋 Click to view Version History & Changelog</strong></summary>
     <br>
-    <h4>Version 0.40 (Add Notes Xtree V0.15) - current version</h4>
+    <h4>Version 0.41 (Counter Games Xtree V0.16) - current version</h4>
+    <ul>
+      <li>Fixed a bug in the Material Design Pro theme that prevented games from appearing in the interface when more than 3 games were added.</li>
+      <li>Added a progress/tracking bar to the theme.</li>
+      <li>Fixed a critical issue where searching for a game would return the wrong title for example, searching for *Resident Evil 3* would bring up *Resident Evil 2*. Special thanks to Jose Silva for discovering this critical bug! :)</li>
+    </ul>
+    <h4>Version 0.40 (Add Notes Xtree V0.15)</h4>
     <ul>
       <li>The system for exporting notes as .txt files has been improved, resulting in a tidier layout compared to the previous format.</li>
       <li>For now, the application developed by Jose Silva (available in my repository) is required to take advantage of this improvement :)</li>
