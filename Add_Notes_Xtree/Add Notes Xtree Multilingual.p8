@@ -5,13 +5,13 @@ __lua__
 -- Licencia utilizada: GPL-3.0 license
 
 -- =========================================================
--- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.15]
+-- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.16]
 -- PARTE 1 DE 4: NÚCLEO DE INICIALIZACIÓN Y CONTROL DE FLUX
 -- =========================================================
 
 function _init()
   id_nombre = "ADD NOTES XTREE"
-  id_version = "V0.15"
+  id_version = "V0.16"
   
   -- MÁQUINA DE ESTADOS COMPATIBLE CON MIPS
   -- 0 = selector de idioma
@@ -272,7 +272,7 @@ function _update()
   end
 end
 -- =========================================================
--- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.15]
+-- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.16]
 -- PARTE 2 DE 4: DESPACHADOR DE COLOR Y SELECTORES INICIALES
 -- =========================================================
 
@@ -491,7 +491,7 @@ function render_selector_perfil()
 end
 
 -- =========================================================
--- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.15]
+-- PROYECTO: ADD NOTES XTREE ULTRA-COMPATIBLE [v0.16]
 -- PARTE 3 DE 4: MENÚ DE NOTAS Y MASCOTA CON EXPRESIONES
 -- =========================================================
 
@@ -1441,7 +1441,7 @@ function render_pantalla_acercade()
     "--- " .. t_tit .. " ---",
     "",
     "app: add notes xtree",
-    t_ver .. " v0.15",
+    t_ver .. " v0.16",
     t_dev .. " martstartiv",
     t_ia .. " collaborative ai",
     "",
@@ -1684,7 +1684,7 @@ end
 -- Agrega progresivamente una nota al final de xtree_notas.txt sin borrar las anteriores
 function agregar_nota_a_txt_progresivo(texto_nota)
   local export_activa = (config_exp_modo == 2 or config_exp_modo == 3)
-  if not export_activa or not texto_nota or #texto_nota == 0 then return end
+  if not export_activa then return end
 
   pcall(function()
     if type(printh) != "function" then return end
@@ -1705,7 +1705,6 @@ function agregar_nota_a_txt_progresivo(texto_nota)
     local l_n = lbl_nota[idioma_actual] or "nota"
     local l_f = lbl_fecha[idioma_actual] or "fecha"
     local l_l = lbl_largo[idioma_actual] or "largo"
-    local num_nota = nota_seleccionada_idx or 1
     local cod_id = codigos_idioma[idioma_actual] or "es"
 
     local y = stat(90) or 2026
@@ -1724,37 +1723,43 @@ function agregar_nota_a_txt_progresivo(texto_nota)
 
     local sep_doble = "========================================"
     local sep_simple = "----------------------------------------"
-    local estado_edit = nota_seleccionada_idx and " [edit]" or ""
 
-    printh("", "xtree_notes.txt", false)
-    printh(sep_doble, "xtree_notes.txt", false)
-    printh(l_n .. " #" .. num_nota .. estado_edit .. "  |  " .. l_f .. ": " .. fecha_str, "xtree_notes.txt", false)
-    printh("lang: " .. cod_id .. "  |  " .. l_l .. ": " .. #texto_nota .. " chars", "xtree_notes.txt", false)
-    printh(sep_simple, "xtree_notes.txt", false)
+    -- Sobrescribe desde cero (true) con encabezado limpio y fecha de actualizacion
+    printh("ADD NOTES XTREE  |  " .. l_f .. ": " .. fecha_str, "xtree_notes.txt", true)
+    printh("total: " .. #lista_notas .. "  |  lang: " .. cod_id, "xtree_notes.txt", false)
 
-    -- Ajuste limpio de lineas (max 42 chars por renglon sin cortar palabras)
-    local pos = 1
-    local total_len = #texto_nota
-    while pos <= total_len do
-      local fin = min(total_len, pos + 41)
-      if fin < total_len then
-        local corte = fin
-        while corte > pos and sub(texto_nota, corte, corte) != " " do
-          corte = corte - 1
+    for idx = 1, #lista_notas do
+      local txt = lista_notas[idx] or ""
+      local pin_tag = (idx == 1 and config_pin_nota == 1) and " [PIN]" or ""
+
+      printh("", "xtree_notes.txt", false)
+      printh(sep_doble, "xtree_notes.txt", false)
+      printh(l_n .. " #" .. idx .. pin_tag .. "  |  " .. l_l .. ": " .. #txt .. " chars", "xtree_notes.txt", false)
+      printh(sep_simple, "xtree_notes.txt", false)
+
+      local pos = 1
+      local total_len = #txt
+      while pos <= total_len do
+        local fin = min(total_len, pos + 41)
+        if fin < total_len then
+          local corte = fin
+          while corte > pos and sub(txt, corte, corte) != " " do
+            corte = corte - 1
+          end
+          if corte > pos then
+            fin = corte - 1
+          end
         end
-        if corte > pos then
-          fin = corte - 1
+        local renglon = sub(txt, pos, fin)
+        printh(renglon, "xtree_notes.txt", false)
+        pos = fin + 1
+        while pos <= total_len and sub(txt, pos, pos) == " " do
+          pos = pos + 1
         end
       end
-      local renglon = sub(texto_nota, pos, fin)
-      printh(renglon, "xtree_notes.txt", false)
-      pos = fin + 1
-      while pos <= total_len and sub(texto_nota, pos, pos) == " " do
-        pos = pos + 1
-      end
+
+      printh(sep_doble, "xtree_notes.txt", false)
     end
-
-    printh(sep_doble, "xtree_notes.txt", false)
   end)
 end
 
@@ -1963,7 +1968,9 @@ function cargar_configuracion_inicial()
     if total_g < 0 or total_g > lim_n then total_g = 0 end
     
     if config_alm_plus == 1 or config_exp_1mb == 1 then
-      local tope_slot = (config_exp_1mb == 1) and 250000 or 62
+      local ult_guardado = (config_exp_1mb == 1) and flr(dget(67) or 62) or 62
+      if ult_guardado < 5 then ult_guardado = 62 end
+      local tope_slot = ult_guardado
       local lista_p = obtener_mapa_palabras_idioma(idioma_actual)
       local st = {slot = 5, acc = flr(dget(5) or 0), bit_pos = 0}
 
@@ -2285,7 +2292,7 @@ function ejecutar_test_hardware_experimental()
 
   pcall(function()
     if type(printh) == "function" then
-      printh("--- test hardware xtree notes ---", "xtree_notes.txt", false)
+      printh("test_ok", "xtree_test.tmp", true)
       exp_disp_printh = true
     end
   end)
