@@ -5,7 +5,7 @@ __lua__
 -- Licencia utilizada: GPL-3.0 license
 
 -- =========================================================
--- proyecto: counter games xtree [v0.15]
+-- proyecto: counter games xtree [v0.16]
 -- nucleo: picante8 libretro (mips ultra-compatible)
 -- parte 1a: utilidades base, 18 idiomas y paletas
 -- =========================================================
@@ -32,7 +32,7 @@ end
 
 function _init()
   app_nombre = "counter games xtree"
-  app_ver = "v0.15"
+  app_ver = "v0.16"
   estado = 0
   estado_prev = 2
   trans_t = 0
@@ -1059,8 +1059,12 @@ function borrar_todo_guardado()
   ultimo_hora_inc = {"", "", "", "", "", "", "", ""}
   mem_ext = 0
   juego_scroll = 0
-  shop_own = {false, false, false, false, false}
-  shop_eq = {false, false, false, false}
+  timer_owned = false
+  mat_owned = false
+  tiempo_juego = {0, 0, 0, 0, 0, 0, 0, 0}
+  timer_frames = 0
+  shop_own = {false, false, false, false, false, false, false, false, false, false}
+  shop_eq = {false, false, false, false, false, false}
   ui_fx = 1
   tema_auto_juego = 1
   btn_cfg = {4, 5, 1, 0, 2}
@@ -1069,6 +1073,7 @@ function borrar_todo_guardado()
   mostrar_aviso("reset ok!", 45)
   cambiar_estado(0)
 end
+
 
 -- =========================================================
 -- parte 3a: bucle principal (_update) y reloj seguro
@@ -1472,7 +1477,9 @@ function actualizar_buscador_juegos()
         tk_x = 1
       elseif tecla == "ok" then
         busq_foco = 2
-        busq_cursor = (#busq_resultados > 0) and 1 or 0
+        local q_lim = limpiar_espacios_der(busq_texto)
+        local tot_it = #busq_resultados + ((#q_lim > 0) and 1 or 0)
+        busq_cursor = (tot_it > 0) and 1 or 0
       else
         if #busq_texto < 12 then
           busq_texto = busq_texto .. tecla
@@ -1482,12 +1489,16 @@ function actualizar_buscador_juegos()
     end
   else
     local tot_r = #busq_resultados
+    local q_lim = limpiar_espacios_der(busq_texto)
+    local tiene_custom = (#q_lim > 0)
+    local tot_items = tot_r + (tiene_custom and 1 or 0)
+
     if btnp(2) then
       busq_cursor = busq_cursor - 1
-      if busq_cursor < 0 then busq_cursor = tot_r end
+      if busq_cursor < 0 then busq_cursor = tot_items end
     elseif btnp(3) then
       busq_cursor = busq_cursor + 1
-      if busq_cursor > tot_r then busq_cursor = 0 end
+      if busq_cursor > tot_items then busq_cursor = 0 end
     elseif btnp(4) then
       if busq_cursor == 0 then
         busq_foco = 1
@@ -1495,17 +1506,16 @@ function actualizar_buscador_juegos()
         mostrar_aviso("max " .. max_j .. " games!", 40)
       else
         local cats_lib, _, _ = calc_mem_libre()
-        local es_custom = (busq_cursor == 1 and #busq_texto > 0)
+        local es_custom = (tiene_custom and busq_cursor == tot_r + 1)
         local req_cats = es_custom and ((mem_ext == 1) and 12 or 9) or 7
         if cats_lib < req_cats then
-          mostrar_aviso(tr_shop(13), 40)
+          mostrar_aviso(tr_shop(17), 40)
         else
           local nuevo_g = nil
           if es_custom then
-            nuevo_g = crear_objeto_juego(0, busq_texto)
+            nuevo_g = crear_objeto_juego(0, q_lim)
           else
-            local off_c = (#busq_texto > 0) and 1 or 0
-            local id_db = busq_resultados[busq_cursor - off_c]
+            local id_db = busq_resultados[busq_cursor]
             if id_db then
               nuevo_g = crear_objeto_juego(id_db, nil)
             end
@@ -1514,7 +1524,7 @@ function actualizar_buscador_juegos()
             add(mis_juegos, nuevo_g)
             guardar_datos()
             juego_sel = #mis_juegos + 1
-            mostrar_aviso(tr(29), 40)
+            mostrar_aviso(tr(33), 40)
             cambiar_estado(2)
           end
         end
@@ -1895,14 +1905,15 @@ function actualizar_opciones()
   local izq = btnp(0)
   local der = btnp(1)
   local acc = btnp(4)
-  local mod_em = (shop_own and shop_own[#shop_own]) and 21 or 18
+  local mod_em = (shop_own and shop_own[7]) and 21 or 18
 
   if opt_cursor == 1 then
     if izq then idioma = (idioma - 2) % 18 + 1 end
     if der or acc then idioma = (idioma % 18) + 1 end
   elseif opt_cursor == 2 then
-    if izq then ui_estilo = (ui_estilo - 2) % 7 + 1 end
-    if der or acc then ui_estilo = (ui_estilo % 7) + 1 end
+    local max_est = mat_owned and 8 or 7
+    if izq then ui_estilo = (ui_estilo - 2) % max_est + 1 end
+    if der or acc then ui_estilo = (ui_estilo % max_est) + 1 end
   elseif opt_cursor == 3 then
     if izq then ui_fx = (ui_fx - 1) % 5 menu_anim = -10 end
     if der or acc then ui_fx = (ui_fx + 1) % 5 menu_anim = 10 end
@@ -1957,7 +1968,6 @@ function actualizar_opciones()
     end
   end
 end
-
 
 -- =========================================================
 -- parte 5a: motor grafico (_draw), led perimetral y portadas
@@ -2115,7 +2125,7 @@ function dibujar_selector_idioma()
   cls(0)
   rect(2, 2, 125, 125, 12)
   rectfill(4, 4, 123, 14, 1)
-  print("counter games xtree v0.15", 12, 7, 7)
+  print("counter games xtree v0.16", 12, 7, 7)
 
   local ini = max(1, min(idioma - 5, 18 - 10))
   for i = ini, min(18, ini + 10) do
@@ -2391,8 +2401,9 @@ function dibujar_menu_principal(c_bg, c_pan, c_txt, c_acc, c_atxt, idx_t_act, ge
       local vis_m = (ui_zoom == 1) and 2 or 3
       local h_card = (ui_zoom == 1) and 30 or 20
       local sep_y = (ui_zoom == 1) and 33 or 22
+      local sc_m = max(0, min((juego_sel - 1) - vis_m, #mis_juegos - vis_m))
       for slot = 1, vis_m do
-        local i = juego_scroll + slot
+        local i = sc_m + slot
         if i <= #mis_juegos then
           local ly = 44 + (slot - 1) * sep_y
           local sel = (juego_sel == i + 1)
@@ -2440,6 +2451,11 @@ function dibujar_menu_principal(c_bg, c_pan, c_txt, c_acc, c_atxt, idx_t_act, ge
             print(#mis_juegos[i].cats .. " " .. sub(tr(5), 1, 9), x1 + 9, ly + 12, sel and c_atxt or c_txt)
           end
         end
+      end
+      if #mis_juegos > vis_m then
+        rectfill(125, 45, 126, 108, c_pan)
+        local sb_y = 45 + flr((sc_m / (#mis_juegos - vis_m)) * 42)
+        rectfill(125, sb_y, 126, sb_y + 20, c_acc)
       end
 
     else
@@ -3186,7 +3202,7 @@ function dibujar_acercade()
     "=== " .. tr(11) .. " ===",
     "",
     "counter games xtree",
-    "version: v0.15",
+    "version: v0.16",
     "",
     tr(37),
     "martstartiv",
