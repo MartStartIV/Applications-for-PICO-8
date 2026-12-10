@@ -5,7 +5,7 @@ __lua__
 -- Licencia utilizada: GPL-3.0 license
 
 -- =========================================================
--- proyecto: counter games xtree [v0.16]
+-- proyecto: counter games xtree [v0.17]
 -- nucleo: picante8 libretro (mips ultra-compatible)
 -- parte 1a: utilidades base, 18 idiomas y paletas
 -- =========================================================
@@ -32,7 +32,7 @@ end
 
 function _init()
   app_nombre = "counter games xtree"
-  app_ver = "v0.16"
+  app_ver = "v0.17"
   estado = 0
   estado_prev = 2
   trans_t = 0
@@ -219,25 +219,25 @@ function _init()
     return ""
   end
  
-  shop_lang_raw = {
-    "tienda:|gorra|gafas|corona|mono|ojos oro|ranita oro|+3 emoc.|+20 logros|tiempo juego|ui movil pro|equipado!|comprado!|falta $:|elige juego|a:ver b:volver|sin memoria!|comprar?",
-    "shop:|cap|shades|crown|bow tie|gold eyes|gold frog|+3 emotes|+20 slots|game timer|mobile ui pro|equipped!|purchased!|need $:|select game|a:view b:back|low mem!|buy item?",
-    "sklep:|czapka|okulary|korona|mucha|zlote oczy|zlota zaba|+3 emocje|+20 slotow|czas gry|ui mobilne|zalozone!|kupiono!|brak $:|wybierz gre|a:ok b:wroc|brak pam.!|kupic?",
-    "magazin:|kepka|ochki|korona|bant|zol. glaza|zol. zhaba|+3 emocii|+20 slotov|tajmer igry|mobil. ui|nadeto!|kupleno!|nuzhno $:|vybor igry|a:ok b:nazad|net pam.!|kupit?",
-    "loja:|bone|oculos|coroa|gravata|olhos ouro|sapo ouro|+3 emocoes|+20 slots|tempo jogo|ui movel pro|equipado!|comprado!|falta $:|escolher jogo|a:ver b:voltar|sem mem.!|comprar?",
-    "negozio:|cappello|occhiali|corona|papillon|occhi oro|rana oro|+3 emozioni|+20 slot|timer gioco|ui mobile|equipagg.!|comprato!|serve $:|scegli gioco|a:vedi b:ind.|mem. piena!|comprare?",
-    "boutique:|casquette|lunettes|couronne|noeud|yeux or|gren. or|+3 emotes|+20 slots|chrono jeu|ui mobile pro|equipe!|achete!|manque $:|choisir jeu|a:voir b:retour|mem. pleine!|acheter?",
-    "shoppu:|boushi|megane|oukan|ribon|kin no me|kin kaeru|+3 kanjou|+20 waku|taimaa|sumaho ui|soubi!|kounyuu!|tarinai $:|geemu sentaku|a:miru b:modoru|memori fusoku!|kaimasu ka?",
-    "shangdian:|maozi|yanjing|huangguan|lingjie|jin yan|jin wa|+3 biaoqing|+20 cao|jishiqi|shouji ui|yi zhuangbei!|yi goumai!|xuyao $:|xuanze youxi|a:kan b:fanhui|neicun man!|goumai ma?",
-    "sangjeom:|moja|angyeong|wanggwan|nabi|geum nun|geum gaeguri|+3 gamjeong|+20 seullot|taimeo|mobail ui|jangchak!|gumae!|bujok $:|geim seontaek|a:bogi b:dwiro|memori bujok!|gumae?",
-    "magaza:|sapka|gozluk|tac|papyon|altin goz|altin kurb.|+3 duygu|+20 slot|oyun suresi|mobil ui|takildi!|alindi!|gerek $:|oyun sec|a:bak b:geri|bellek dolu!|alinsin mi?",
-    "laden:|mutze|brille|krone|fliege|goldaugen|goldfrosch|+3 gefuhle|+20 platze|spielzeit|mobil ui pro|ausgerustet!|gekauft!|fehlt $:|spiel wahlen|a:ok b:zuruck|speicher voll!|kaufen?",
-    "matjar:|qubaa|nazzara|taj|rabta|uyun dhahab|difda dhahab|+3 mashair|+20 khana|muaqqit|wajihat pro|mujahhaz!|mushtara!|yahtaj $:|ikhtar luba|a:ard b:ruju|dhakira mum.!|shira?",
-    "dukan:|topi|chashma|taj|bow|sunehri aankh|sunehri mendhak|+3 bhav|+20 jagah|samay|mobile ui|lagaya!|kharida!|chahiye $:|khel chune|a:dekhe b:wapas|memori bhari!|kharide?",
-    "winkel:|pet|bril|kroon|strik|goudogen|goudkikker|+3 emoties|+20 vakken|speeltijd|mobiel ui|uitgerust!|gekocht!|nodig $:|kies spel|a:bekijk b:terug|geheug. vol!|kopen?",
-    "butik:|keps|glasogon|krona|fluga|guldgon|guldgroda|+3 kanslor|+20 platser|speltid|mobil ui|utrustad!|kopt!|behover $:|valj spel|a:visa b:tillbaka|minne fullt!|kopa?",
-    "toko:|topi|kacamata|mahkota|dasi kupu|mata emas|katak emas|+3 emosi|+20 slot|waktu main|ui seluler|dipakai!|dibeli!|kurang $:|pilih game|a:lihat b:kembali|memori penuh!|beli?",
-    "cua hang:|mu|kinh|vuong mien|no|mat vang|ech vang|+3 cam xuc|+20 o|thoi gian|ui di dong|da trang bi!|da mua!|thieu $:|chon game|a:xem b:quay lai|day bo nho!|mua?"
+    shop_lang_raw = {
+    "tienda:|gorra|gafas|corona|mono|ojos oro|ranita oro|+3 emoc.|+20 logros|tiempo juego|ui movil pro|extra tamano+|juegos custom|exportar .txt|equipado!|comprado!|falta $:|elige juego|a:ver b:volver|sin memoria!|comprar?|tu app pico-8 no soporta extra tamano|elige genero:|aceptar",
+    "shop:|cap|shades|crown|bow tie|gold eyes|gold frog|+3 emotes|+20 slots|game timer|mobile ui pro|extra size+|custom games|export .txt|equipped!|purchased!|need $:|select game|a:view b:back|low mem!|buy item?|your pico-8 app lacks extra size|select genre:|accept",
+    "sklep:|czapka|okulary|korona|mucha|zlote oczy|zlota zaba|+3 emocje|+20 slotow|czas gry|ui mobilne|extra rozmiar+|wlasne gry|eksport .txt|zalozone!|kupiono!|brak $:|wybierz gre|a:ok b:wroc|brak pam.!|kupic?|aplikacja nie obsluguje extra rozmiaru|wybierz gatunek:|akceptuj",
+    "magazin:|kepka|ochki|korona|bant|zol. glaza|zol. zhaba|+3 emocii|+20 slotov|tajmer igry|mobil. ui|extra razmer+|svoi igry|eksport .txt|nadeto!|kupleno!|nuzhno $:|vybor igry|a:ok b:nazad|net pam.!|kupit?|pico-8 ne podderzhivaet extra razmer|vyberite zhanr:|prinyat",
+    "loja:|bone|oculos|coroa|gravata|olhos ouro|sapo ouro|+3 emocoes|+20 slots|tempo jogo|ui movel pro|tamanho extra+|jogos custom|exportar .txt|equipado!|comprado!|falta $:|escolher jogo|a:ver b:voltar|sem mem.!|comprar?|seu app pico-8 nao suporta tamanho extra|escolha genero:|aceitar",
+    "negozio:|cappello|occhiali|corona|papillon|occhi oro|rana oro|+3 emozioni|+20 slot|timer gioco|ui mobile|extra spazio+|giochi custom|esporta .txt|equipagg.!|comprato!|serve $:|scegli gioco|a:vedi b:ind.|mem. piena!|comprare?|app pico-8 non supporta extra spazio|scegli genere:|accetta",
+    "boutique:|casquette|lunettes|couronne|noeud|yeux or|gren. or|+3 emotes|+20 slots|chrono jeu|ui mobile pro|taille extra+|jeux perso|exporter .txt|equipe!|achete!|manque $:|choisir jeu|a:voir b:retour|mem. pleine!|acheter?|app pico-8 sans support taille extra|choisir genre:|accepter",
+    "shoppu:|boushi|megane|oukan|ribon|kin no me|kin kaeru|+3 kanjou|+20 waku|taimaa|sumaho ui|extra youryou+|kasutamu geemu|txt shutsuryoku|soubi!|kounyuu!|tarinai $:|geemu sentaku|a:miru b:modoru|memori fusoku!|kaimasu ka?|pico-8 ga extra youryou ni hi taiou|janru sentaku:|kakunin",
+    "shangdian:|maozi|yanjing|huangguan|lingjie|jin yan|jin wa|+3 biaoqing|+20 cao|jishiqi|shouji ui|chao da rongliang+|zidingyi youxi|daochu .txt|yi zhuangbei!|yi goumai!|xuyao $:|xuanze youxi|a:kan b:fanhui|neicun man!|goumai ma?|pico-8 bu zhichi chao da rongliang|xuanze leixing:|queding",
+    "sangjeom:|moja|angyeong|wanggwan|nabi|geum nun|geum gaeguri|+3 gamjeong|+20 seullot|taimeo|mobail ui|chuga yongnyang+|keoseuteom geim|.txt naebonaegi|jangchak!|gumae!|bujok $:|geim seontaek|a:bogi b:dwiro|memori bujok!|gumae?|pico-8 aebi chuga yongnyang mijiwon|jangreu seontaek:|hwagin",
+    "magaza:|sapka|gozluk|tac|papyon|altin goz|altin kurb.|+3 duygu|+20 slot|oyun suresi|mobil ui|ekstra boyut+|ozel oyunlar|.txt aktar|takildi!|alindi!|gerek $:|oyun sec|a:bak b:geri|bellek dolu!|alinsin mi?|pico-8 uygulamasi ekstra boyutu desteklemiyor|tur secin:|kabul et",
+    "laden:|mutze|brille|krone|fliege|goldaugen|goldfrosch|+3 gefuhle|+20 platze|spielzeit|mobil ui pro|extra grosse+|eigene spiele|.txt export|ausgerustet!|gekauft!|fehlt $:|spiel wahlen|a:ok b:zuruck|speicher voll!|kaufen?|pico-8 unterstutzt keine extra grosse|genre wahlen:|ok",
+    "matjar:|qubaa|nazzara|taj|rabta|uyun dhahab|difda dhahab|+3 mashair|+20 khana|muaqqit|wajihat pro|hajm idafi+|alab khassa|tasdir .txt|mujahhaz!|mushtara!|yahtaj $:|ikhtar luba|a:ard b:ruju|dhakira mum.!|shira?|tatbiq pico-8 la yadam alhajm alidafi|ikhtar alnaw:|muwafiq",
+    "dukan:|topi|chashma|taj|bow|sunehri aankh|sunehri mendhak|+3 bhav|+20 jagah|samay|mobile ui|extra size+|custom games|export .txt|lagaya!|kharida!|chahiye $:|khel chune|a:dekhe b:wapas|memori bhari!|kharide?|pico-8 app extra size support nahi karta|genre chune:|thik hai",
+    "winkel:|pet|bril|kroon|strik|goudogen|goudkikker|+3 emoties|+20 vakken|speeltijd|mobiel ui|extra grootte+|eigen spellen|exporteer .txt|uitgerust!|gekocht!|nodig $:|kies spel|a:bekijk b:terug|geheug. vol!|kopen?|pico-8 ondersteunt geen extra grootte|kies genre:|accepteren",
+    "butik:|keps|glasogon|krona|fluga|guldgon|guldgroda|+3 kanslor|+20 platser|speltid|mobil ui|extra storlek+|egna spel|exportera .txt|utrustad!|kopt!|behover $:|valj spel|a:visa b:tillbaka|minne fullt!|kopa?|pico-8 stoder inte extra storlek|valj genre:|acceptera",
+    "toko:|topi|kacamata|mahkota|dasi kupu|mata emas|katak emas|+3 emosi|+20 slot|waktu main|ui seluler|ukuran ekstra+|game kustom|ekspor .txt|dipakai!|dibeli!|kurang $:|pilih game|a:lihat b:kembali|memori penuh!|beli?|aplikasi pico-8 tidak mendukung ukuran ekstra|pilih genre:|setuju",
+    "cua hang:|mu|kinh|vuong mien|no|mat vang|ech vang|+3 cam xuc|+20 o|thoi gian|ui di dong|dung luong+|game tuy chinh|xuat .txt|da trang bi!|da mua!|thieu $:|chon game|a:xem b:quay lai|day bo nho!|mua?|ung dung pico-8 khong ho tro dung luong+|chon the loai:|chap nhan"
   }
   shop_lang = {}
   for l = 1, 18 do
@@ -251,9 +251,12 @@ function _init()
   end
   
   function cat_tr(cid)
-  local fila = cats_lang[idioma]
-  if fila and fila[cid] then return fila[cid] end
-  return cats_db[cid] or "cat"
+    if cid and cid > 100 and custom_cats_db and custom_cats_db[cid - 100] then
+      return custom_cats_db[cid - 100]
+    end
+    local fila = cats_lang[idioma]
+    if fila and fila[cid] then return fila[cid] end
+    return cats_db[cid] or "cat"
   end
 
   nombres_temas = {
@@ -441,6 +444,17 @@ function _init()
   timer_frames = 0
   shop_sel_juego = false
   shop_j_cursor = 1
+  soporta_mega_cs = false
+  mega_owned = false
+  custom_owned = false
+  txt_owned = false
+  alerta_no_mega = false
+  alerta_desact_mega = false
+  alerta_desact_cur = 2
+  custom_cats_db = {}
+  sel_genero_abierta = false
+  sel_genero_cur = 1
+  pendiente_nom_custom = ""
   ui_fx = 1
   menu_anim = 0
   inactivo_t = 0
@@ -565,6 +579,65 @@ function aplicar_cambio_memoria(nuevo_modo)
   mostrar_aviso(mem_ext == 1 and "8-game mem on!" or "std 4-game mem!", 55)
 end
 
+
+function detectar_cartdata_ext()
+  local prev = dget(262) or 0
+  dset(262, 12345)
+  local ok = (flr(dget(262) or 0) == 12345)
+  dset(262, prev)
+  soporta_mega_cs = ok
+  return ok
+end
+
+function escribir_txt_slots(slot_ini, ocupado, txt)
+  local s = limpiar_espacios_der(txt or "")
+  local n_s = min(ceil(#s / 4), 4)
+  local sl = slot_ini
+  while ocupado[sl] do sl = sl + 1 end
+  ocupado[sl] = true
+  dset(sl, n_s)
+  for k = 1, n_s do
+    local s_ch = sl + 1
+    while ocupado[s_ch] do s_ch = s_ch + 1 end
+    ocupado[s_ch] = true
+    dset(s_ch, empaquetar_4ch(sub(s, (k - 1) * 4 + 1, k * 4)))
+  end
+  return sl
+end
+
+function leer_txt_slots(slot_ini)
+  if not slot_ini or slot_ini < 75 then return "" end
+  local n_s = min(max(flr(dget(slot_ini) or 0), 0), 4)
+  local res = ""
+  for k = 1, n_s do
+    res = res .. desempaquetar_4ch(dget(slot_ini + k) or 0)
+  end
+  return limpiar_espacios_der(res)
+end
+
+function exportar_txt_juegos()
+  if not (soporta_mega_cs and mega_owned and txt_owned) then return end
+  local gen_nom = {"action/rpg", "sandbox", "platform", "turn-rpg", "horror/fps", "arcade/sport"}
+  printh("=== counter games xtree [" .. (nombre_usuario or "gamer") .. "] ===", "Counter_Xtree_Notes.txt", true)
+  printh("total games: " .. #mis_juegos .. " | coins: $" .. monedas .. " | time: " .. reloj_str, "Counter_Xtree_Notes.txt", false)
+  printh("----------------------------------------", "Counter_Xtree_Notes.txt", false)
+  for j = 1, #mis_juegos do
+    local g = mis_juegos[j]
+    local gn = gen_nom[genero_de_juego(g)] or "other"
+    local mins = tiempo_juego[j] or 0
+    local t_s = timer_owned and (" | time: " .. mins .. "m") or ""
+    printh("#" .. j .. " " .. g.nombre .. " [" .. gn .. "]" .. t_s, "Counter_Xtree_Notes.txt", false)
+    for c = 1, #g.cats do
+      local cid = g.cats[c]
+      local cnom = (cid > 100 and custom_cats_db[cid - 100]) and custom_cats_db[cid - 100] or cat_tr(cid)
+      printh("   - " .. cnom .. ": " .. (g.vals[c] or 0), "Counter_Xtree_Notes.txt", false)
+    end
+    printh("", "Counter_Xtree_Notes.txt", false)
+  end
+end
+
+
+
 function guardar_datos()
   local est_base = (ui_estilo == 8) and 1 or ui_estilo
   local cfg0 = 1000 + idioma + (tema_idx * 32) + (est_base * 1024) + (modo_animo * 8192)
@@ -584,14 +657,16 @@ function guardar_datos()
   dset(4, empaquetar_4ch(sub(nu, 9, 12)))
 
   local max_slot_j = timer_owned and 56 or 60
+  local lim_j_std = (soporta_mega_cs and mega_owned) and 300 or 8
 
   if mem_ext == 1 then
     dset(1, b_pack + (ui_fx / 8))
     local slot = 13
     local hi_list = {}
+    local j_64 = min(#mis_juegos, 8)
     for j = 1, 8 do
       local g = mis_juegos[j]
-      if g then
+      if g and (not (soporta_mega_cs and mega_owned)) then
         local n_cats = min(#g.cats, 20)
         if g.id_juego and g.id_juego > 0 then
           dset(4 + j, g.id_juego + (n_cats / 32))
@@ -638,27 +713,28 @@ function guardar_datos()
             c = c + 2
           end
         end
-      else
+      elseif not (soporta_mega_cs and mega_owned) then
         dset(4 + j, 0)
       end
     end
 
-    local h_idx = 1
-    while h_idx <= #hi_list and slot <= max_slot_j do
-      local raw1 = hi_list[h_idx] or 0
-      local idx1 = raw1 % 256
-      local hi1 = min(flr(raw1 / 256), 15)
-      dset(slot, idx1 + (hi1 / 256))
-      slot = slot + 1
-      h_idx = h_idx + 1
-    end
-
-    while slot <= max_slot_j do
-      dset(slot, 0)
-      slot = slot + 1
+    if not (soporta_mega_cs and mega_owned) then
+      local h_idx = 1
+      while h_idx <= #hi_list and slot <= max_slot_j do
+        local raw1 = hi_list[h_idx] or 0
+        local idx1 = raw1 % 256
+        local hi1 = min(flr(raw1 / 256), 15)
+        dset(slot, idx1 + (hi1 / 256))
+        slot = slot + 1
+        h_idx = h_idx + 1
+      end
+      while slot <= max_slot_j do
+        dset(slot, 0)
+        slot = slot + 1
+      end
     end
   else
-    dset(1, b_pack + ((#mis_juegos + (ui_fx * 5)) / 32))
+    dset(1, b_pack + ((min(#mis_juegos, 4) + (ui_fx * 5)) / 32))
     for j = 1, 4 do
       local g = mis_juegos[j]
       if g then
@@ -745,9 +821,86 @@ function guardar_datos()
     if shop_eq[k] then s63 = s63 + m63 end
     m63 = m63 * 2
   end
-  local idx_emo = #shop_own - 3
+  local idx_emo = 7
   if shop_own[idx_emo] then s63 = s63 + 512 end
   dset(63, u_ent + ((u4 + s63) / 1024))
+
+  -- BLOQUES EXTENDIDOS (66..74 y 75+) SOLO PARA APP PICO-8 CON MEGA CARTDATA
+  if soporta_mega_cs then
+    local flg66 = 1000 + (mega_owned and 1 or 0) + (custom_owned and 2 or 0) + (txt_owned and 4 or 0)
+    local tot_mg = min(#mis_juegos, lim_j_std)
+    local tot_cc = min(#custom_cats_db, 120)
+    dset(66, flg66 + (tot_mg * 16) + (tot_cc / 128))
+
+    if mega_owned then
+      local ocupado = {}
+      local ptr = 75
+
+      -- Guardar categorias personalizadas primero en bloques contiguos libres
+      local ptr_cc = ptr
+      for cc = 1, tot_cc do
+        escribir_txt_slots(ptr, ocupado, custom_cats_db[cc])
+        while ocupado[ptr] do ptr = ptr + 1 end
+      end
+      dset(67, (tot_cc > 0) and ptr_cc or 0)
+      local ptr_ini_j = ptr
+
+      -- Guardar cada juego (hasta 300) con salto automatico de bloques ocupados
+      for j = 1, tot_mg do
+        local g = mis_juegos[j]
+        while ocupado[ptr] do ptr = ptr + 1 end
+        local sl_hdr = ptr
+        ocupado[sl_hdr] = true
+        ptr = ptr + 1
+
+        local nc = min(#g.cats, 50)
+        local exp_j = juegos_exp[j] and 1 or 0
+        local gen_j = min(max(g.gen_custom or genero_de_juego(g), 1), 6)
+        local id_j = g.id_juego or 0
+        local sl_nom = 0
+
+        if id_j == 0 then
+          sl_nom = escribir_txt_slots(ptr, ocupado, g.nombre)
+          while ocupado[ptr] do ptr = ptr + 1 end
+        end
+
+        local sl_cats = ptr
+        for c = 1, nc do
+          while ocupado[ptr] do ptr = ptr + 1 end
+          ocupado[ptr] = true
+          local cid = min(max(g.cats[c] or 1, 1), 250)
+          local cval = min(max(flr(g.vals[c] or 0), 0), 32760)
+          dset(ptr, cval + (cid / 256))
+          ptr = ptr + 1
+        end
+
+        local sl_meta = ptr
+        ocupado[sl_meta] = true
+        ptr = ptr + 1
+        local t_min = min(max(flr(tiempo_juego[j] or 0), 0), 999)
+        dset(sl_meta, sl_cats + (t_min / 1024))
+
+        -- Encabezado del juego: id_juego + gen*1024 + exp*8192 + nc/64
+        dset(sl_hdr, id_j + (gen_j * 1024) + (exp_j * 8192) + (nc / 64))
+        -- Tabla de punteros del juego en sl_meta+1
+        local sl_ptr2 = ptr
+        ocupado[sl_ptr2] = true
+        ptr = ptr + 1
+        dset(sl_ptr2, sl_meta + (sl_nom / 16384))
+
+        -- Guardar puntero maestro del juego en tabla indexada (68..74 o cadena)
+        if j <= 7 then
+          dset(67 + j, sl_hdr)
+        end
+      end
+      dset(68, (tot_mg > 0) and ptr_ini_j or 0)
+      dset(69, ptr)
+    end
+  end
+
+  if soporta_mega_cs and mega_owned and txt_owned then
+    exportar_txt_juegos()
+  end
 end
 
 
@@ -756,6 +909,7 @@ end
 -- =========================================================
 
 function cargar_datos()
+  detectar_cartdata_ext()
   local v0 = dget(0) or 0
   local ent0 = flr(v0)
 
@@ -788,7 +942,7 @@ function cargar_datos()
       end
     end
 
-    shop_own = {false, false, false, false, false, false, false, false, false, false}
+    shop_own = {false, false, false, false, false, false, false, false, false, false, false, false, false}
     shop_eq = {false, false, false, false, false, false}
 
     local v61 = dget(61) or 0
@@ -832,12 +986,32 @@ function cargar_datos()
       shop_eq[k] = (tmp63 % 2) == 1
       tmp63 = flr(tmp63 / 2)
     end
-    local idx_emo = #shop_own - 3
-    local idx_tmr = #shop_own - 1
-    local idx_mat = #shop_own
-    shop_own[idx_emo] = (tmp63 % 2) == 1
-    shop_own[idx_tmr] = timer_owned
-    shop_own[idx_mat] = mat_owned
+    shop_own[7] = (tmp63 % 2) == 1
+    shop_own[9] = timer_owned
+    shop_own[10] = mat_owned
+
+    mega_owned = false
+    custom_owned = false
+    txt_owned = false
+    custom_cats_db = {}
+    local tot_mg = 0
+    local tot_cc = 0
+
+    if soporta_mega_cs then
+      local v66 = dget(66) or 0
+      local ent66 = flr(v66)
+      if ent66 >= 1000 then
+        local b66 = ent66 - 1000
+        mega_owned = (b66 % 2) == 1
+        custom_owned = (flr(b66 / 2) % 2) == 1
+        txt_owned = (flr(b66 / 4) % 2) == 1
+        tot_mg = flr(b66 / 16)
+        tot_cc = flr((v66 - ent66) * 128 + 0.5)
+      end
+      shop_own[11] = mega_owned
+      shop_own[12] = custom_owned
+      shop_own[13] = txt_owned
+    end
 
     if mat_owned and est8_act then
       ui_estilo = 8
@@ -867,9 +1041,61 @@ function cargar_datos()
         tiempo_juego[p * 2] = flr(ent_t / 128) + (flr(dec_t / 8) * 128)
       end
     end
-
     mis_juegos = {}
-    if mem_ext == 1 then
+
+    if soporta_mega_cs and mega_owned and tot_mg > 0 then
+      local ptr_cc = flr(dget(67) or 0)
+      if ptr_cc >= 75 and tot_cc > 0 then
+        local p_c = ptr_cc
+        for cc = 1, tot_cc do
+          local n_s = min(max(flr(dget(p_c) or 0), 0), 4)
+          add(custom_cats_db, leer_txt_slots(p_c))
+          p_c = p_c + 1 + n_s
+        end
+      end
+
+      local ptr = flr(dget(68) or 75)
+      if ptr < 75 then ptr = 75 end
+      for j = 1, tot_mg do
+        local hdr = dget(ptr) or 0
+        local ent_h = flr(hdr)
+        local id_j = ent_h % 1024
+        local gen_j = flr(ent_h / 1024) % 8
+        local exp_j = (flr(ent_h / 8192) % 2) == 1
+        local nc = min(flr((hdr - ent_h) * 64 + 0.5), 50)
+        ptr = ptr + 1
+
+        local nom_j = nil
+        if id_j == 0 then
+          local n_s = min(max(flr(dget(ptr) or 0), 0), 4)
+          nom_j = leer_txt_slots(ptr)
+          ptr = ptr + 1 + n_s
+        end
+
+        local g = crear_objeto_juego(id_j, nom_j)
+        if id_j == 0 and gen_j >= 1 and gen_j <= 6 then
+          g.gen_custom = gen_j
+        end
+        g.cats = {}
+        g.vals = {}
+        for c = 1, nc do
+          local sc = dget(ptr) or 0
+          local cv = flr(sc)
+          local cid = flr((sc - cv) * 256 + 0.5)
+          if cid < 1 then cid = c end
+          add(g.cats, cid)
+          add(g.vals, max(0, cv))
+          ptr = ptr + 1
+        end
+
+        local meta = dget(ptr) or 0
+        local ent_m = flr(meta)
+        tiempo_juego[j] = flr((meta - ent_m) * 1024 + 0.5)
+        juegos_exp[j] = exp_j
+        ptr = ptr + 2
+        add(mis_juegos, g)
+      end
+    elseif mem_ext == 1 then
       ui_fx = min(flr((v1 - ent1) * 8 + 0.5), 4)
       local slot = 13
       for j = 1, 8 do
@@ -1025,14 +1251,19 @@ function cargar_datos()
     mem_ext = 0
     timer_owned = false
     mat_owned = false
+    mega_owned = false
+    custom_owned = false
+    txt_owned = false
+    custom_cats_db = {}
     tiempo_juego = {0, 0, 0, 0, 0, 0, 0, 0}
-    shop_own = {false, false, false, false, false, false, false, false, false, false}
+    shop_own = {false, false, false, false, false, false, false, false, false, false, false, false, false}
     shop_eq = {false, false, false, false, false, false}
     juegos_exp = {false, false, false, false, false, false, false, false}
     ultimo_cat_inc = {0, 0, 0, 0, 0, 0, 0, 0}
     estado = 0
   end
 end
+
 
 
 
@@ -1228,6 +1459,11 @@ end
 -- =========================================================
 
 function calc_mem_libre()
+  if soporta_mega_cs and mega_owned then
+    local j_disp = max(0, 300 - #mis_juegos)
+    return 999, j_disp, 300
+  end
+
   local res_timer = timer_owned and 4 or 0
   if mem_ext == 0 then
     local slots_usados = 0
@@ -1272,16 +1508,18 @@ function calc_mem_libre()
 end
 
 
-
 function actualizar_menu_principal()
   local k3 = 3
   local total_g = #mis_juegos
   local max_fila = total_g + 1
-  local max_j = (mem_ext == 1) and 8 or 4
+  local max_j = (soporta_mega_cs and mega_owned) and 300 or ((mem_ext == 1) and 8 or 4)
 
   if btn(5) then
     if btnp(3) and juego_sel >= 2 and juego_sel <= max_fila then
-      deli(mis_juegos, juego_sel - 1)
+      local idx_del = juego_sel - 1
+      deli(mis_juegos, idx_del)
+      deli(juegos_exp, idx_del)
+      deli(tiempo_juego, idx_del)
       guardar_datos()
       if #mis_juegos == 0 then
         juego_sel = 1
@@ -1357,6 +1595,7 @@ function actualizar_menu_principal()
     end
   end
 end
+
 
 
 
@@ -1447,7 +1686,43 @@ function filtrar_juegos_db()
 end
 
 function actualizar_buscador_juegos()
-  local max_j = (mem_ext == 1) and 8 or 4
+  local es_mega = (soporta_mega_cs and mega_owned)
+  local max_j = es_mega and 300 or ((mem_ext == 1) and 8 or 4)
+  local puede_custom = (es_mega and custom_owned)
+
+  if sel_genero_abierta then
+    if btnp(2) then
+      sel_genero_cur = sel_genero_cur - 1
+      if sel_genero_cur < 1 then sel_genero_cur = 6 end
+    elseif btnp(3) then
+      sel_genero_cur = sel_genero_cur + 1
+      if sel_genero_cur > 6 then sel_genero_cur = 1 end
+    elseif btnp(4) then
+      local nuevo_g = crear_objeto_juego(0, pendiente_nom_custom)
+      nuevo_g.gen_custom = sel_genero_cur
+      local cats_gen = {
+        {2, 7, 25, 15, 16, 14, 21},
+        {40, 41, 43, 42, 44, 10, 55},
+        {11, 12, 27, 22, 7, 21, 3},
+        {3, 4, 17, 38, 5, 7, 53},
+        {4, 2, 15, 22, 35, 34, 54},
+        {1, 32, 30, 6, 36, 34, 52}
+      }
+      nuevo_g.cats = {}
+      for k = 1, 7 do add(nuevo_g.cats, cats_gen[sel_genero_cur][k]) end
+      add(mis_juegos, nuevo_g)
+      guardar_datos()
+      juego_sel = #mis_juegos + 1
+      sel_genero_abierta = false
+      pendiente_nom_custom = ""
+      mostrar_aviso(tr(33), 40)
+      cambiar_estado(2)
+    elseif btnp(5) then
+      sel_genero_abierta = false
+      pendiente_nom_custom = ""
+    end
+    return
+  end
 
   if btnp(5) then
     if busq_foco == 2 then
@@ -1505,33 +1780,36 @@ function actualizar_buscador_juegos()
       elseif #mis_juegos >= max_j then
         mostrar_aviso("max " .. max_j .. " games!", 40)
       else
-        local cats_lib, _, _ = calc_mem_libre()
         local es_custom = (tiene_custom and busq_cursor == tot_r + 1)
-        local req_cats = es_custom and ((mem_ext == 1) and 12 or 9) or 7
-        if cats_lib < req_cats then
-          mostrar_aviso(tr_shop(17), 40)
+        if es_custom then
+          if not puede_custom then
+            mostrar_aviso(tr_shop(22), 55)
+          else
+            pendiente_nom_custom = q_lim
+            sel_genero_abierta = true
+            sel_genero_cur = 1
+          end
         else
-          local nuevo_g = nil
-          if es_custom then
-            nuevo_g = crear_objeto_juego(0, q_lim)
+          local cats_lib, _, _ = calc_mem_libre()
+          if not es_mega and cats_lib < 7 then
+            mostrar_aviso(tr_shop(19), 40)
           else
             local id_db = busq_resultados[busq_cursor]
             if id_db then
-              nuevo_g = crear_objeto_juego(id_db, nil)
+              local nuevo_g = crear_objeto_juego(id_db, nil)
+              add(mis_juegos, nuevo_g)
+              guardar_datos()
+              juego_sel = #mis_juegos + 1
+              mostrar_aviso(tr(33), 40)
+              cambiar_estado(2)
             end
-          end
-          if nuevo_g then
-            add(mis_juegos, nuevo_g)
-            guardar_datos()
-            juego_sel = #mis_juegos + 1
-            mostrar_aviso(tr(33), 40)
-            cambiar_estado(2)
           end
         end
       end
     end
   end
 end
+
 
 
 function cat_esta_activa(g, cid)
@@ -1549,12 +1827,22 @@ function filtrar_cats_db()
       add(busq_resultados, i)
     end
   end
+  if soporta_mega_cs and mega_owned and custom_cats_db then
+    for k = 1, #custom_cats_db do
+      if contiene_subcadena(custom_cats_db[k], q) then
+        add(busq_resultados, 100 + k)
+      end
+    end
+  end
   busq_cursor = (#busq_resultados > 0) and 1 or 0
 end
 
 function actualizar_buscador_categorias()
   local g = mis_juegos[juego_activo]
   if not g then cambiar_estado(2) return end
+  local es_mega = (soporta_mega_cs and mega_owned)
+  local puede_custom = (es_mega and custom_owned)
+  local lim_exp_max = es_mega and 50 or 20
 
   if confirm_exp_abierta then
     if btnp(0) or btnp(1) or btnp(2) or btnp(3) then
@@ -1563,8 +1851,8 @@ function actualizar_buscador_categorias()
       if confirm_exp_cursor == 1 then
         local cats_lib, _, _ = calc_mem_libre()
         local req_add = (mem_ext == 1 and (#g.cats % 2 == 1)) and 0 or 1
-        if cats_lib < req_add then
-          mostrar_aviso(tr_shop(13), 40)
+        if not es_mega and cats_lib < req_add then
+          mostrar_aviso(tr_shop(19), 40)
         elseif monedas >= 12 then
           monedas = monedas - 12
           juegos_exp[juego_activo] = true
@@ -1573,9 +1861,9 @@ function actualizar_buscador_categorias()
             add(g.vals, 0)
           end
           guardar_datos()
-          mostrar_aviso("slots: 20! (-12c)", 50)
+          mostrar_aviso("slots: " .. lim_exp_max .. "! (-12c)", 50)
         else
-          mostrar_aviso(tr_shop(10) .. "12$", 45)
+          mostrar_aviso(tr_shop(16) .. "12$", 45)
         end
       end
       confirm_exp_abierta = false
@@ -1617,7 +1905,9 @@ function actualizar_buscador_categorias()
         tk_x = 1
       elseif tecla == "ok" then
         busq_foco = 2
-        busq_cursor = (#busq_resultados > 0) and 1 or 0
+        local q_lim = limpiar_espacios_der(busq_texto)
+        local tot_it = #busq_resultados + ((puede_custom and #q_lim > 0) and 1 or 0)
+        busq_cursor = (tot_it > 0) and 1 or 0
       else
         if #busq_texto < 12 then
           busq_texto = busq_texto .. tecla
@@ -1627,17 +1917,33 @@ function actualizar_buscador_categorias()
     end
   else
     local tot_r = #busq_resultados
+    local q_lim = limpiar_espacios_der(busq_texto)
+    local tiene_custom = (puede_custom and #q_lim > 0)
+    local tot_items = tot_r + (tiene_custom and 1 or 0)
+
     if btnp(2) then
       busq_cursor = busq_cursor - 1
-      if busq_cursor < 0 then busq_cursor = tot_r end
+      if busq_cursor < 0 then busq_cursor = tot_items end
     elseif btnp(3) then
       busq_cursor = busq_cursor + 1
-      if busq_cursor > tot_r then busq_cursor = 0 end
+      if busq_cursor > tot_items then busq_cursor = 0 end
     elseif btnp(4) then
       if busq_cursor == 0 then
         busq_foco = 1
       else
-        local cid = busq_resultados[busq_cursor]
+        local cid = nil
+        if tiene_custom and busq_cursor == tot_r + 1 then
+          if #custom_cats_db >= 120 then
+            mostrar_aviso("max 120 custom!", 35)
+            return
+          end
+          add(custom_cats_db, q_lim)
+          cid = 100 + #custom_cats_db
+          filtrar_cats_db()
+        else
+          cid = busq_resultados[busq_cursor]
+        end
+
         if cid then
           local pos = cat_esta_activa(g, cid)
           if pos > 0 then
@@ -1651,21 +1957,21 @@ function actualizar_buscador_categorias()
             end
           else
             local cats_lib, _, _ = calc_mem_libre()
-            local lim_c = juegos_exp[juego_activo] and 20 or 12
+            local lim_c = juegos_exp[juego_activo] and lim_exp_max or 12
             local ocupa_slot = (mem_ext == 0) or ((#g.cats % 2) == 0)
-            if ocupa_slot and cats_lib <= 0 then
-              mostrar_aviso(tr_shop(13), 40)
+            if not es_mega and ocupa_slot and cats_lib <= 0 then
+              mostrar_aviso(tr_shop(19), 40)
             elseif #g.cats >= lim_c then
               if not juegos_exp[juego_activo] then
-                if cats_lib < 8 then
-                  mostrar_aviso(tr_shop(13), 45)
+                if not es_mega and cats_lib < 8 then
+                  mostrar_aviso(tr_shop(19), 45)
                 else
                   pendiente_cid = cid
                   confirm_exp_abierta = true
                   confirm_exp_cursor = 1
                 end
               else
-                mostrar_aviso("max 20 cats!", 35)
+                mostrar_aviso("max " .. lim_exp_max .. " cats!", 35)
               end
             else
               add(g.cats, cid)
@@ -1785,14 +2091,15 @@ function actualizar_categorias_juego()
 
     if btnp(b_sumar) then
       local val_act = g.vals[cat_cursor] or 0
-      if mem_ext == 1 and (val_act == 3 or val_act == 63) then
+      local es_mega = (soporta_mega_cs and mega_owned)
+      if not es_mega and mem_ext == 1 and (val_act == 3 or val_act == 63) then
         local cats_lib, _, _ = calc_mem_libre()
         if cats_lib < 3 then
-          mostrar_aviso(tr_shop(17), 40)
+          mostrar_aviso(tr_shop(19), 40)
           return
         end
       end
-      local tope_v = (mem_ext == 1) and 255 or 32760
+      local tope_v = (mem_ext == 1 and not es_mega) and 255 or 32760
       g.vals[cat_cursor] = min(val_act + 1, tope_v)
       ultimo_cat_inc[juego_activo] = cat_cursor
       ultimo_hora_inc[juego_activo] = sub(reloj_str, 1, 5)
@@ -1975,6 +2282,9 @@ end
 
 function genero_de_juego(g)
   if not g then return 6 end
+  if g.gen_custom and g.gen_custom >= 1 and g.gen_custom <= 6 then
+    return g.gen_custom
+  end
   local id = g.id_juego or 0
   if id > 0 then
     if id <= 45 or (id >= 502 and id <= 526) then return 1
@@ -1993,6 +2303,7 @@ function genero_de_juego(g)
   end
   return 6
 end
+
 
 function obtener_paleta_activa()
   local k1, k2, k3, k4, k5, k6 = 1, 2, 3, 4, 5, 6
@@ -2125,7 +2436,7 @@ function dibujar_selector_idioma()
   cls(0)
   rect(2, 2, 125, 125, 12)
   rectfill(4, 4, 123, 14, 1)
-  print("counter games xtree v0.16", 12, 7, 7)
+  print("counter games xtree v0.17", 12, 7, 7)
 
   local ini = max(1, min(idioma - 5, 18 - 10))
   for i = ini, min(18, ini + 10) do
@@ -2570,12 +2881,16 @@ function dibujar_buscador_modal(c_bg, c_pan, c_txt, c_acc, c_atxt, es_cat)
   rect(3, 3 + off, 124, 124, c_acc)
   if modal_anim > 0 then return end
 
+  local es_mega = (soporta_mega_cs and mega_owned)
+  local puede_custom = (es_mega and custom_owned)
+  local lim_exp_max = es_mega and 50 or 20
+
   local g = es_cat and mis_juegos[juego_activo] or nil
   rectfill(5, 5, 122, 14, c_pan)
   local tit = (es_cat and tr(5) or tr(3)) .. " (" .. tr(10) .. ")"
   print(sub(tit, 1, 21), 8, 7, 7)
   if es_cat and g then
-    local lim_c = juegos_exp[juego_activo] and 20 or 12
+    local lim_c = juegos_exp[juego_activo] and lim_exp_max or 12
     print(#g.cats .. "/" .. lim_c .. " $" .. monedas, 82, 7, 10)
   end
 
@@ -2593,14 +2908,15 @@ function dibujar_buscador_modal(c_bg, c_pan, c_txt, c_acc, c_atxt, es_cat)
   if not tec_on then rect(6, y_list, 121, y_list + h_list, c_acc) end
 
   local tot_r = #busq_resultados
-  local tiene_custom = (not es_cat) and (#limpiar_espacios_der(busq_texto) > 0)
+  local q_lim = limpiar_espacios_der(busq_texto)
+  local tiene_custom = ((not es_cat) or puede_custom) and (#q_lim > 0)
   local tot_items = tot_r + (tiene_custom and 1 or 0)
 
   if tot_items == 0 then
     print(es_cat and tr(35) or tr(36), 14, y_list + 12, 10)
   else
     local row_h = tec_on and 8 or ((ui_zoom == 1) and 13 or 11)
-    local gap = tec_on and 1 or 1
+    local gap = 1
     local vis = flr((h_list - 2) / (row_h + gap))
     local cur_pos = max(1, busq_cursor)
     local ini = max(1, min(cur_pos - flr(vis / 2), tot_items - vis + 1))
@@ -2614,7 +2930,8 @@ function dibujar_buscador_modal(c_bg, c_pan, c_txt, c_acc, c_atxt, es_cat)
         local marc = (es_cat and g) and (cat_esta_activa(g, id_item) > 0) or false
         dibujar_fila_busq(8, ly, 111, row_h, nom_item or "", sel, marc, es_cat, i, c_pan, c_txt, c_acc, c_atxt)
       else
-        local nom_c = "[+] " .. limpiar_espacios_der(busq_texto)
+        local pref_c = (not es_cat and not puede_custom) and "[no] " or "[+] "
+        local nom_c = pref_c .. q_lim
         dibujar_fila_busq(8, ly, 111, row_h, nom_c, sel, false, false, i, c_pan, c_txt, c_acc, c_atxt)
       end
     end
@@ -2625,11 +2942,26 @@ function dibujar_buscador_modal(c_bg, c_pan, c_txt, c_acc, c_atxt, es_cat)
   else
     print("a:ok  ^:kb  b:back", 24, 120, 6)
   end
+
+  if (not es_cat) and sel_genero_abierta then
+    local gens_nom = {"action / rpg", "sandbox / craft", "platform / adv", "turn-based rpg", "horror / fps", "arcade / sport"}
+    rectfill(10, 22, 117, 106, 0)
+    rect(10, 22, 117, 106, c_acc)
+    rectfill(12, 24, 115, 34, c_acc)
+    print(sub(tr_shop(23), 1, 20), 16, 26, c_atxt)
+    for k = 1, 6 do
+      local gy = 37 + (k - 1) * 11
+      local sel_g = (sel_genero_cur == k)
+      rectfill(14, gy, 113, gy + 9, sel_g and c_acc or c_pan)
+      print((sel_g and "> " or "  ") .. gens_nom[k], 17, gy + 2, sel_g and c_atxt or c_txt)
+    end
+  end
+
   if es_cat and confirm_exp_abierta then
     rectfill(10, 34, 117, 94, 0)
     rect(10, 34, 117, 94, 10)
     rectfill(12, 36, 115, 45, 10)
-    print("+20 (" .. monedas .. "$)", 42, 38, 0)
+    print("+" .. lim_exp_max .. " (" .. monedas .. "$)", 40, 38, 0)
     print(sub(tr_ext(4), 1, 23), 15, 51, 7)
     print(sub(tr_ext(5), 1, 23), 15, 61, 10)
     local s_si = (confirm_exp_cursor == 1)
@@ -2640,6 +2972,7 @@ function dibujar_buscador_modal(c_bg, c_pan, c_txt, c_acc, c_atxt, es_cat)
     print(tr(9), 82, 78, s_no and 7 or 5)
   end
 end
+
 
 
 function dibujar_num_grande(txt, x, y, col, esc)
@@ -2669,7 +3002,7 @@ function dibujar_categorias_juego(c_bg, c_pan, c_txt, c_acc, c_atxt, idx_t_act, 
   cls(c_bg)
   local g = mis_juegos[juego_activo]
   if not g then return end
-  local lim_c = juegos_exp[juego_activo] and 20 or 12
+  local lim_c = juegos_exp[juego_activo] and ((soporta_mega_cs and mega_owned) and 50 or 20) or 12
   local ult_i = ultimo_cat_inc[juego_activo] or 0
 
   rectfill(0, 0, 127, 22, c_pan)
@@ -3202,7 +3535,7 @@ function dibujar_acercade()
     "=== " .. tr(11) .. " ===",
     "",
     "counter games xtree",
-    "version: v0.16",
+    "version: v0.17",
     "",
     tr(37),
     "martstartiv",
@@ -3238,7 +3571,40 @@ function dibujar_acercade()
 end
 
 function actualizar_tienda()
-  local precios = {8, 10, 14, 9, 6, 15, 12, 12, 23, 30}
+  detectar_cartdata_ext()
+  local precios = {8, 10, 14, 9, 6, 15, 12, 12, 23, 30, 25, 18, 21}
+  local tot_items_shop = (soporta_mega_cs and mega_owned) and 13 or 11
+
+  if alerta_no_mega then
+    if btnp(4) or btnp(5) then
+      alerta_no_mega = false
+    end
+    return
+  end
+
+  if alerta_desact_mega then
+    if btnp(0) or btnp(1) or btnp(2) or btnp(3) then
+      alerta_desact_cur = (alerta_desact_cur == 1) and 2 or 1
+    elseif btnp(4) then
+      if alerta_desact_cur == 1 then
+        mega_owned = false
+        custom_owned = false
+        txt_owned = false
+        shop_own[11] = false
+        shop_own[12] = false
+        shop_own[13] = false
+        while #mis_juegos > 8 do
+          deli(mis_juegos, #mis_juegos)
+        end
+        guardar_datos()
+        mostrar_aviso("extra off!", 35)
+      end
+      alerta_desact_mega = false
+    elseif btnp(5) then
+      alerta_desact_mega = false
+    end
+    return
+  end
 
   if shop_confirm then
     if btnp(0) or btnp(1) or btnp(2) or btnp(3) then
@@ -3250,7 +3616,7 @@ function actualizar_tienda()
           local cats_lib, _, _ = calc_mem_libre()
           local req_t = (mem_ext == 1) and 12 or 4
           if cats_lib < req_t then
-            mostrar_aviso(tr_shop(17), 35)
+            mostrar_aviso(tr_shop(19), 35)
             shop_confirm = false
             return
           end
@@ -3265,11 +3631,17 @@ function actualizar_tienda()
           elseif shop_cursor == 10 then
             mat_owned = true
             ui_estilo = 8
+          elseif shop_cursor == 11 then
+            mega_owned = true
+          elseif shop_cursor == 12 then
+            custom_owned = true
+          elseif shop_cursor == 13 then
+            txt_owned = true
           end
           guardar_datos()
-          mostrar_aviso(tr_shop(13), 35)
+          mostrar_aviso(tr_shop(15), 35)
         else
-          mostrar_aviso(tr_shop(14) .. prc .. "$", 35)
+          mostrar_aviso(tr_shop(16) .. prc .. "$", 35)
         end
       end
       shop_confirm = false
@@ -3297,19 +3669,20 @@ function actualizar_tienda()
       if shop_j_cursor > #mis_juegos then shop_j_cursor = 1 end
       menu_anim = 10
     elseif btnp(4) then
+      local lim_exp = (soporta_mega_cs and mega_owned) and 50 or 20
       if juegos_exp[shop_j_cursor] then
-        mostrar_aviso("ok (+20)!", 30)
+        mostrar_aviso("ok (+" .. lim_exp .. ")!", 30)
       elseif monedas < 12 then
-        mostrar_aviso(tr_shop(14) .. "12$", 35)
+        mostrar_aviso(tr_shop(16) .. "12$", 35)
       else
         local cats_lib, _, _ = calc_mem_libre()
         if cats_lib < 8 then
-          mostrar_aviso(tr_shop(17), 35)
+          mostrar_aviso(tr_shop(19), 35)
         else
           monedas = monedas - 12
           juegos_exp[shop_j_cursor] = true
           guardar_datos()
-          mostrar_aviso("#" .. shop_j_cursor .. " +20!", 45)
+          mostrar_aviso("#" .. shop_j_cursor .. " +" .. lim_exp .. "!", 45)
           shop_sel_juego = false
         end
       end
@@ -3326,11 +3699,11 @@ function actualizar_tienda()
 
   if btnp(2) then
     shop_cursor = shop_cursor - 1
-    if shop_cursor < 1 then shop_cursor = 10 end
+    if shop_cursor < 1 then shop_cursor = tot_items_shop end
     menu_anim = -10
   elseif btnp(3) then
     shop_cursor = shop_cursor + 1
-    if shop_cursor > 10 then shop_cursor = 1 end
+    if shop_cursor > tot_items_shop then shop_cursor = 1 end
     menu_anim = 10
   end
 
@@ -3345,7 +3718,7 @@ function actualizar_tienda()
       if shop_own[shop_cursor] then
         shop_eq[shop_cursor] = not shop_eq[shop_cursor]
         guardar_datos()
-        mostrar_aviso(shop_eq[shop_cursor] and tr_shop(12) or "off", 30)
+        mostrar_aviso(shop_eq[shop_cursor] and tr_shop(14) or "off", 30)
       else
         shop_confirm = true
         shop_confirm_cur = 1
@@ -3374,11 +3747,41 @@ function actualizar_tienda()
         shop_confirm_cur = 1
         modal_anim = 6
       end
-    else
+    elseif shop_cursor == 10 then
       if mat_owned then
         ui_estilo = (ui_estilo == 8) and 1 or 8
         guardar_datos()
-        mostrar_aviso(ui_estilo == 8 and tr_shop(12) or "ui #1", 30)
+        mostrar_aviso(ui_estilo == 8 and tr_shop(14) or "ui #1", 30)
+      else
+        shop_confirm = true
+        shop_confirm_cur = 1
+        modal_anim = 6
+      end
+    elseif shop_cursor == 11 then
+      if not soporta_mega_cs then
+        alerta_no_mega = true
+      elseif mega_owned then
+        alerta_desact_mega = true
+        alerta_desact_cur = 2
+      elseif mem_ext != 1 then
+        mostrar_aviso(tr_ext(3) .. " on!", 40)
+      else
+        shop_confirm = true
+        shop_confirm_cur = 1
+        modal_anim = 6
+      end
+    elseif shop_cursor == 12 then
+      if custom_owned then
+        mostrar_aviso("ok (custom)!", 30)
+      else
+        shop_confirm = true
+        shop_confirm_cur = 1
+        modal_anim = 6
+      end
+    elseif shop_cursor == 13 then
+      if txt_owned then
+        exportar_txt_juegos()
+        mostrar_aviso("exported .txt!", 35)
       else
         shop_confirm = true
         shop_confirm_cur = 1
@@ -3416,19 +3819,23 @@ function dibujar_tienda(c_bg, c_pan, c_txt, c_acc, c_atxt)
     tr_shop(8),
     tr_shop(9),
     tr_shop(10),
-    tr_shop(11)
+    tr_shop(11),
+    tr_shop(12),
+    tr_shop(13),
+    tr_shop(14)
   }
-  local shop_prc = {8, 10, 14, 9, 6, 15, 12, 12, 23, 30}
+  local shop_prc = {8, 10, 14, 9, 6, 15, 12, 12, 23, 30, 25, 18, 21}
+  local tot_items_shop = (soporta_mega_cs and mega_owned) and 13 or 11
 
   for slot = 1, 4 do
     local idx = shop_scroll + slot
-    if idx <= 10 then
+    if idx <= tot_items_shop then
       local ly = 20 + (slot - 1) * 19
-      local sel = (not shop_sel_juego) and (not shop_confirm) and (shop_cursor == idx)
+      local sel = (not shop_sel_juego) and (not shop_confirm) and (not alerta_no_mega) and (not alerta_desact_mega) and (shop_cursor == idx)
       local dx, _, pd = calc_fx(sel, idx)
       local x1 = 6 + dx - pd
       local x2 = 118 + dx + pd
-      local owned = (idx <= 7 and shop_own[idx]) or (idx == 9 and timer_owned) or (idx == 10 and mat_owned)
+      local owned = (idx <= 7 and shop_own[idx]) or (idx == 9 and timer_owned) or (idx == 10 and mat_owned) or (idx == 11 and mega_owned) or (idx == 12 and custom_owned) or (idx == 13 and txt_owned)
 
       line(x1 + 2, ly + 16, x2 - 2, ly + 16, 0)
 
@@ -3442,16 +3849,21 @@ function dibujar_tienda(c_bg, c_pan, c_txt, c_acc, c_atxt)
         pset(x1 + 1, ly + 15, c_bg) pset(x2 - 1, ly + 15, c_bg)
       end
 
-      rectfill(x1 + 2, ly + 3, x1 + 3, ly + 12, sel and 7 or (owned and 11 or c_acc))
+      local ind_c = sel and 7 or (owned and 11 or ((idx == 11 and not soporta_mega_cs) and 8 or c_acc))
+      rectfill(x1 + 2, ly + 3, x1 + 3, ly + 12, ind_c)
 
       local est_s = (shop_prc[idx] or 0) .. "$"
       local chip_bg = sel and c_pan or c_bg
       local chip_col = 10
-      if idx <= 6 and shop_own[idx] then
+      if idx == 11 and not soporta_mega_cs then
+        est_s = "NO"
+        chip_bg = 2
+        chip_col = 8
+      elseif idx <= 6 and shop_own[idx] then
         est_s = shop_eq[idx] and "ON" or "OFF"
         chip_bg = shop_eq[idx] and 3 or 1
         chip_col = shop_eq[idx] and 11 or 6
-      elseif (idx == 7 and shop_own[7]) or (idx == 9 and timer_owned) then
+      elseif (idx == 7 and shop_own[7]) or (idx == 9 and timer_owned) or (idx == 11 and mega_owned) or (idx == 12 and custom_owned) or (idx == 13 and txt_owned) then
         est_s = "OK"
         chip_bg = 3
         chip_col = 11
@@ -3465,7 +3877,7 @@ function dibujar_tienda(c_bg, c_pan, c_txt, c_acc, c_atxt)
       rectfill(cx1, ly + 3, x2 - 4, ly + 12, chip_bg)
       print(est_s, cx1 + 3, ly + 5, chip_col)
 
-      local col_t = sel and c_atxt or c_txt
+      local col_t = sel and c_atxt or ((idx == 11 and not soporta_mega_cs) and 6 or c_txt)
       if ui_zoom == 1 then
         local nom_m = texto_marquee(shop_nom[idx] or "", 7, sel)
         print("\^w" .. nom_m, x1 + 7, ly + 5, col_t)
@@ -3477,13 +3889,12 @@ function dibujar_tienda(c_bg, c_pan, c_txt, c_acc, c_atxt)
   end
 
   rectfill(123, 21, 124, 93, c_pan)
-  local sb_y = 21 + flr((shop_scroll / 6) * 44)
+  local sb_y = 21 + flr((shop_scroll / max(1, tot_items_shop - 4)) * 44)
   rectfill(123, sb_y, 124, sb_y + 28, c_acc)
-
   rectfill(0, 100, 127, 127, c_pan)
   line(0, 99, 127, 99, 0)
   line(0, 100, 127, 100, c_acc)
-  print(sub(tr_shop(16), 1, 21), 6, 112, c_txt)
+  print(sub(tr_shop(18), 1, 21), 6, 112, c_txt)
 
   circfill(112, 113, 11, c_bg)
   circ(112, 113, 11, c_acc)
@@ -3509,7 +3920,7 @@ function dibujar_tienda(c_bg, c_pan, c_txt, c_acc, c_atxt)
     rect(15, 25, 112, 96, 7)
 
     rectfill(16, 26, 111, 36, c_acc)
-    print(sub(tr_shop(18), 1, 18), 20, 29, c_atxt)
+    print(sub(tr_shop(20), 1, 18), 20, 29, c_atxt)
 
     rectfill(22, 40, 52, 68, c_bg)
     rect(22, 40, 52, 68, c_acc)
@@ -3523,6 +3934,9 @@ function dibujar_tienda(c_bg, c_pan, c_txt, c_acc, c_atxt)
       rectfill(26, 55, 48, 63, c_pan)
       rect(26, 55, 48, 63, 7)
       print("pro", 31, 46, c_atxt)
+    elseif shop_cursor >= 11 then
+      rectfill(26, 44, 48, 64, c_acc)
+      print(shop_cursor == 11 and "1mb" or (shop_cursor == 12 and "new" or "txt"), 31, 52, c_atxt)
     else
       local p_pet = pet_tipo
       local p_vis = ranita_oculta
@@ -3550,11 +3964,68 @@ function dibujar_tienda(c_bg, c_pan, c_txt, c_acc, c_atxt)
     print(tr(9), 80, 79, s_no and c_atxt or c_txt)
   end
 
+  if alerta_no_mega then
+    rectfill(8, 26, 119, 98, c_pan)
+    rect(8, 26, 119, 98, 8)
+    rect(9, 27, 118, 97, 7)
+
+    rectfill(10, 28, 117, 38, 8)
+    print("! " .. tr(23) .. " !", 34, 31, 7)
+
+    local msg_nm = tr_shop(22)
+    local l1, l2, l3 = "", "", ""
+    local pal = ""
+    for i = 1, #msg_nm + 1 do
+      local ch = (i <= #msg_nm) and sub(msg_nm, i, i) or " "
+      if ch == " " then
+        if #pal > 0 then
+          if #l1 + #pal + 1 <= 24 and #l2 == 0 then
+            l1 = (#l1 > 0) and (l1 .. " " .. pal) or pal
+          elseif #l2 + #pal + 1 <= 24 and #l3 == 0 then
+            l2 = (#l2 > 0) and (l2 .. " " .. pal) or pal
+          else
+            l3 = (#l3 > 0) and (l3 .. " " .. pal) or pal
+          end
+          pal = ""
+        end
+      else
+        pal = pal .. ch
+      end
+    end
+
+    print(l1, 14, 43, 7)
+    print(l2, 14, 52, 10)
+    if #l3 > 0 then print(l3, 14, 61, 10) end
+
+    local btn_ok = tr_shop(24)
+    local bw = max(44, #btn_ok * 4 + 12)
+    local bx1 = 64 - flr(bw / 2)
+    rectfill(bx1, 76, bx1 + bw, 89, 11)
+    rect(bx1, 76, bx1 + bw, 89, 7)
+    print(btn_ok, 64 - (#btn_ok * 2), 80, 0)
+  end
+
+  if alerta_desact_mega then
+    rectfill(10, 30, 117, 94, 0)
+    rect(10, 30, 117, 94, 8)
+    rectfill(12, 32, 115, 41, 8)
+    print("! " .. tr(23) .. " !", 34, 34, 7)
+    print("se perderan datos", 24, 48, 7)
+    print("de juegos extra!", 28, 57, 10)
+    local s_si = (alerta_desact_cur == 1)
+    local s_no = (alerta_desact_cur == 2)
+    rectfill(20, 74, 56, 86, s_si and 8 or 1)
+    print(tr(8), 32, 77, s_si and 7 or 5)
+    rectfill(70, 74, 106, 86, s_no and 11 or 1)
+    print(tr(9), 82, 77, s_no and 0 or 5)
+  end
+
   if shop_sel_juego then
+    local lim_e = (soporta_mega_cs and mega_owned) and "+50" or "+20"
     rectfill(10, 22, 117, 99, c_pan)
     rect(10, 22, 117, 99, c_acc)
     rectfill(12, 24, 115, 34, c_acc)
-    print(sub(tr_shop(15), 1, 18), 16, 26, c_atxt)
+    print(sub(tr_shop(17), 1, 18), 16, 26, c_atxt)
     local j_off = max(0, shop_j_cursor - 4)
     for slot = 1, 4 do
       local j = j_off + slot
@@ -3563,7 +4034,7 @@ function dibujar_tienda(c_bg, c_pan, c_txt, c_acc, c_atxt)
         local sel_j = (shop_j_cursor == j)
         local dx, _, pd = calc_fx(sel_j, j)
         rectfill(14 + dx - pd, jy, 113 + dx + pd, jy + 12, sel_j and c_acc or c_bg)
-        local tag_e = juegos_exp[j] and "[+20]" or "[12$]"
+        local tag_e = juegos_exp[j] and ("[" .. lim_e .. "]") or "[12$]"
         if ui_zoom == 1 then
           local nom_j = texto_marquee(mis_juegos[j].nombre, 7, sel_j)
           print("\^w" .. nom_j, 17 + dx, jy + 3, sel_j and c_atxt or c_txt)
@@ -3576,6 +4047,7 @@ function dibujar_tienda(c_bg, c_pan, c_txt, c_acc, c_atxt)
     end
   end
 end
+
 
 
 function dibujar_ranita(x, y)
