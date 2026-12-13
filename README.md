@@ -126,7 +126,7 @@
   <!-- APP CARD START: COUNTER GAMES XTREE -->
 <div>
   <!-- APP HEADER -->
-  <h3>🏆 Counter Games Xtree <kbd>V0.17</kbd></h3>
+  <h3>🏆 Counter Games Xtree <kbd>V0.18</kbd></h3>
   
   <!-- APP DESCRIPTION -->
   <p>
@@ -189,7 +189,12 @@
   <details>
     <summary><strong>📋 Click to view Version History & Changelog</strong></summary>
     <br>
-    <h4>Version 0.42 (Counter Games Xtree V0.17) - current version</h4>
+    <h4>Version 0.43 (Counter Games Xtree V0.18) - current version</h4>
+    <ul>
+      <li>Added functionality to remember the last game you used to track your achievements (compatible with both PICO-8 apps).</li>
+      <li>Fixed a few minor issues :)</li>
+    </ul>
+    <h4>Version 0.42 (Counter Games Xtree V0.17)</h4>
     <ul>
       <li>I have finally added dual compatibility for this application with the new PICO-8 port developed by Jose Silva, which enables several exclusive enhancements thanks to the capabilities it offers.</li>
       <li>A new feature is now available in the mini-store that provides a significant increase in storage capacity by utilizing a larger pool of available data blocks. The store includes a check to verify the availability of blocks beyond the standard 64; if sufficient blocks are not available, the feature cannot be purchased, as the core does not support additional `csdata` storage by default. (Note: The "X8 extended memory" option must be enabled in the settings for this to function correctly.)</li>
