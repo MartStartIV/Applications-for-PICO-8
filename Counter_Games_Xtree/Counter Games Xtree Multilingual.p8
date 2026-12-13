@@ -5,7 +5,7 @@ __lua__
 -- Licencia utilizada: GPL-3.0 license
 
 -- =========================================================
--- proyecto: counter games xtree [v0.17]
+-- proyecto: counter games xtree [v0.18]
 -- nucleo: picante8 libretro (mips ultra-compatible)
 -- parte 1a: utilidades base, 18 idiomas y paletas
 -- =========================================================
@@ -32,7 +32,7 @@ end
 
 function _init()
   app_nombre = "counter games xtree"
-  app_ver = "v0.17"
+  app_ver = "v0.18"
   estado = 0
   estado_prev = 2
   trans_t = 0
@@ -2103,6 +2103,31 @@ function actualizar_categorias_juego()
       g.vals[cat_cursor] = min(val_act + 1, tope_v)
       ultimo_cat_inc[juego_activo] = cat_cursor
       ultimo_hora_inc[juego_activo] = sub(reloj_str, 1, 5)
+
+      if juego_activo > 1 then
+        local idx_old = juego_activo
+        local g_mov = mis_juegos[idx_old]
+        local exp_mov = juegos_exp[idx_old] or false
+        local tmr_mov = tiempo_juego[idx_old] or 0
+        local ucat_mov = ultimo_cat_inc[idx_old] or 0
+        local uhr_mov = ultimo_hora_inc[idx_old] or ""
+        for k = idx_old, 2, -1 do
+          mis_juegos[k] = mis_juegos[k - 1]
+          juegos_exp[k] = juegos_exp[k - 1] or false
+          tiempo_juego[k] = tiempo_juego[k - 1] or 0
+          ultimo_cat_inc[k] = ultimo_cat_inc[k - 1] or 0
+          ultimo_hora_inc[k] = ultimo_hora_inc[k - 1] or ""
+        end
+        mis_juegos[1] = g_mov
+        juegos_exp[1] = exp_mov
+        tiempo_juego[1] = tmr_mov
+        ultimo_cat_inc[1] = ucat_mov
+        ultimo_hora_inc[1] = uhr_mov
+        juego_activo = 1
+        juego_sel = 2
+        juego_scroll = 0
+      end
+
       guardar_datos()
       led_anim = 1
       if emocion_fija == 0 then emocion_actual = 4 crono_emocion = 0 end
@@ -2436,7 +2461,7 @@ function dibujar_selector_idioma()
   cls(0)
   rect(2, 2, 125, 125, 12)
   rectfill(4, 4, 123, 14, 1)
-  print("counter games xtree v0.17", 12, 7, 7)
+  print("counter games xtree v0.18", 12, 7, 7)
 
   local ini = max(1, min(idioma - 5, 18 - 10))
   for i = ini, min(18, ini + 10) do
@@ -3535,7 +3560,7 @@ function dibujar_acercade()
     "=== " .. tr(11) .. " ===",
     "",
     "counter games xtree",
-    "version: v0.17",
+    "version: v0.18",
     "",
     tr(37),
     "martstartiv",
