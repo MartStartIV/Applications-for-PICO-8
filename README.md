@@ -183,7 +183,69 @@
   </ul>
 </div>
 <!-- APP CARD END: COUNTER GAMES XTREE -->
+
+<!-- APP CARD START: MYFRIENDSUFT IA XTREE -->
+<div>
+  <!-- APP HEADER -->
+  <h3>🤖 MyFriendSuft IA Xtree <kbd>V0.01</kbd></h3>
+  
+  <!-- APP DESCRIPTION -->
+  <p>
+    <strong>MyFriendSuft IA Xtree</strong> is an unprecedented intelligent conversational companion engineered for PICO-8 (Cartridge v42 / Lua) and specifically optimized for the <code>picante8_libretro.so</code> core within <strong>TreeFrogUI</strong> (compatible with Hichip/MIPS retro handheld consoles such as R36SX, R36HD, SF3000, SF3500, GB350, and similar devices). Developed by <strong>MartStartIV</strong> in collaboration with AI, this application gives users a close virtual friend with an autonomous identity and independent thought for moments of solitude, reflection, or emotional support. Rather than relying on static scripted replies, the AI evolves alongside the user remembering key life moments, respecting personal boundaries, and adapting its personality, personal aspirations, and emotional bond as mutual trust grows over time.
+  </p>
+
+  <!-- IMAGE GALLERY WITH VISIBLE SUBTITLES -->
+  <h4>📸 Screenshots</h4>
+  <table width="100%">
+    <tr>
+      <td align="center" width="33.3%">
+        <img src="assets/screenshot13.jpg" alt="Language Selector Screen" width="100%">
+        <br><sub><b>Language Selector</b></sub>
+      </td>
+      <td align="center" width="33.3%">
+        <img src="assets/screenshot14.jpg" alt="Username Setup Screen" width="100%">
+        <br><sub><b>Username Setup</b></sub>
+      </td>
+      <td align="center" width="33.3%">
+        <img src="assets/screenshot15.jpg" alt="AI Personality Selection" width="100%">
+        <br><sub><b>AI Personality</b></sub>
+      </td>
+    </tr>
+    <tr>
+      <td width="33.3%"></td>
+      <td align="center" width="33.3%">
+        <img src="assets/screenshot16.jpg" alt="AI Friend Chat Interface" width="100%">
+        <br><sub><b>AI Friend Chat</b></sub>
+      </td>
+      <td width="33.3%"></td>
+    </tr>
+  </table>
+
+  <!-- KEY FEATURES SECTION -->
+  <h4>🌟 Core Features</h4>
+  <ul>
+    <li><strong>Conversational Engine with Independent Thought (6 Languages):</strong> Native startup support for <strong>Spanish, English, Portuguese, French, German, and Italian</strong>. Analyzes full sentences (compound phrases, keywords, and open-ended questions), maintains active dialogue context, and synthesizes original reflections tailored to your bond level.</li>
+    <li><strong>Emotional Intelligence &amp; Fuzzy Matching:</strong> Recognizes over 13 emotional states and life topics (sadness, loneliness, anger/frustration, fear/doubt, fatigue, joy, family, career, dreams, hobbies, and boredom). Includes repeated-letter normalization and approximate string matching to seamlessly understand fast D-pad typing typos.</li>
+    <li><strong>Hybrid Data Compression System (64-Block <code>cartdata</code>):</strong> Maximizes the 256-byte persistent storage limit in <code>picante8_libretro.so</code> under the universal ID <code>myfriendsuft_ia_xtree</code> (ensuring forward compatibility with future updates). Combines 32-bit fixed-point (16.16) bit-packing and Base-36 encoding to store settings, session stats, trust level (<code>0–1023</code>), and up to 30 episodic memories ranked by emotional relevance and recency.</li>
+    <li><strong>Autonomous Identity &amp; Animated Humanoid Character:</strong> On first launch, choose between a male or female AI friend who generates their own name using an RTC seed. Rendered vectorially on screen with expressive facial features, eye blinking, lip-syncing while typing, and dynamic body animations (walking at variable speeds based on mood, sitting to rest, or thinking).</li>
+    <li><strong>Adaptive Material Design 3 / 4 Interface:</strong> Crisp 128×128 pixel layout featuring a slim border frame, 8 adaptive color palettes, distinct chat bubbles, letter-by-letter typewriter text animation, and a <strong>Zoom-UI</strong> toggle for enhanced handheld readability.</li>
+    <li><strong>Advanced 6-Button Virtual Keyboard:</strong> Built exclusively around the physical inputs supported by <code>picante8_libretro.so</code> (A, B, and D-Pad) with strict edge-triggered debouncing to prevent accidental double inputs. Features 3 input layers (Letters, Numbers/Symbols, and Emoticons), a movable mid-text cursor for easy editing, a 140-character message limit, and a configurable quick-action shortcut.</li>
+    <li><strong>RTC Clock, Session Timer &amp; Protected System Menu:</strong> Safely reads the MIPS hardware real-time clock (<code>stat(90)–stat(95)</code>) to deliver time-appropriate greetings and track real session duration. Includes a protected hidden options menu, a <strong>Safe Pause</strong> mode to prevent save corruption when exiting the emulator, a sliding "About" screen, and built-in groundwork for a future Plus version (1MB storage + <code>.txt</code> dedication export).</li>
+  </ul>
+
+  <!-- SHORTCUTS SECTION -->
+  <h4>⌨️ Controls &amp; Key Shortcuts</h4>
+  <ul>
+    <li><strong>D-Pad (Up / Down / Left / Right):</strong> Navigate the 3-layer virtual keyboard, move the internal text cursor within your message, and browse chat history or menu options.</li>
+    <li><strong>A Button:</strong> Confirm selections, insert characters on the virtual keyboard, and send your message to your AI companion.</li>
+    <li><strong>B Button:</strong> Delete characters or cancel/return in submenus.</li>
+    <li><strong>Hold B + Down (x2):</strong> Opens the protected hidden Options Menu (prevents accidental exits during gameplay).</li>
+    <li><strong>Hold B + Left Arrow:</strong> Launches the sliding "About" credits screen.</li>
+  </ul>
+</div>
+<!-- APP CARD END: MYFRIENDSUFT IA XTREE -->
   <br>
+  
 
   <!-- CHANGELOG DROPDOWN (Native HTML Accordion) -->
   <details>
