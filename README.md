@@ -251,7 +251,19 @@
   <details>
     <summary><strong>📋 Click to view Version History & Changelog</strong></summary>
     <br>
-    <h4>Version 0.43 (Counter Games Xtree V0.18) - current version</h4>
+    <h4>Version 0.44 (MyFriendSuft IA Xtree V0.01) - current version</h4>
+    <ul>
+      <li>Initial version.</li>
+      <li>You can now have an AI companion on your handheld console (compatible with the `picante8_libretro.so` core). It uses a hybrid data compression system to make the most of the limited 64 blocks of `csdata`.</li>
+      <li>Access to hidden options is protected: hold B and press the "down" button twice. Access the "About" screen by holding B and pressing "left."</li>
+      <li>Integrated with an RTC (Real-Time Clock) and a session system, allowing your AI companion to get to know you gradually and interact with you more effectively. (As this is the first version, there may be bugs or limitations specifically regarding `csdata` storage. When the blocks fill up completely, the AI ​​may experience a form of "amnesia," as it will begin to discard the least relevant information.)</li>
+      <li>The avatar will display different emotions based on the topics discussed during your conversations.</li>
+      <li>Features a coherence engine and reasoning capabilities that evolve as you interact with the AI ​​more frequently. Please note that its accuracy may not always be entirely convincing; however, future updates—potentially leveraging the PICO-8 port by Jose Silva (which supports a 1MB `csdata` file) are expected to bring significant improvements! :)</li>
+      <li>Includes input safeguards for rapid button presses across the six main buttons to ensure greater stability.</li>
+      <li>Various settings are available; please note that the language cannot be changed once selected, so choose carefully though you are free to change the theme color.</li>
+      <li>More improvements are planned for the next update! :)</li>
+    </ul>
+    <h4>Version 0.43 (Counter Games Xtree V0.18)</h4>
     <ul>
       <li>Added functionality to remember the last game you used to track your achievements (compatible with both PICO-8 apps).</li>
       <li>Fixed a few minor issues :)</li>
