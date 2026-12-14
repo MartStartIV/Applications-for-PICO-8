@@ -236,7 +236,7 @@
   <!-- SHORTCUTS SECTION -->
   <h4>⌨️ Controls &amp; Key Shortcuts</h4>
   <ul>
-    <li><strong>D-Pad (Up / Down / Left / Right):</strong> Navigate the 3-layer virtual keyboard, move the internal text cursor within your message, and browse chat history or menu options.</li>
+    <li><strong>D-Pad (Up / Down / Left / Right):</strong> Navigate the 3-layer virtual keyboard, move the internal text cursor within your message, and menu options.</li>
     <li><strong>A Button:</strong> Confirm selections, insert characters on the virtual keyboard, and send your message to your AI companion.</li>
     <li><strong>B Button:</strong> Delete characters or cancel/return in submenus.</li>
     <li><strong>Hold B + Down (x2):</strong> Opens the protected hidden Options Menu (prevents accidental exits during gameplay).</li>
