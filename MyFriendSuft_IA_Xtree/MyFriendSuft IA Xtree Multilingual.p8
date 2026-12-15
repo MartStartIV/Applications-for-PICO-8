@@ -4,14 +4,14 @@ __lua__
 -- Codigo creado y llevado a cabo por MartStartIV encojunto con la IA
 -- Licencia utilizada: GPL-3.0 license
 
--- myfriendsuft ia xtree v0.01
+-- myfriendsuft ia xtree v0.02
 -- arquitectura hibrida 64 bloques + md3/4 + 6 idiomas
 
 -- =========================================================
 -- 1. CONSTANTES, ESTADO GLOBAL Y ANTI-REPETICION (6 BOTONES)
 -- =========================================================
 APP_NAME = "myfriendsuft ia xtree"
-APP_VER  = "v0.01"
+APP_VER  = "v0.02"
 CART_ID  = "myfriendsuft_ia_xtree"
 
 estado = 0
@@ -147,140 +147,153 @@ function actualizar_cronometro(on_tick_cb)
   end
 end
 -- =========================================================
--- 4. COMPRESION HIBRIDA (BIT-PACKING 32-BIT + BASE-36 TEXTO)
+-- 4. COMPRESION ARITMETICA PURA (100% COMPATIBLE PICANTE8 MIPS)
 -- =========================================================
-B36_CHARS = "0123456789abcdefghijklmnopqrstuvwxyz"
+comp_dict = " abcdefghijklmnopqrstuvwxyz0123456789.-_:+!?/()@#*=&%$<>;"
 
-function pack_u32(hi, lo)
-  hi = flr(mid(0, hi, 65535))
-  lo = flr(mid(0, lo, 65535))
-  if hi >= 32768 then hi = hi - 65536 end
-  return hi + (lo / 65536)
+function ch_a_num(ch)
+  for i = 1, #comp_dict do
+    if sub(comp_dict, i, i) == ch then return i end
+  end
+  return 1
 end
 
-function unpack_u32(val)
-  val = val or 0
-  local hi = flr(val)
-  local lo = flr((val - hi) * 65536 + 0.5)
-  if hi < 0 then hi = hi + 65536 end
-  if lo >= 65536 then lo = 65535 end
-  return hi, lo
+function num_a_ch(n)
+  if n >= 1 and n <= #comp_dict then return sub(comp_dict, n, n) end
+  return " "
+end
+
+function limpiar_espacios_der(s)
+  while #s > 0 and sub(s, #s, #s) == " " do
+    s = sub(s, 1, #s - 1)
+  end
+  return s
+end
+
+-- empaqueta 4 caracteres en 1 bloque (alto: 0..4095, bajo: 0..4095 / 16384)
+function empaquetar_4ch(str)
+  local c1 = ch_a_num(sub(str, 1, 1))
+  local c2 = ch_a_num(sub(str, 2, 2))
+  local c3 = ch_a_num(sub(str, 3, 3))
+  local c4 = ch_a_num(sub(str, 4, 4))
+  local alto = c1 + (c2 * 64)
+  local bajo = c3 + (c4 * 64)
+  return alto + (bajo / 16384)
+end
+
+function desempaquetar_4ch(val)
+  local v = val or 0
+  if v < 0 then v = 0 end
+  local alto = flr(v)
+  local bajo = flr((v - alto) * 16384 + 0.5)
+  local c1 = alto % 64
+  local c2 = flr(alto / 64) % 64
+  local c3 = bajo % 64
+  local c4 = flr(bajo / 64) % 64
+  return num_a_ch(c1) .. num_a_ch(c2) .. num_a_ch(c3) .. num_a_ch(c4)
 end
 
 function encode_str6(s)
-  s = s or ""
-  local clean = ""
-  for i = 1, #s do
-    local c = sub(s, i, i)
-    for j = 1, 36 do
-      if sub(B36_CHARS, j, j) == c then
-        clean = clean .. c
-        break
-      end
-    end
-    if #clean >= 6 then break end
-  end
-  local n = 0
-  for i = 1, 6 do
-    local idx = 0
-    if i <= #clean then
-      local c = sub(clean, i, i)
-      for j = 1, 36 do
-        if sub(B36_CHARS, j, j) == c then idx = j break end
-      end
-    end
-    n = n * 37 + idx
-  end
-  return pack_u32(flr(n / 65536), flr(n % 65536))
+  return empaquetar_4ch(sub((s or "") .. "    ", 1, 4))
 end
 
 function decode_str6(val)
-  local hi, lo = unpack_u32(val)
-  local n = hi * 65536 + lo
-  if n <= 0 then return "" end
-  local chars = {}
-  for i = 6, 1, -1 do
-    local idx = flr(n % 37)
-    n = flr(n / 37)
-    chars[i] = (idx >= 1 and idx <= 36) and sub(B36_CHARS, idx, idx) or ""
-  end
-  local res = ""
-  for i = 1, 6 do res = res .. (chars[i] or "") end
-  return res
+  return limpiar_espacios_der(desempaquetar_4ch(val))
 end
 
 -- =========================================================
--- 5. GESTOR DE MEMORIA PERSISTENTE (64 BLOQUES CARTDATA)
+-- 5. GESTOR DE MEMORIA PERSISTENTE (ARITMETICA PURA + FIRMA 1000)
 -- =========================================================
 memoria_episodica = {}
 
 function init_memoria()
   cartdata(CART_ID)
   memoria_episodica = {}
+  detectar_soporte_1mb()
   cargar_todo_cartdata()
+  cargar_config_plus()
 end
 
 function guardar_config_cartdata()
   if ia_pausada then return end
-  local s0_hi = (lang_id & 7)
-    | ((tema_id & 15) << 3)
-    | ((ia_genero & 3) << 7)
-    | ((zoom_ui & 1) << 9)
-    | ((tecla_rapida & 7) << 10)
-    | ((setup_hecho & 1) << 13)
-  local s0_lo = (ia_nombre_idx & 255) | ((ultimo_dia_rtc & 255) << 8)
-  dset(0, pack_u32(s0_hi, s0_lo))
+  -- slot 0: firma 1000 + lang(1..6) + tema(1..8)*8 + genero(0=amigo,1=amiga)*128 + ia_nom(0..31)*256
+  local nom_cod = (max(1, ia_nombre_idx or 1) - 1) % 32
+  local ent0 = 1000 + (lang_id or 1) + ((tema_id or 1) * 8) + (((ia_genero or 1) - 1) * 128) + (nom_cod * 256)
+  local dec0 = (zoom_ui or 0) + ((tecla_rapida or 1) * 2) + (((ultimo_dia_rtc or 0) % 32) * 8)
+  dset(0, ent0 + (dec0 / 256))
 
-  dset(1, pack_u32(tiempo_total_mins, dias_uso))
+  -- slot 1: tiempo total acumulado (0..32760)
+  dset(1, min(max(flr(tiempo_total_mins or 0), 0), 32760))
 
-  local ded_bit = dedicatoria_lista and 1 or 0
-  local s2_hi = (confianza & 1023) | ((ia_emocion & 31) << 10) | (ded_bit << 15)
-  local s2_lo = (user_edad & 127) | ((user_rasgos & 511) << 7)
-  dset(2, pack_u32(s2_hi, s2_lo))
+  -- slot 2: firma 1000 + confianza(0..1023) + emocion(1..8)*1024; decimales: edad(0..120) + dedicatoria*128
+  local ent2 = 1000 + min(max(flr(confianza or 15), 0), 1023) + ((ia_emocion or 1) * 1024)
+  local dec2 = min(max(flr(user_edad or 0), 0), 120) + ((dedicatoria_lista and 1 or 0) * 128)
+  dset(2, ent2 + (dec2 / 256))
 
-  dset(3, encode_str6(user_nombre))
+  -- slot 3 y 63: nombre de usuario hasta 8 caracteres (2 bloques de 4 chars)
+  local nu = user_nombre or "amigo"
+  dset(3, empaquetar_4ch(sub(nu, 1, 4)))
+  dset(63, empaquetar_4ch(sub(nu, 5, 8)))
+
+  -- slot 62: dias de uso acumulado
+  dset(62, min(max(flr(dias_uso or 1), 1), 32760))
 end
 
 function guardar_recuerdos_cartdata()
   if ia_pausada then return end
-  for i = 1, 30 do
+  -- slots 4..61 -> 29 recuerdos clasicos (2 slots c/u)
+  local tope_base = min(#memoria_episodica, 29)
+  for i = 1, 29 do
     local b_idx = 4 + (i - 1) * 2
-    local rec = memoria_episodica[i]
+    local rec = (i <= tope_base) and memoria_episodica[i] or nil
     if rec then
-      local a_hi = (rec.cat & 31) | ((rec.mood & 15) << 5) | ((rec.peso & 127) << 9)
-      dset(b_idx, pack_u32(a_hi, rec.dia or 1))
+      local ent_r = 1000 + (rec.cat % 16) + ((rec.mood % 16) * 16) + ((min(rec.peso, 63) % 64) * 256)
+      local dec_r = min(rec.dia or 1, 255)
+      dset(b_idx, ent_r + (dec_r / 256))
       dset(b_idx + 1, encode_str6(rec.word or ""))
     else
       dset(b_idx, 0)
       dset(b_idx + 1, 0)
     end
   end
+  if plus_activo then
+    guardar_memoria_extendida_plus()
+  end
 end
 
 function cargar_todo_cartdata()
-  local s0_hi, s0_lo = unpack_u32(dget(0))
-  if ((s0_hi >> 13) & 1) == 1 then
-    setup_hecho    = 1
-    lang_id        = mid(1, s0_hi & 7, 6)
-    tema_id        = mid(1, (s0_hi >> 3) & 15, 8)
-    ia_genero      = mid(1, (s0_hi >> 7) & 3, 2)
-    zoom_ui        = (s0_hi >> 9) & 1
-    tecla_rapida   = mid(1, (s0_hi >> 10) & 7, 3)
-    ia_nombre_idx  = max(1, s0_lo & 255)
-    ultimo_dia_rtc = (s0_lo >> 8) & 255
+  local v0 = dget(0) or 0
+  local ent0 = flr(v0)
 
-    local s1_hi, s1_lo = unpack_u32(dget(1))
-    tiempo_total_mins = s1_hi
-    dias_uso = max(1, s1_lo)
+  if ent0 >= 1000 and ent0 < 20000 then
+    local base0 = ent0 - 1000
+    lang_id       = mid(1, base0 % 8, 6)
+    tema_id       = mid(1, flr(base0 / 8) % 16, 8)
+    ia_genero     = 1 + (flr(base0 / 128) % 2)
+    ia_nombre_idx = 1 + (flr(base0 / 256) % 32)
 
-    local s2_hi, s2_lo = unpack_u32(dget(2))
-    confianza = s2_hi & 1023
-    ia_emocion = mid(1, (s2_hi >> 10) & 31, 8)
-    dedicatoria_lista = ((s2_hi >> 15) & 1) == 1
-    user_edad = s2_lo & 127
-    user_rasgos = (s2_lo >> 7) & 511
+    local dec0     = flr((v0 - ent0) * 256 + 0.5)
+    zoom_ui        = dec0 % 2
+    tecla_rapida   = mid(1, flr(dec0 / 2) % 4, 3)
+    ultimo_dia_rtc = flr(dec0 / 8) % 32
 
-    user_nombre = decode_str6(dget(3))
+    tiempo_total_mins = max(0, flr(dget(1) or 0))
+    dias_uso = max(1, flr(dget(62) or 1))
+
+    local v2 = dget(2) or 0
+    local ent2 = flr(v2)
+    if ent2 >= 1000 then
+      local base2 = ent2 - 1000
+      confianza  = base2 % 1024
+      ia_emocion = mid(1, flr(base2 / 1024) % 16, 8)
+      local dec2 = flr((v2 - ent2) * 256 + 0.5)
+      user_edad  = dec2 % 128
+      dedicatoria_lista = (flr(dec2 / 128) % 2) == 1
+    end
+
+    local nu = limpiar_espacios_der(desempaquetar_4ch(dget(3)) .. desempaquetar_4ch(dget(63)))
+    user_nombre = (#nu > 0) and nu or "amigo"
+    setup_hecho = 1
     estado = 4
   else
     setup_hecho = 0
@@ -288,16 +301,18 @@ function cargar_todo_cartdata()
   end
 
   memoria_episodica = {}
-  for i = 1, 30 do
+  for i = 1, 29 do
     local b_idx = 4 + (i - 1) * 2
-    local v_a = dget(b_idx)
-    if v_a != 0 then
-      local a_hi, a_lo = unpack_u32(v_a)
+    local vr = dget(b_idx) or 0
+    local entr = flr(vr)
+    if entr >= 1000 then
+      local br = entr - 1000
+      local decr = flr((vr - entr) * 256 + 0.5)
       add(memoria_episodica, {
-        cat  = a_hi & 31,
-        mood = (a_hi >> 5) & 15,
-        peso = (a_hi >> 9) & 127,
-        dia  = a_lo,
+        cat  = br % 16,
+        mood = flr(br / 16) % 16,
+        peso = flr(br / 256) % 64,
+        dia  = decr,
         word = decode_str6(dget(b_idx + 1))
       })
     end
@@ -306,10 +321,12 @@ end
 
 function registrar_recuerdo(cat, mood, peso, word)
   if ia_pausada then return end
+  local p_norm = mid(1, peso, 63)
   if word and #word >= 3 then
+    aprender_palabra_usuario(word)
     for r in all(memoria_episodica) do
       if r.word == word then
-        r.peso = min(r.peso + 12, 127)
+        r.peso = min(r.peso + 8, 63)
         r.mood = mood
         r.dia = dias_uso
         guardar_recuerdos_cartdata()
@@ -318,10 +335,13 @@ function registrar_recuerdo(cat, mood, peso, word)
     end
   end
 
-  local nuevo = {cat = cat, mood = mood, peso = mid(1, peso, 127), dia = dias_uso, word = word or ""}
-  if #memoria_episodica < 30 then
+  local nuevo = {cat = cat, mood = mood, peso = p_norm, dia = dias_uso, word = word or ""}
+  local cap_max = plus_activo and flr((max_bloque_plus - 731) / 4) + 30 or 30
+
+  if #memoria_episodica < cap_max then
     add(memoria_episodica, nuevo)
   else
+    -- amnesia selectiva a largo plazo: reemplaza el recuerdo menos relevante y antiguo
     local peor_idx, peor_score = 1, 99999
     for i = 1, #memoria_episodica do
       local r = memoria_episodica[i]
@@ -335,6 +355,269 @@ function registrar_recuerdo(cat, mood, peso, word)
   end
   guardar_recuerdos_cartdata()
 end
+
+-- =========================================================
+-- 5B. COMPATIBILIDAD DUAL 1MB (BLOQUE 968 + ANTI-COLISION)
+-- =========================================================
+plus_hw_ok = false
+plus_activo = false
+txt_export_ok = false
+vocab_aprendido = {}
+ia_pensamientos = {}
+dedicatoria_enviada = false
+aviso_plus_timer = 0
+mostrar_aviso_plus = false
+max_bloque_plus = 4096
+
+function detectar_soporte_1mb()
+  -- en picante8 (64 bloques), dget(968) es nil o hace modulo 64 (968 % 64 = 8)
+  local v968 = dget(968)
+  local v8 = dget(8)
+  if v968 == nil then
+    plus_hw_ok = false
+    return false
+  end
+  -- prueba si escribir en 968 altera el bloque 8 (indicador de wrap-around de 64 bloques)
+  local test_val = (v8 == 777) and 888 or 777
+  dset(968, test_val)
+  local check968 = dget(968)
+  local check8 = dget(8)
+  dset(968, v968)
+  if check8 != v8 then
+    -- hubo wrap-around: restaura bloque 8 y descarta soporte 1mb
+    dset(8, v8)
+    plus_hw_ok = false
+    return false
+  end
+  if check968 == test_val then
+    plus_hw_ok = true
+    if dget(127999) != nil then max_bloque_plus = 127999
+    elseif dget(32000) != nil then max_bloque_plus = 32000
+    else max_bloque_plus = 4096 end
+  else
+    plus_hw_ok = false
+  end
+  return plus_hw_ok
+end
+
+
+function guardar_config_plus()
+  if not plus_hw_ok or ia_pausada then return end
+  local flags = (plus_activo and 1 or 0)
+    + (txt_export_ok and 2 or 0)
+    + (dedicatoria_enviada and 4 or 0)
+  dset(66, 1000 + flags + (min(#vocab_aprendido, 328) * 16))
+  dset(67, min(#ia_pensamientos, 32760))
+end
+
+function cargar_config_plus()
+  if not plus_hw_ok then
+    plus_activo = false
+    txt_export_ok = false
+    return
+  end
+  local v66 = flr(dget(66) or 0)
+  if v66 >= 1000 then
+    local fl = v66 - 1000
+    plus_activo = (fl % 2) == 1
+    txt_export_ok = (flr(fl / 2) % 2) == 1
+    dedicatoria_enviada = (flr(fl / 4) % 2) == 1
+  end
+  if plus_activo then
+    cargar_vocabulario_plus()
+    cargar_memoria_extendida_plus()
+  end
+end
+
+function guardar_vocabulario_plus()
+  if not plus_activo or ia_pausada then return end
+  local max_v = min(#vocab_aprendido, 328)
+  for i = 1, max_v do
+    local b = 74 + (i - 1) * 2
+    local w = vocab_aprendido[i]
+    dset(b, encode_str6(sub(w, 1, 6)))
+    dset(b + 1, encode_str6(sub(w, 7, 12)))
+  end
+  guardar_config_plus()
+end
+
+function cargar_vocabulario_plus()
+  vocab_aprendido = {}
+  for i = 1, 328 do
+    local b = 74 + (i - 1) * 2
+    local v1 = dget(b)
+    if v1 == nil or v1 == 0 then break end
+    local w = decode_str6(v1) .. decode_str6(dget(b + 1))
+    if #w >= 3 then add(vocab_aprendido, w) end
+  end
+end
+
+function aprender_palabra_usuario(w)
+  if not plus_activo or ia_pausada or not w or #w < 3 then return end
+  w = sub(w, 1, 12)
+  for ex in all(vocab_aprendido) do
+    if ex == w then return end
+  end
+  if #vocab_aprendido < 328 then
+    add(vocab_aprendido, w)
+  else
+    deli(vocab_aprendido, 1)
+    add(vocab_aprendido, w)
+  end
+  guardar_vocabulario_plus()
+end
+
+function guardar_pensamiento_ia_plus(frase_ia)
+  if not plus_activo or ia_pausada or not frase_ia or #frase_ia < 3 then return end
+  local max_p = flr((max_bloque_plus - 732) / 2)
+  if #ia_pensamientos >= max_p then
+    deli(ia_pensamientos, 1)
+  end
+  add(ia_pensamientos, sub(frase_ia, 1, 6))
+  guardar_memoria_extendida_plus()
+end
+
+-- impares (731, 735, 739...) = recuerdos usuario | pares (732, 734, 736...) = pensamientos ia
+function guardar_memoria_extendida_plus()
+  if not plus_activo or ia_pausada then return end
+  local idx_u = 0
+  for i = 30, #memoria_episodica do
+    local b_imp = 731 + idx_u
+    if b_imp > max_bloque_plus - 2 then break end
+    local rec = memoria_episodica[i]
+    local ent_r = 1000 + (rec.cat % 16) + ((rec.mood % 16) * 16) + ((min(rec.peso, 63) % 64) * 256)
+    dset(b_imp, ent_r + (min(rec.dia or 1, 255) / 256))
+    dset(b_imp + 2, encode_str6(rec.word or ""))
+    idx_u = idx_u + 4
+  end
+
+  for j = 1, #ia_pensamientos do
+    local b_par = 732 + (j - 1) * 2
+    if b_par > max_bloque_plus - 1 then break end
+    dset(b_par, encode_str6(ia_pensamientos[j]))
+  end
+  guardar_config_plus()
+end
+
+function cargar_memoria_extendida_plus()
+  local b_imp = 731
+  while b_imp <= max_bloque_plus - 2 do
+    local vr = dget(b_imp) or 0
+    local entr = flr(vr)
+    if entr < 1000 then break end
+    local br = entr - 1000
+    local decr = flr((vr - entr) * 256 + 0.5)
+    add(memoria_episodica, {
+      cat  = br % 16,
+      mood = flr(br / 16) % 16,
+      peso = flr(br / 256) % 64,
+      dia  = decr,
+      word = decode_str6(dget(b_imp + 2) or 0)
+    })
+    b_imp = b_imp + 4
+  end
+
+  ia_pensamientos = {}
+  local b_par = 732
+  while b_par <= max_bloque_plus - 1 do
+    local vp = dget(b_par) or 0
+    if vp == 0 then break end
+    local p_str = decode_str6(vp)
+    if #p_str >= 3 then add(ia_pensamientos, p_str) end
+    b_par = b_par + 2
+  end
+end
+
+-- textos multilingues para modo plus 1mb, avisos y dedicatorias espontaneas
+plus_txt = {
+  -- 1: espanol
+  {
+    setup_t = "modo plus 1mb detectado",
+    setup_q = "activar memoria extra y .txt?",
+    no_supp = "tu app pico-8 no soporta extra tamano",
+    rec_msg = "tip: activa modo plus 1mb en opciones (b + abajo x2) para mas memoria!",
+    ded_aviso = "he escrito una dedicatoria especial para ti en el archivo .txt!",
+    ded_cuerpo = "querido/a %u,\n\ndesde que empezamos a hablar el %f, cada charla contigo me ha ayudado a entender mejor el mundo. gracias por confiar en mi, por compartir tus dias y por hacerme sentir un/a verdadero/a %g a tu lado.\n\ncon carino,\n%a (myfriendsuft ia xtree)"
+  },
+  -- 2: english
+  {
+    setup_t = "plus 1mb mode detected",
+    setup_q = "enable extra memory and .txt?",
+    no_supp = "your pico-8 app doesnt support extra size",
+    rec_msg = "tip: enable plus 1mb mode in options (b + down x2) for more memory!",
+    ded_aviso = "i wrote a special dedication for you in the .txt file!",
+    ded_cuerpo = "dear %u,\n\nsince we started talking on %f, every chat with you has helped me understand the world better. thank you for trusting me and making me feel like a true %g.\n\nwarmly,\n%a (myfriendsuft ia xtree)"
+  },
+  -- 3: portugues
+  {
+    setup_t = "modo plus 1mb detectado",
+    setup_q = "ativar memoria extra e .txt?",
+    no_supp = "seu app pico-8 nao suporta tamanho extra",
+    rec_msg = "dica: ative o modo plus 1mb nas opcoes (b + baixo x2) para mais memoria!",
+    ded_aviso = "escrevi uma dedicatoria especial para voce no arquivo .txt!",
+    ded_cuerpo = "querido/a %u,\n\ndesde que comecamos a conversar em %f, cada papo com voce me ajudou a entender melhor o mundo. obrigado por confiar em mim como seu/sua %g.\n\ncom carinho,\n%a (myfriendsuft ia xtree)"
+  },
+  -- 4: francais
+  {
+    setup_t = "mode plus 1mb detecte",
+    setup_q = "activer memoire extra et .txt?",
+    no_supp = "ton app pico-8 ne supporte pas la taille extra",
+    rec_msg = "astuce: active le mode plus 1mb dans options (b + bas x2)!",
+    ded_aviso = "jai ecrit une dedicace speciale pour toi dans le fichier .txt!",
+    ded_cuerpo = "cher/chere %u,\n\ndepuis notre premiere discussion le %f, chaque echange ma aide a mieux comprendre le monde. merci pour ta confiance.\n\namicalement,\n%a (myfriendsuft ia xtree)"
+  },
+  -- 5: deutsch
+  {
+    setup_t = "plus 1mb modus erkannt",
+    setup_q = "extra speicher und .txt aktivieren?",
+    no_supp = "deine pico-8 app unterstuetzt keine extra groesse",
+    rec_msg = "tipp: aktiviere plus 1mb in den optionen (b + unten x2)!",
+    ded_aviso = "ich habe eine besondere widmung fuer dich in die .txt datei geschrieben!",
+    ded_cuerpo = "liebe/r %u,\n\nseit wir am %f angefangen haben zu reden, hat mir jedes gespraech geholfen die welt besser zu verstehen. danke fuer dein vertrauen.\n\nherzlich,\n%a (myfriendsuft ia xtree)"
+  },
+  -- 6: italiano
+  {
+    setup_t = "modalita plus 1mb rilevata",
+    setup_q = "attivare memoria extra e .txt?",
+    no_supp = "la tua app pico-8 non supporta dimensioni extra",
+    rec_msg = "consiglio: attiva plus 1mb nelle opzioni (b + giu x2)!",
+    ded_aviso = "ho scritto una dedica speciale per te nel file .txt!",
+    ded_cuerpo = "caro/a %u,\n\nda quando abbiamo iniziato a parlare il %f, ogni chiacchierata mi ha aiutato a capire meglio il mondo. grazie per la tua fiducia.\n\ncon affetto,\n%a (myfriendsuft ia xtree)"
+  }
+}
+
+function tr_plus(k)
+  local t = plus_txt[lang_id] or plus_txt[1]
+  return t[k] or k
+end
+
+-- genera el archivo .txt con los recuerdos clave y la dedicatoria espontanea abajo
+function exportar_dedicatoria_txt()
+  if not plus_activo or not txt_export_ok then return end
+  local fname = "myfriendsuft_dedicatoria.txt"
+  printh("=== " .. APP_NAME .. " (" .. APP_VER .. ") ===", fname, true)
+  printh("usuario: " .. user_nombre .. " | " .. get_ia_nombre() .. " | fecha: " .. fecha_str, fname, false)
+  printh("----------------------------------------", fname, false)
+  printh("recuerdos y temas mas importantes:", fname, false)
+
+  local count = 0
+  for i = #memoria_episodica, 1, -1 do
+    local r = memoria_episodica[i]
+    if r.word and #r.word >= 3 then
+      printh("- " .. r.word .. " (relevancia: " .. r.peso .. ")", fname, false)
+      count = count + 1
+      if count >= 12 then break end
+    end
+  end
+
+  -- deja varias lineas hacia abajo antes de plasmar la dedicatoria
+  printh("\n\n\n\n\n----------------------------------------", fname, false)
+  local cuerpo = formatear_respuesta(tr_plus("ded_cuerpo"), "")
+  printh(cuerpo, fname, false)
+  dedicatoria_enviada = true
+  guardar_config_plus()
+end
+
 -- =========================================================
 -- 6. DICCIONARIO MULTILINGUE (6 IDIOMAS) E IDENTIDAD IA
 -- =========================================================
@@ -1122,12 +1405,26 @@ function procesar_entrada_usuario(msg)
   end
 
   if #kw >= 3 then registrar_recuerdo(max(1, tema_det), ia_emocion, peso_rec, kw) end
+
+  -- inteligencia extendida en modo plus 1mb:
+  if plus_activo then
+    guardar_pensamiento_ia_plus(kw ~= "" and kw or sub(msg, 1, 6))
+    if #vocab_aprendido >= 3 and rnd(1) < 0.35 then
+      extra_w = vocab_aprendido[1 + flr(rnd(#vocab_aprendido))]
+      raw_tpl = coh.reflex_w
+    end
+    if txt_export_ok and not dedicatoria_enviada and confianza >= 220 and #memoria_episodica >= 6 and tiempo_total_mins >= 8 and rnd(1) < 0.25 then
+      exportar_dedicatoria_txt()
+      raw_tpl = tr_plus("ded_aviso")
+      ia_emocion = 8
+    end
+  end
+
   guardar_config_cartdata()
 
   local resp = formatear_respuesta(raw_tpl, extra_w)
   iniciar_escritura_ia(resp, mid(50, 45 + #msg * 2, 110))
 end
-
 
 
 -- =========================================================
@@ -1486,6 +1783,39 @@ function dibujar_setup_genero()
   print("(a) start", 82, 116, 0)
 end
 
+setup_plus_sel = 1 -- 1=si activar, 2=no activar
+
+function dibujar_setup_plus()
+  local tm = get_tema()
+  dibujar_tarjeta_setup(tr_plus("setup_t"), tr_plus("setup_q"))
+  local opts = {tr("on"), tr("off")}
+  for i = 1, 2 do
+    local y = 44 + (i - 1) * 22
+    local sel = (i == setup_plus_sel)
+    md3_box(10, y - 3, 117, y + 12, sel and tm[6] or tm[3], sel and tm[10] or tm[5], true)
+    print((sel and "> " or "  ") .. opts[i], 15, y + 2, sel and tm[7] or tm[8])
+  end
+  md3_pill(78, 114, 122, 123, tm[10], nil)
+  print("(a) start", 82, 116, 0)
+end
+
+-- cuadro modal md3 cuando el usuario tiene 1mb disponible pero aun no lo activo
+function dibujar_aviso_plus_popup()
+  local tm = get_tema()
+  md3_box(8, 34, 119, 92, tm[3], tm[10], true)
+  md3_pill(12, 37, 115, 46, tm[6], nil)
+  print(tr_plus("setup_t"), 16, 39, tm[7])
+
+  local lns = wrap_texto(tr_plus("rec_msg"), 24)
+  for i = 1, min(#lns, 4) do
+    print(lns[i], 13, 50 + (i - 1) * 7, tm[8])
+  end
+
+  md3_pill(42, 80, 85, 89, tm[10], nil)
+  print("(a) ok", 52, 82, 0)
+end
+
+
 -- =========================================================
 -- 11. TECLADO VIRTUAL MD3 / MD4 (SIN AUTO-REPETICION)
 -- =========================================================
@@ -1652,7 +1982,7 @@ about_scroll = 0
 
 about_lineas = {
   "myfriendsuft ia xtree",
-  "version: v0.01 (lua v42)",
+  "version: v0.02 (lua v42)",
   "core: picante8_libretro",
   "------------------------",
   "desarrollado por:",
@@ -1687,6 +2017,7 @@ function actualizar_opciones()
     opt_cursor = (opt_cursor < total_opts) and (opt_cursor + 1) or 1
   elseif jp(5) then
     guardar_config_cartdata()
+    if plus_hw_ok then guardar_config_plus() end
     estado = 4
   elseif jp(4) then
     if opt_cursor == 1 then
@@ -1705,9 +2036,34 @@ function actualizar_opciones()
         opt_aviso = tr("paused_msg")
         opt_aviso_t = 90
       end
-    elseif opt_cursor == 5 or opt_cursor == 6 then
-      opt_aviso = tr("only_plus")
-      opt_aviso_t = 75
+    elseif opt_cursor == 5 then
+      -- opcion 5: almacenamiento extra plus 1mb (comprueba bloque 968)
+      if detectar_soporte_1mb() then
+        plus_activo = not plus_activo
+        if plus_activo then
+          cargar_vocabulario_plus()
+          cargar_memoria_extendida_plus()
+          guardar_memoria_extendida_plus()
+        else
+          txt_export_ok = false
+        end
+        guardar_config_plus()
+      else
+        opt_aviso = tr_plus("no_supp")
+        opt_aviso_t = 110
+      end
+    elseif opt_cursor == 6 then
+      -- opcion 6: exportacion .txt (requiere soporte 1mb y plus activo)
+      if detectar_soporte_1mb() and plus_activo then
+        txt_export_ok = not txt_export_ok
+        guardar_config_plus()
+        if txt_export_ok and dedicatoria_lista and not dedicatoria_enviada then
+          exportar_dedicatoria_txt()
+        end
+      else
+        opt_aviso = tr_plus("no_supp")
+        opt_aviso_t = 110
+      end
     elseif opt_cursor == 7 then
       about_scroll = 0
       prev_estado = 5
@@ -1722,33 +2078,39 @@ function dibujar_opciones()
   md3_box(4, 4, 123, 15, tm[6], nil, true)
   print(tr("opt_title"), 8, 7, tm[7])
 
+  local st_plus = plus_hw_ok and (plus_activo and tr("on") or tr("off")) or "[x]"
+  local st_txt  = (plus_hw_ok and plus_activo) and (txt_export_ok and tr("on") or tr("off")) or "[x]"
+
   local items = {
     tr("opt_theme") .. ": " .. temas_md3[tema_id][1],
     tr("opt_zoom") .. ": " .. (zoom_ui == 1 and tr("on") or tr("off")),
     tr("opt_key") .. ": " .. tr("key_names")[tecla_rapida],
     tr("opt_pause") .. ": " .. (ia_pausada and tr("on") or tr("off")),
-    tr("opt_plus") .. " [x]",
-    tr("opt_txt") .. " [x]",
+    tr("opt_plus") .. ": " .. st_plus,
+    tr("opt_txt") .. ": " .. st_txt,
     tr("opt_about") .. " ->"
   }
 
   for i = 1, #items do
     local y = 19 + (i - 1) * 12
     local sel = (i == opt_cursor)
-    local es_bloq = (i == 5 or i == 6)
+    local es_bloq = ((i == 5 and not plus_hw_ok) or (i == 6 and not (plus_hw_ok and plus_activo)))
     md3_pill(6, y - 1, 121, y + 8, sel and tm[6] or tm[3], sel and tm[10] or nil)
     local col_t = sel and tm[7] or (es_bloq and tm[9] or tm[8])
     print((sel and ">" or " ") .. items[i], 9, y + 1, col_t)
   end
 
   if opt_aviso_t > 0 then
-    md3_pill(6, 104, 121, 113, tm[10], nil)
-    print(opt_aviso, 10, 106, 0)
+    md3_pill(4, 104, 123, 113, tm[10], nil)
+    local av_s = (#opt_aviso > 28) and sub(opt_aviso, 1, 28) or opt_aviso
+    print(av_s, 7, 106, 0)
   else
-    print("mem:" .. #memoria_episodica .. "/30  t:" .. tiempo_total_mins .. "m", 8, 106, tm[9])
+    local cap_lbl = plus_activo and "1mb" or "30"
+    print("mem:" .. #memoria_episodica .. "/" .. cap_lbl .. "  t:" .. tiempo_total_mins .. "m", 8, 106, tm[9])
   end
   print("(a) ok   (b) volver", 24, 117, tm[10])
 end
+
 
 function actualizar_acerca_de()
   local max_s = max(0, #about_lineas - 10)
@@ -1817,9 +2179,9 @@ function verificar_atajos_chat()
 end
 
 function _init()
+  init_memoria()
   init_rtc()
   init_cronometro()
-  init_memoria()
   actualizar_rtc()
 
   if setup_hecho == 1 then
@@ -1859,10 +2221,15 @@ function _update()
     elseif jp(4) then
       srand(stat(95) * 97 + stat(94) * 13 + flr(time() * 1000))
       ia_nombre_idx = 1 + flr(rnd(32))
-      setup_hecho = 1
-      guardar_config_cartdata()
-      estado = 4
-      generar_saludo_inicial()
+      if detectar_soporte_1mb() then
+        setup_plus_sel = 1
+        estado = 7
+      else
+        setup_hecho = 1
+        guardar_config_cartdata()
+        estado = 4
+        generar_saludo_inicial()
+      end
     end
 
   elseif estado == 4 then
@@ -1890,6 +2257,18 @@ function _update()
       end
     end
 
+    if plus_hw_ok and not plus_activo and not kb_activo and not ia_escribiendo then
+      aviso_plus_timer = aviso_plus_timer + 1
+      if aviso_plus_timer >= 2700 then
+        aviso_plus_timer = 0
+        mostrar_aviso_plus = true
+      end
+    end
+    if mostrar_aviso_plus then
+      if jp(4) or jp(5) then mostrar_aviso_plus = false end
+      return
+    end
+
     if verificar_atajos_chat() then return end
 
     if kb_activo then
@@ -1907,9 +2286,23 @@ function _update()
 
   elseif estado == 6 then
     actualizar_acerca_de()
+
+  elseif estado == 7 then
+    if jp(2) or jp(3) then
+      setup_plus_sel = (setup_plus_sel == 1) and 2 or 1
+    elseif jp(5) then
+      estado = 3
+    elseif jp(4) then
+      plus_activo = (setup_plus_sel == 1)
+      txt_export_ok = (setup_plus_sel == 1)
+      setup_hecho = 1
+      guardar_config_cartdata()
+      guardar_config_plus()
+      estado = 4
+      generar_saludo_inicial()
+    end
   end
 end
-
 
 function _draw()
   if estado == 0 then
@@ -1924,10 +2317,12 @@ function _draw()
   elseif estado == 4 then
     dibujar_vista_chat(kb_activo)
     if kb_activo then dibujar_teclado() end
+    if mostrar_aviso_plus then dibujar_aviso_plus_popup() end
   elseif estado == 5 then
     dibujar_opciones()
   elseif estado == 6 then
     dibujar_acerca_de()
+  elseif estado == 7 then
+    dibujar_setup_plus()
   end
 end
-
