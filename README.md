@@ -187,7 +187,7 @@
 <!-- APP CARD START: MYFRIENDSUFT IA XTREE -->
 <div>
   <!-- APP HEADER -->
-  <h3>🤖 MyFriendSuft IA Xtree <kbd>V0.01</kbd></h3>
+  <h3>🤖 MyFriendSuft IA Xtree <kbd>V0.02</kbd></h3>
   
   <!-- APP DESCRIPTION -->
   <p>
@@ -251,7 +251,19 @@
   <details>
     <summary><strong>📋 Click to view Version History & Changelog</strong></summary>
     <br>
-    <h4>Version 0.44 (MyFriendSuft IA Xtree V0.01) - current version</h4>
+    <h4>Version 0.45 (MyFriendSuft IA Xtree V0.02) - current version</h4>
+    <ul>
+      <li>Fixed a critical issue where initial configurations would only partially load, as well as a problem affecting the AI ​​chat companion.</li>
+      <li>Initial configuration now includes detection of large `csdata` files, with an option to export them as `.txt` files for activation useful when using the app with configurations that lack this extension.</li>
+      <li>Data migration support added for future improvement updates.</li>
+      <li>Implemented "Extra Plus" memory functionality along with a data anti collision system, preventing accidental data deletion or data conflicts.</li>
+      <li>Built in learning capability via 1MB `csdata` files (compatible exclusively with the PICO-8 port app developed by Jose Silva).</li>
+      <li>Anti collision logic now separates even and odd entries, incorporating a "selective amnesia" feature.</li>
+      <li>Automatic `.txt` export, featuring spontaneous, personalized messages based on your conversations with the AI.</li>
+      <li>Enhanced, adaptive persistence engine for cross-app compatibility (with certain limitations when using `picante8_libretro.so`).</li>
+      <li>Various other fixes applied :)</li>
+    </ul>
+    <h4>Version 0.44 (MyFriendSuft IA Xtree V0.01)</h4>
     <ul>
       <li>Initial version.</li>
       <li>You can now have an AI companion on your handheld console (compatible with the `picante8_libretro.so` core). It uses a hybrid data compression system to make the most of the limited 64 blocks of `csdata`.</li>
