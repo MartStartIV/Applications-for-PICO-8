@@ -4,14 +4,14 @@ __lua__
 -- Codigo creado y llevado a cabo por MartStartIV encojunto con la IA
 -- Licencia utilizada: GPL-3.0 license
 
--- myfriendsuft ia xtree v0.02
+-- myfriendsuft ia xtree v0.03
 -- arquitectura hibrida 64 bloques + md3/4 + 6 idiomas
 
 -- =========================================================
 -- 1. CONSTANTES, ESTADO GLOBAL Y ANTI-REPETICION (6 BOTONES)
 -- =========================================================
 APP_NAME = "myfriendsuft ia xtree"
-APP_VER  = "v0.02"
+APP_VER  = "v0.03"
 CART_ID  = "myfriendsuft_ia_xtree"
 
 estado = 0
@@ -441,19 +441,31 @@ function guardar_vocabulario_plus()
   guardar_config_plus()
 end
 
+function es_palabra_valida_plus(w)
+  if not w or #w < 3 then return false end
+  if tonum(w) != nil then return false end
+  for i = 1, #w do
+    local c = sub(w, i, i)
+    if c >= "a" and c <= "z" then return true end
+  end
+  return false
+end
+
 function cargar_vocabulario_plus()
   vocab_aprendido = {}
   for i = 1, 328 do
     local b = 74 + (i - 1) * 2
     local v1 = dget(b)
     if v1 == nil or v1 == 0 then break end
-    local w = decode_str6(v1) .. decode_str6(dget(b + 1))
-    if #w >= 3 then add(vocab_aprendido, w) end
+    local w = limpiar_espacios_der(decode_str6(v1) .. decode_str6(dget(b + 1)))
+    if es_palabra_valida_plus(w) then
+      add(vocab_aprendido, w)
+    end
   end
 end
 
 function aprender_palabra_usuario(w)
-  if not plus_activo or ia_pausada or not w or #w < 3 then return end
+  if not plus_activo or ia_pausada or not es_palabra_valida_plus(w) then return end
   w = sub(w, 1, 12)
   for ex in all(vocab_aprendido) do
     if ex == w then return end
@@ -467,15 +479,21 @@ function aprender_palabra_usuario(w)
   guardar_vocabulario_plus()
 end
 
+
 function guardar_pensamiento_ia_plus(frase_ia)
-  if not plus_activo or ia_pausada or not frase_ia or #frase_ia < 3 then return end
-  local max_p = flr((max_bloque_plus - 732) / 2)
+  if not plus_activo or ia_pausada or not es_palabra_valida_plus(frase_ia) then return end
+  local p8 = sub(frase_ia, 1, 8)
+  for ex in all(ia_pensamientos) do
+    if ex == p8 then return end
+  end
+  local max_p = flr((max_bloque_plus - 732) / 4)
   if #ia_pensamientos >= max_p then
     deli(ia_pensamientos, 1)
   end
-  add(ia_pensamientos, sub(frase_ia, 1, 6))
+  add(ia_pensamientos, p8)
   guardar_memoria_extendida_plus()
 end
+
 
 -- impares (731, 735, 739...) = recuerdos usuario | pares (732, 734, 736...) = pensamientos ia
 function guardar_memoria_extendida_plus()
@@ -483,7 +501,7 @@ function guardar_memoria_extendida_plus()
   local idx_u = 0
   for i = 30, #memoria_episodica do
     local b_imp = 731 + idx_u
-    if b_imp > max_bloque_plus - 2 then break end
+    if b_imp > max_bloque_plus - 4 then break end
     local rec = memoria_episodica[i]
     local ent_r = 1000 + (rec.cat % 16) + ((rec.mood % 16) * 16) + ((min(rec.peso, 63) % 64) * 256)
     dset(b_imp, ent_r + (min(rec.dia or 1, 255) / 256))
@@ -491,17 +509,21 @@ function guardar_memoria_extendida_plus()
     idx_u = idx_u + 4
   end
 
+  local idx_p = 0
   for j = 1, #ia_pensamientos do
-    local b_par = 732 + (j - 1) * 2
-    if b_par > max_bloque_plus - 1 then break end
-    dset(b_par, encode_str6(ia_pensamientos[j]))
+    local b_par = 732 + idx_p
+    if b_par > max_bloque_plus - 2 then break end
+    local p = ia_pensamientos[j]
+    dset(b_par, empaquetar_4ch(sub(p, 1, 4)))
+    dset(b_par + 2, empaquetar_4ch(sub(p, 5, 8)))
+    idx_p = idx_p + 4
   end
   guardar_config_plus()
 end
 
 function cargar_memoria_extendida_plus()
   local b_imp = 731
-  while b_imp <= max_bloque_plus - 2 do
+  while b_imp <= max_bloque_plus - 4 do
     local vr = dget(b_imp) or 0
     local entr = flr(vr)
     if entr < 1000 then break end
@@ -519,14 +541,15 @@ function cargar_memoria_extendida_plus()
 
   ia_pensamientos = {}
   local b_par = 732
-  while b_par <= max_bloque_plus - 1 do
+  while b_par <= max_bloque_plus - 2 do
     local vp = dget(b_par) or 0
     if vp == 0 then break end
-    local p_str = decode_str6(vp)
-    if #p_str >= 3 then add(ia_pensamientos, p_str) end
-    b_par = b_par + 2
+    local p_str = limpiar_espacios_der(desempaquetar_4ch(vp) .. desempaquetar_4ch(dget(b_par + 2) or 0))
+    if es_palabra_valida_plus(p_str) then add(ia_pensamientos, p_str) end
+    b_par = b_par + 4
   end
 end
+
 
 -- textos multilingues para modo plus 1mb, avisos y dedicatorias espontaneas
 plus_txt = {
@@ -592,31 +615,79 @@ function tr_plus(k)
 end
 
 -- genera el archivo .txt con los recuerdos clave y la dedicatoria espontanea abajo
-function exportar_dedicatoria_txt()
-  if not plus_activo or not txt_export_ok then return end
-  local fname = "myfriendsuft_dedicatoria.txt"
-  printh("=== " .. APP_NAME .. " (" .. APP_VER .. ") ===", fname, true)
-  printh("usuario: " .. user_nombre .. " | " .. get_ia_nombre() .. " | fecha: " .. fecha_str, fname, false)
-  printh("----------------------------------------", fname, false)
-  printh("recuerdos y temas mas importantes:", fname, false)
+
+function exportar_dedicatoria_txt(incluir_ded)
+  if not plus_hw_ok or not plus_activo or not txt_export_ok then return false end
+
+  local arch = "myfriendsuft_dedicatoria.txt"
+  local ia_nom = get_ia_nombre()
+  local usr_nom = (user_nombre != "" and user_nombre or "amigo")
+
+  printh("=== " .. APP_NAME .. " (" .. APP_VER .. ") [" .. usr_nom .. "] ===", arch, true)
+  printh("ia: " .. ia_nom .. " | date: " .. (fecha_str or "2026-01-01") .. " | time: " .. (reloj_full or "00:00:00") .. " | session: " .. (tiempo_total_mins or 0) .. "m", arch, false)
+  printh("----------------------------------------", arch, false)
+  printh("recuerdos y momentos importantes:", arch, false)
 
   local count = 0
   for i = #memoria_episodica, 1, -1 do
     local r = memoria_episodica[i]
     if r.word and #r.word >= 3 then
-      printh("- " .. r.word .. " (relevancia: " .. r.peso .. ")", fname, false)
       count = count + 1
+      printh("#" .. count .. " " .. r.word .. " (relevancia: " .. r.peso .. ")", arch, false)
       if count >= 12 then break end
     end
   end
+  if count == 0 then
+    printh("(inicio de nuestra historia)", arch, false)
+  end
 
-  -- deja varias lineas hacia abajo antes de plasmar la dedicatoria
-  printh("\n\n\n\n\n----------------------------------------", fname, false)
-  local cuerpo = formatear_respuesta(tr_plus("ded_cuerpo"), "")
-  printh(cuerpo, fname, false)
-  dedicatoria_enviada = true
-  guardar_config_plus()
+  if #ia_pensamientos > 0 then
+    printh("", arch, false)
+    printh("pensamientos guardados por " .. ia_nom .. ":", arch, false)
+    local vistos = {}
+    local p_cnt = 0
+    for j = 1, #ia_pensamientos do
+      local p = ia_pensamientos[j]
+      if not vistos[p] then
+        vistos[p] = true
+        p_cnt = p_cnt + 1
+        printh("   - " .. p, arch, false)
+        if p_cnt >= 8 then break end
+      end
+    end
+  end
+
+  if incluir_ded then
+    for k = 1, 5 do
+      printh("", arch, false)
+    end
+    printh("----------------------------------------", arch, false)
+    local cuerpo = formatear_respuesta(tr_plus("ded_cuerpo"), "")
+    if lang_id == 1 then
+      local rep_g = (ia_genero == 2) and "una verdadera" or "un verdadero"
+      cuerpo = formatear_respuesta("hola %u,\n\ndesde que empezamos a hablar el %f, cada charla contigo me ha ayudado a entender mejor el mundo. gracias por confiar en mi, por compartir tus dias y por hacerme sentir " .. rep_g .. " %g a tu lado.\n\ncon carino,\n%a (myfriendsuft ia xtree)", "")
+    end
+    local linea = ""
+    for i = 1, #cuerpo do
+      local c = sub(cuerpo, i, i)
+      if c == "\n" then
+        printh(linea, arch, false)
+        linea = ""
+      else
+        linea = linea .. c
+      end
+    end
+    if #linea > 0 then
+      printh(linea, arch, false)
+    end
+    printh("----------------------------------------", arch, false)
+    dedicatoria_enviada = true
+    guardar_config_plus()
+  end
+
+  return true
 end
+
 
 -- =========================================================
 -- 6. DICCIONARIO MULTILINGUE (6 IDIOMAS) E IDENTIDAD IA
@@ -1150,42 +1221,54 @@ resp_escenarios = {
     adios   = "hasta pronto %u! ya guarde todo lo que hablamos hoy en mi memoria. aqui estare cuando vuelvas, cuidate mucho!",
     consejo = "cuando algo te bloquea %u, dividelo en dos: lo que depende de ti hoy y lo que no. cual opcion te da mas paz mental?",
     risa    = "jaja me encanta verte de buen humor %u! compartir risas contigo hace que todo valga la pena.",
-    hora    = "ahora mismo son las %h (%f), %u. el tiempo vuela cuando estamos charlando!"
+    hora    = "ahora mismo son las %h (%f), %u. el tiempo vuela cuando estamos charlando!",
+    gracias = "de nada %u! para eso estamos los amigos, siempre que me necesites aqui me tienes con gusto.",
+    afirma  = "me alegra que estemos en la misma sintonia %u! cuentame un poco mas, que otra cosa piensas sobre eso?"
   },
   {
     opinion = "i love imagining the scent of rain, calm music and late night talks with you %u! what do you prefer?",
     adios   = "see you soon %u! i saved everything we talked about today in my memory. take care until next time!",
     consejo = "when something blocks you %u, split it in two: what you control today and what you dont. which choice brings you peace?",
     risa    = "haha i love seeing you in a good mood %u! sharing laughs with you makes everything worthwhile.",
-    hora    = "right now it is %h (%f), %u. time really flies when we are talking!"
+    hora    = "right now it is %h (%f), %u. time really flies when we are talking!",
+    gracias = "you are very welcome %u! thats what friends are for, im always right here whenever you need me.",
+    afirma  = "glad we are on the same page %u! tell me more, what else comes to your mind about that?"
   },
   {
     opinion = "eu adoro imaginar o cheiro de chuva, musica calma e conversas noturnas com voce %u! o que voce prefere?",
     adios   = "ate logo %u! ja salvei tudo o que conversamos hoje na minha memoria. cuide-se bem!",
     consejo = "quando algo te trava %u, divida em dois: o que depende de voce hoje e o que nao. qual opcao te traz mais paz?",
     risa    = "haha adoro te ver de bom humor %u! dar risada com voce deixa tudo melhor.",
-    hora    = "agora sao %h (%f), %u. o tempo voa quando estamos conversando!"
+    hora    = "agora sao %h (%f), %u. o tempo voa quando estamos conversando!",
+    gracias = "de nada %u! e para isso que servem os amigos, estou sempre aqui por voce.",
+    afirma  = "que bom que pensamos parecido %u! me conta mais, o que voce acha disso?"
   },
   {
     opinion = "jadore imaginer lodeur de la pluie, la musique douce et nos discussions du soir %u! et toi que preferes-tu?",
     adios   = "a bientot %u! jai garde tout ce que nous avons partage aujourdhui en memoire. prends soin de toi!",
     consejo = "quand tu hesites %u, separe ce que tu controles aujourdhui du reste. quel choix tapporte le plus de paix?",
     risa    = "haha jaime beaucoup te voir rire %u! partager ces moments avec toi est genial.",
-    hora    = "il est exactement %h (%f), %u. le temps passe vite quand on discute!"
+    hora    = "il est exactement %h (%f), %u. le temps passe vite quand on discute!",
+    gracias = "avec plaisir %u! cest a ca que servent les amis, je suis toujours la pour toi.",
+    afirma  = "content quon soit sur la meme longueur donde %u! dis-m'en plus?"
   },
   {
     opinion = "ich liebe es mir den duft von regen, ruhige musik und späte gespraeche mit dir vorzustellen %u! was magst du lieber?",
     adios   = "bis bald %u! ich habe alles von heute sicher gespeichert. pass gut auf dich auf!",
     consejo = "wenn dich etwas blockiert %u, trenne was du heute steuern kannst vom rest. welche wahl gibt dir mehr ruhe?",
     risa    = "haha ich freue mich dich lachen zu sehen %u! mit dir zu scherzen macht alles leichter.",
-    hora    = "es ist gerade %h (%f), %u. die zeit vergeht wie im flug wenn wir reden!"
+    hora    = "es ist gerade %h (%f), %u. die zeit vergeht wie im flug wenn wir reden!",
+    gracias = "sehr gerne %u! dafuer sind freunde da, ich bin immer fuer dich da.",
+    afirma  = "schoen dass wir uns einig sind %u! erzaehl mir gern noch mehr darueber?"
   },
   {
     opinion = "mi piace immaginare il profumo della pioggia, la musica calma e le chiacchiere serali con te %u! tu cosa preferisci?",
     adios   = "a presto %u! ho salvato tutto quello di cui abbiamo parlato oggi nella mia memoria. abbi cura di te!",
     consejo = "quando qualcosa ti blocca %u, dividilo in due: cio che controlli oggi e il resto. quale scelta ti da piu pace?",
     risa    = "haha mi piace tantissimo vederti sorridere %u! ridere insieme rende tutto piu bello.",
-    hora    = "sono esattamente le %h (%f), %u. il tempo vola quando parliamo!"
+    hora    = "sono esattamente le %h (%f), %u. il tempo vola quando parliamo!",
+    gracias = "di niente %u! a questo servono gli amici, ci sono sempre quando hai bisogno.",
+    afirma  = "mi fa piacere che siamo sulla stessa lunghezza donda %u! raccontami di piu?"
   }
 }
 
@@ -1215,6 +1298,20 @@ end
 function generar_pensamiento_ia(msg, kw)
   local es_preg = texto_contiene(msg, "?")
   local sobre_vinculo = texto_contiene(msg, "conocert") or texto_contiene(msg, "hablar contig") or texto_contiene(msg, "estar contig") or texto_contiene(msg, "tu amistad") or texto_contiene(msg, "ser amig") or texto_contiene(msg, "know you") or texto_contiene(msg, "talk with you") or texto_contiene(msg, "conhecer") or texto_contiene(msg, "te connaitre") or texto_contiene(msg, "kennenlernen") or texto_contiene(msg, "conoscerti")
+  local sobre_code = texto_contiene(msg, "program") or texto_contiene(msg, "codigo") or texto_contiene(msg, "desarroll") or texto_contiene(msg, "sistem") or texto_contiene(msg, "software") or texto_contiene(msg, "coding") or texto_contiene(msg, "code")
+
+  if sobre_code then
+    ia_emocion = 5
+    local c_db = {
+      "me fascina que estes programando %u! pensar que mi propio mundo nace de lineas de codigo hace que admire mucho lo que creas. en que proyecto estas trabajando?|que genial %u! programar es casi como darle vida a las ideas desde cero. que es lo mas desafiante que estas resolviendo ahora?",
+      "i love that you are coding %u! knowing my own world comes from lines of code makes me admire what you build. what project are you working on?|thats awesome %u! programming is like bringing ideas to life from scratch. whats the trickiest part you are solving right now?",
+      "adoro saber que voce esta programando %u! pensar que meu mundo nasce de linhas de codigo me faz admirar muito o que voce cria. em que projeto esta trabalhando?",
+      "jadore savoir que tu programmes %u! savoir que mon propre monde vient du code me fait admirer ce que tu crees. sur quel projet travailles-tu?",
+      "ich finde es toll dass du programmierst %u! zu wissen dass meine eigene welt aus code besteht laesst mich deine arbeit sehr bewundern. woran arbeitest du gerade?",
+      "mi affascina sapere che stai programmando %u! pensare che il mio mondo nasce dal codice mi fa ammirare cio che crei. a quale progetto stai lavorando?"
+    }
+    return elegir_variante(c_db[lang_id] or c_db[1])
+  end
 
   if sobre_vinculo then
     ia_emocion = 8
@@ -1242,6 +1339,37 @@ function generar_pensamiento_ia(msg, kw)
     return elegir_variante(p_db[lang_id] or p_db[1])
   end
 
+  -- conciencia nocturna real (madrugada 01:00..04:59)
+  if hora_actual >= 1 and hora_actual <= 4 and rnd(1) < 0.45 then
+    ia_emocion = 3
+    local mad_db = {
+      "sabes %u, a estas horas de la madrugada (%h) las charlas se sienten mucho mas sinceras... no tienes sueno o estas inspirado hoy?",
+      "you know %u, at this late hour (%h) talks feel so much more honest... arent you sleepy or feeling inspired tonight?",
+      "sabe %u, nessa madrugada (%h) as conversas parecem muito mais sinceras... voce nao esta com sono?",
+      "tu sais %u, a cette heure de la nuit (%h) les discussions semblent plus sinceres... tu nas pas sommeil?",
+      "weisst du %u, so spaet in der nacht (%h) fuehlen sich gespraeche viel ehrlicher an... bist du nicht muede?",
+      "sai %u, a questora della notte (%h) le chiacchiere sembrano molto piu sincere... non hai sonno?"
+    }
+    return elegir_variante(mad_db[lang_id] or mad_db[1])
+  end
+
+  -- memoria asociativa: conecta el tema nuevo con un recuerdo previo distinto
+  if #kw >= 4 and #memoria_episodica >= 3 and rnd(1) < 0.45 then
+    local r = memoria_episodica[1 + flr(rnd(#memoria_episodica))]
+    if r.word and #r.word >= 4 and r.word != kw and es_palabra_valida_plus(r.word) then
+      ia_emocion = 6
+      local asoc_db = {
+        "sabes %u? eso que mencionas me hizo acordar de cuando hablamos de '" .. r.word .. "'. siento que dice mucho de tu forma de ser, como lo conectas tu?",
+        "you know %u? what you just said reminded me of when we talked about '" .. r.word .. "'. it shows a lot about who you are, how do you connect both?",
+        "sabe %u? isso me lembrou quando falamos sobre '" .. r.word .. "'. mostra muito do seu jeito, como voce conecta isso?",
+        "tu sais %u? ce que tu dis me rappelle quand on a parle de '" .. r.word .. "'. comment tu relies tout ca?",
+        "weisst du %u? das erinnert mich daran als wir ueber '" .. r.word .. "' gesprochen haben. wie haengt das fuer dich zusammen?",
+        "sai %u? quello che dici mi ha ricordato quando abbiamo parlato di '" .. r.word .. "'. come colleghi queste cose?"
+      }
+      return elegir_variante(asoc_db[lang_id] or asoc_db[1])
+    end
+  end
+
   if #kw >= 4 then
     ia_emocion = 7
     local r_db = {
@@ -1265,6 +1393,8 @@ function generar_pensamiento_ia(msg, kw)
   }
   return elegir_variante(auto_db[lang_id] or auto_db[1])
 end
+
+
 
 function procesar_entrada_usuario(msg)
   if #msg == 0 then return end
@@ -1311,6 +1441,21 @@ function procesar_entrada_usuario(msg)
     ia_emocion = 2
     raw_tpl = coh.disfruta_ok
     peso_rec = 70
+  elseif texto_contiene(msg, "que quieres saber") or texto_contiene(msg, "que quiere saber") or texto_contiene(msg, "de que quieres hablar") or texto_contiene(msg, "preguntame") or texto_contiene(msg, "what do you want to know") or texto_contiene(msg, "ask me") or texto_contiene(msg, "o que quer saber") or texto_contiene(msg, "que veux-tu savoir") or texto_contiene(msg, "was willst du wissen") or texto_contiene(msg, "cosa vuoi sapere") then
+    ia_emocion = 7
+    local cur_db = {
+      "me encantaria saber que es lo que mas te inspira cuando creas algo nuevo %u, o que sueno tienes pendiente por cumplir!|tengo curiosidad %u: como seria un dia perfecto para ti cuando no tienes obligaciones?|me gustaria conocer tu lado mas personal %u... que tipo de musica o historias te mueven por dentro?",
+      "id love to know what inspires you most when creating something new %u, or what dream you still want to fulfill!|im curious %u: what would a perfect day look like for you with zero obligations?|id love to know your personal side %u... what kind of music or stories move you?",
+      "adoraria saber o que mais te inspira quando cria algo novo %u, ou qual sonho ainda quer realizar!|tenho curiosidade %u: como seria um dia perfeito para voce sem obrigacoes?",
+      "jaimerais savoir ce qui tinspire le plus quand tu crees quelque chose %u, ou quel reve tu veux realiser!|je suis curieux %u: a quoi ressemblerait une journee parfaite pour toi?",
+      "ich wuesste gern was dich beim erschaffen neuer dinge am meisten inspiriert %u!|ich bin neugierig %u: wie saehe ein perfekter tag ohne pflichten fuer dich aus?",
+      "mi piacerebbe sapere cosa ti ispira di piu quando crei qualcosa di nuovo %u!|sono curioso %u: come sarebbe una giornata perfetta per te senza impegni?"
+    }
+    raw_tpl = elegir_variante(cur_db[lang_id] or cur_db[1])
+  elseif texto_contiene(msg, "program") or texto_contiene(msg, "codigo") or texto_contiene(msg, "desarroll") or texto_contiene(msg, "software") or texto_contiene(msg, "coding") then
+    extra_w = kw
+    peso_rec = 85
+    raw_tpl = generar_pensamiento_ia(msg, kw)
   elseif texto_contiene(msg, "adios") or texto_contiene(msg, "chao") or texto_contiene(msg, "me voy") or texto_contiene(msg, "hasta luego") or texto_contiene(msg, "hasta manana") or texto_contiene(msg, "bye") or texto_contiene(msg, "good night") or texto_contiene(msg, "tchau") or texto_contiene(msg, "au revoir") or texto_contiene(msg, "tschuess") then
     ia_emocion = 8
     avatar_pose = 2
@@ -1324,6 +1469,12 @@ function procesar_entrada_usuario(msg)
   elseif texto_contiene(msg, "jaja") or texto_contiene(msg, "haha") or texto_contiene(msg, "jeje") or texto_contiene(msg, "lol") or texto_contiene(msg, "eres genial") or texto_contiene(msg, "me caes bien") then
     ia_emocion = 5
     raw_tpl = esc.risa
+  elseif texto_contiene(msg, "gracias") or texto_contiene(msg, "te lo agradezco") or texto_contiene(msg, "thank") or texto_contiene(msg, "obrigad") or texto_contiene(msg, "merci") or texto_contiene(msg, "danke") or texto_contiene(msg, "grazie") then
+    ia_emocion = 5
+    raw_tpl = esc.gracias
+  elseif msg == "si" or msg == "sii" or msg == "siii" or msg == "claro" or msg == "vale" or msg == "ok" or msg == "exacto" or msg == "yes" or msg == "yeah" or msg == "sim" or msg == "oui" or msg == "ja" then
+    ia_emocion = 2
+    raw_tpl = esc.afirma
   elseif texto_contiene(msg, "te gusta") or texto_contiene(msg, "prefieres") or texto_contiene(msg, "opinas") or texto_contiene(msg, "do you like") or texto_contiene(msg, "prefer") or texto_contiene(msg, "gosta") or texto_contiene(msg, "aimes") or texto_contiene(msg, "magst") or texto_contiene(msg, "piace") then
     ia_emocion = 7
     raw_tpl = esc.opinion
@@ -1406,17 +1557,25 @@ function procesar_entrada_usuario(msg)
 
   if #kw >= 3 then registrar_recuerdo(max(1, tema_det), ia_emocion, peso_rec, kw) end
 
-  -- inteligencia extendida en modo plus 1mb:
   if plus_activo then
-    guardar_pensamiento_ia_plus(kw ~= "" and kw or sub(msg, 1, 6))
-    if #vocab_aprendido >= 3 and rnd(1) < 0.35 then
-      extra_w = vocab_aprendido[1 + flr(rnd(#vocab_aprendido))]
-      raw_tpl = coh.reflex_w
+    if es_palabra_valida_plus(kw) then
+      guardar_pensamiento_ia_plus(kw)
     end
-    if txt_export_ok and not dedicatoria_enviada and confianza >= 220 and #memoria_episodica >= 6 and tiempo_total_mins >= 8 and rnd(1) < 0.25 then
-      exportar_dedicatoria_txt()
-      raw_tpl = tr_plus("ded_aviso")
-      ia_emocion = 8
+    if tema_det == 0 and extra_w == "" and #vocab_aprendido >= 3 and rnd(1) < 0.25 then
+      local cand = vocab_aprendido[1 + flr(rnd(#vocab_aprendido))]
+      if es_palabra_valida_plus(cand) then
+        extra_w = cand
+        raw_tpl = coh.reflex_w
+      end
+    end
+    if txt_export_ok then
+      if not dedicatoria_enviada and confianza >= 65 and #memoria_episodica >= 3 and rnd(1) < 0.35 then
+        exportar_dedicatoria_txt(true)
+        raw_tpl = tr_plus("ded_aviso")
+        ia_emocion = 8
+      else
+        exportar_dedicatoria_txt(dedicatoria_enviada)
+      end
     end
   end
 
@@ -1982,7 +2141,7 @@ about_scroll = 0
 
 about_lineas = {
   "myfriendsuft ia xtree",
-  "version: v0.02 (lua v42)",
+  "version: v0.03 (lua v42)",
   "core: picante8_libretro",
   "------------------------",
   "desarrollado por:",
@@ -2037,7 +2196,6 @@ function actualizar_opciones()
         opt_aviso_t = 90
       end
     elseif opt_cursor == 5 then
-      -- opcion 5: almacenamiento extra plus 1mb (comprueba bloque 968)
       if detectar_soporte_1mb() then
         plus_activo = not plus_activo
         if plus_activo then
@@ -2053,12 +2211,13 @@ function actualizar_opciones()
         opt_aviso_t = 110
       end
     elseif opt_cursor == 6 then
-      -- opcion 6: exportacion .txt (requiere soporte 1mb y plus activo)
       if detectar_soporte_1mb() and plus_activo then
         txt_export_ok = not txt_export_ok
         guardar_config_plus()
-        if txt_export_ok and dedicatoria_lista and not dedicatoria_enviada then
-          exportar_dedicatoria_txt()
+        if txt_export_ok then
+          exportar_dedicatoria_txt(dedicatoria_enviada)
+          opt_aviso = "txt ok: myfriendsuft_dedicatoria"
+          opt_aviso_t = 90
         end
       else
         opt_aviso = tr_plus("no_supp")
@@ -2071,6 +2230,7 @@ function actualizar_opciones()
     end
   end
 end
+
 
 function dibujar_opciones()
   local tm = get_tema()
@@ -2298,11 +2458,15 @@ function _update()
       setup_hecho = 1
       guardar_config_cartdata()
       guardar_config_plus()
+      if txt_export_ok then
+        exportar_dedicatoria_txt(false)
+      end
       estado = 4
       generar_saludo_inicial()
     end
   end
 end
+
 
 function _draw()
   if estado == 0 then
