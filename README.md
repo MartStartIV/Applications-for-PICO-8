@@ -187,7 +187,7 @@
 <!-- APP CARD START: MYFRIENDSUFT IA XTREE -->
 <div>
   <!-- APP HEADER -->
-  <h3>🤖 MyFriendSuft IA Xtree <kbd>V0.02</kbd></h3>
+  <h3>🤖 MyFriendSuft IA Xtree <kbd>V0.03</kbd></h3>
   
   <!-- APP DESCRIPTION -->
   <p>
@@ -251,7 +251,15 @@
   <details>
     <summary><strong>📋 Click to view Version History & Changelog</strong></summary>
     <br>
-    <h4>Version 0.45 (MyFriendSuft IA Xtree V0.02) - current version</h4>
+    <h4>Version 0.46 (MyFriendSuft IA Xtree V0.03) - current version</h4>
+    <ul>
+      <li>The AI's reasoning process has been improved, demonstrating greater than usual curiosity (in 1MB `csdata` mode).</li>
+      <li>Fixed an issue with exporting `.txt` files.</li>
+      <li>The AI ​​companion is now more intelligent, thanks to new enhancements designed for 1MB `csdata` (which may also benefit the 64 block `csdata` storage used by `picante8_libretro.so`).</li>
+      <li>Addressed issues where the AI ​​would recall data that fell outside the parameters defined or provided by the user.</li>
+      <li>Improved the memory collision system, resolving several persistent issues.</li>
+    </ul>
+    <h4>Version 0.45 (MyFriendSuft IA Xtree V0.02)</h4>
     <ul>
       <li>Fixed a critical issue where initial configurations would only partially load, as well as a problem affecting the AI ​​chat companion.</li>
       <li>Initial configuration now includes detection of large `csdata` files, with an option to export them as `.txt` files for activation useful when using the app with configurations that lack this extension.</li>
