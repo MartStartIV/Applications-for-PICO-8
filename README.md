@@ -187,7 +187,7 @@
 <!-- APP CARD START: MYFRIENDSUFT IA XTREE -->
 <div>
   <!-- APP HEADER -->
-  <h3>🤖 MyFriendSuft IA Xtree <kbd>V0.03</kbd></h3>
+  <h3>🤖 MyFriendSuft IA Xtree <kbd>V0.04</kbd></h3>
   
   <!-- APP DESCRIPTION -->
   <p>
@@ -251,7 +251,16 @@
   <details>
     <summary><strong>📋 Click to view Version History & Changelog</strong></summary>
     <br>
-    <h4>Version 0.46 (MyFriendSuft IA Xtree V0.03) - current version</h4>
+    <h4>Version 0.47 (MyFriendSuft IA Xtree V0.04) - current version</h4>
+    <ul>
+      <li>The AI's reasoning capabilities have been gradually improved, specifically regarding its built in dictionaries and analytical processing when the "extra plus" storage feature (1 MB `csdata`) is enabled.</li>
+      <li>A "grammatical mode" has been added to make conversations between the AI ​​companion and the human user feel more natural aiming for the most "realistic" experience possible within the clear limitations of PICO-8 (where the restricted token count presents a particular challenge).</li>
+      <li>Issues causing the AI ​​to occasionally get stuck in a loop of repetitive responses have been addressed (though this may still happen briefly; it might be more noticeable when using the `picante8_libretro.so` core compared to the PICO-8 port developed by Jose Silva).</li>
+      <li>A "reflection" feature has been introduced: during pauses in the conversation, the AI ​​will reflect on the exchange, allowing it to formulate better questions and responses over time.</li>
+      <li>Various minor remaining issues have been resolved. :).</li>
+      <li>The system for AI generated dedications has been improved, resulting in more unique phrasing and content.</li>
+    </ul>
+    <h4>Version 0.46 (MyFriendSuft IA Xtree V0.03)</h4>
     <ul>
       <li>The AI's reasoning process has been improved, demonstrating greater than usual curiosity (in 1MB `csdata` mode).</li>
       <li>Fixed an issue with exporting `.txt` files.</li>
