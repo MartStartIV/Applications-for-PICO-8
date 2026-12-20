@@ -187,7 +187,7 @@
 <!-- APP CARD START: MYFRIENDSUFT IA XTREE -->
 <div>
   <!-- APP HEADER -->
-  <h3>🤖 MyFriendSuft IA Xtree <kbd>V0.04</kbd></h3>
+  <h3>🤖 MyFriendSuft IA Xtree <kbd>V0.05</kbd></h3>
   
   <!-- APP DESCRIPTION -->
   <p>
@@ -251,7 +251,17 @@
   <details>
     <summary><strong>📋 Click to view Version History & Changelog</strong></summary>
     <br>
-    <h4>Version 0.47 (MyFriendSuft IA Xtree V0.04) - current version</h4>
+    <h4>Version 0.48 (MyFriendSuft IA Xtree V0.05) - current version</h4>
+    <ul>
+      <li>Block relocation has been improved, ensuring they are used as intended.</li>
+      <li>The base dictionary has been enhanced, allowing the AI ​​to generate more varied responses.</li>
+      <li>Several improvements have been applied to the `picante8_libretro.so` core for use with this app.</li>
+      <li>The AI ​​processing system has been gradually improved.</li>
+      <li>Various bugs have been fixed.</li>
+      <li>The latest enhancements have been integrated and adapted for other supported languages.</li>
+      <li>Handling of specific question scenarios has been partially improved.</li>
+    </ul>
+    <h4>Version 0.47 (MyFriendSuft IA Xtree V0.04)</h4>
     <ul>
       <li>The AI's reasoning capabilities have been gradually improved, specifically regarding its built in dictionaries and analytical processing when the "extra plus" storage feature (1 MB `csdata`) is enabled.</li>
       <li>A "grammatical mode" has been added to make conversations between the AI ​​companion and the human user feel more natural aiming for the most "realistic" experience possible within the clear limitations of PICO-8 (where the restricted token count presents a particular challenge).</li>
