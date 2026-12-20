@@ -4,14 +4,14 @@ __lua__
 -- Codigo creado y llevado a cabo por MartStartIV encojunto con la IA
 -- Licencia utilizada: GPL-3.0 license
 
--- myfriendsuft ia xtree v0.04
+-- myfriendsuft ia xtree v0.05
 -- arquitectura hibrida 64 bloques + md3/4 + 6 idiomas
 
 -- =========================================================
 -- 1. CONSTANTES, ESTADO GLOBAL Y ANTI-REPETICION (6 BOTONES)
 -- =========================================================
 APP_NAME = "myfriendsuft ia xtree"
-APP_VER  = "v0.04"
+APP_VER  = "v0.05"
 CART_ID  = "myfriendsuft_ia_xtree"
 
 estado = 0
@@ -337,7 +337,7 @@ function registrar_recuerdo(cat, mood, peso, word)
   end
 
   local nuevo = {cat = cat, mood = mood, peso = p_norm, dia = dias_uso, word = word or ""}
-  local cap_max = plus_activo and flr((max_bloque_plus - 731) / 4) + 30 or 30
+  local cap_max = plus_activo and (flr((5270 - 1275) / 4) + 30) or 30
 
   if #memoria_episodica < cap_max then
     add(memoria_episodica, nuevo)
@@ -430,14 +430,18 @@ function cargar_config_plus()
   end
 end
 
+-- bloques 74..1273 (600 pares): vocabulario aprendido ampliado
 function guardar_vocabulario_plus()
   if not plus_activo or ia_pausada then return end
-  local max_v = min(#vocab_aprendido, 328)
+  local max_v = min(#vocab_aprendido, 600)
   for i = 1, max_v do
     local b = 74 + (i - 1) * 2
     local w = vocab_aprendido[i]
     dset(b, encode_str6(sub(w, 1, 6)))
     dset(b + 1, encode_str6(sub(w, 7, 12)))
+  end
+  if 74 + max_v * 2 <= 1272 then
+    dset(74 + max_v * 2, 0)
   end
   guardar_config_plus()
 end
@@ -454,14 +458,12 @@ end
 
 function cargar_vocabulario_plus()
   vocab_aprendido = {}
-  for i = 1, 328 do
+  for i = 1, 600 do
     local b = 74 + (i - 1) * 2
     local v1 = dget(b)
     if v1 == nil or v1 == 0 then break end
     local w = limpiar_espacios_der(decode_str6(v1) .. decode_str6(dget(b + 1)))
-    if es_palabra_valida_plus(w) then
-      add(vocab_aprendido, w)
-    end
+    if es_palabra_valida_plus(w) then add(vocab_aprendido, w) end
   end
 end
 
@@ -471,7 +473,7 @@ function aprender_palabra_usuario(w)
   for ex in all(vocab_aprendido) do
     if ex == w then return end
   end
-  if #vocab_aprendido < 328 then
+  if #vocab_aprendido < 600 then
     add(vocab_aprendido, w)
   else
     deli(vocab_aprendido, 1)
@@ -480,76 +482,84 @@ function aprender_palabra_usuario(w)
   guardar_vocabulario_plus()
 end
 
-
 function guardar_pensamiento_ia_plus(frase_ia)
-  if not plus_activo or ia_pausada or not es_palabra_valida_plus(frase_ia) then return end
+  if not plus_activo or ia_pausada or not es_recuerdo_real(frase_ia) then return end
   local p8 = sub(frase_ia, 1, 8)
-  for ex in all(ia_pensamientos) do
-    if ex == p8 then return end
+  for i = #ia_pensamientos, 1, -1 do
+    if ia_pensamientos[i] == p8 then
+      deli(ia_pensamientos, i)
+      break
+    end
   end
-  local max_p = flr((max_bloque_plus - 732) / 4)
-  if #ia_pensamientos >= max_p then
+  if #ia_pensamientos >= 990 then
     deli(ia_pensamientos, 1)
   end
   add(ia_pensamientos, p8)
   guardar_memoria_extendida_plus()
 end
 
-
--- impares (731, 735, 739...) = recuerdos usuario | pares (732, 734, 736...) = pensamientos ia
+-- impares (1275, 1279..5271) = recuerdos usuario | pares (1276, 1280..5272) = pensamientos ia
+-- en seccion 5b: escribe solo el ultimo recuerdo impar y el ultimo pensamiento par (o(1) instantaneo)
 function guardar_memoria_extendida_plus()
   if not plus_activo or ia_pausada then return end
-  local idx_u = 0
-  for i = 30, #memoria_episodica do
-    local b_imp = 731 + idx_u
-    if b_imp > max_bloque_plus - 4 then break end
-    local rec = memoria_episodica[i]
-    local ent_r = 1000 + (rec.cat % 16) + ((rec.mood % 16) * 16) + ((min(rec.peso, 63) % 64) * 256)
-    dset(b_imp, ent_r + (min(rec.dia or 1, 255) / 256))
-    dset(b_imp + 2, encode_str6(rec.word or ""))
-    idx_u = idx_u + 4
+  if #memoria_episodica >= 30 then
+    local idx_u = (#memoria_episodica - 30) * 4
+    local b_imp = 1275 + idx_u
+    if b_imp <= 5270 then
+      local rec = memoria_episodica[#memoria_episodica]
+      local ent_r = 1000 + (rec.cat % 16) + ((rec.mood % 16) * 16) + ((min(rec.peso, 63) % 64) * 256)
+      dset(b_imp, ent_r + (min(rec.dia or 1, 255) / 256))
+      dset(b_imp + 2, encode_str6(rec.word or ""))
+      if b_imp + 4 <= 5271 then dset(b_imp + 4, 0) end
+    end
   end
 
-  local idx_p = 0
-  for j = 1, #ia_pensamientos do
-    local b_par = 732 + idx_p
-    if b_par > max_bloque_plus - 2 then break end
-    local p = ia_pensamientos[j]
-    dset(b_par, empaquetar_4ch(sub(p, 1, 4)))
-    dset(b_par + 2, empaquetar_4ch(sub(p, 5, 8)))
-    idx_p = idx_p + 4
+  if #ia_pensamientos >= 1 then
+    local idx_p = (#ia_pensamientos - 1) * 4
+    local b_par = 1276 + idx_p
+    if b_par <= 5270 then
+      local p = ia_pensamientos[#ia_pensamientos]
+      dset(b_par, empaquetar_4ch(sub(p, 1, 4)))
+      dset(b_par + 2, empaquetar_4ch(sub(p, 5, 8)))
+      if b_par + 4 <= 5272 then dset(b_par + 4, 0) end
+    end
   end
   guardar_config_plus()
 end
 
+
 function cargar_memoria_extendida_plus()
-  local b_imp = 731
-  while b_imp <= max_bloque_plus - 4 do
+  local b_imp = 1275
+  while b_imp <= 5270 do
     local vr = dget(b_imp) or 0
     local entr = flr(vr)
     if entr < 1000 then break end
     local br = entr - 1000
     local decr = flr((vr - entr) * 256 + 0.5)
-    add(memoria_episodica, {
-      cat  = br % 16,
-      mood = flr(br / 16) % 16,
-      peso = flr(br / 256) % 64,
-      dia  = decr,
-      word = decode_str6(dget(b_imp + 2) or 0)
-    })
+    local w_u = decode_str6(dget(b_imp + 2) or 0)
+    if es_recuerdo_real(w_u) then
+      add(memoria_episodica, {
+        cat  = br % 16,
+        mood = flr(br / 16) % 16,
+        peso = flr(br / 256) % 64,
+        dia  = decr,
+        word = w_u
+      })
+    end
     b_imp = b_imp + 4
   end
 
   ia_pensamientos = {}
-  local b_par = 732
-  while b_par <= max_bloque_plus - 2 do
+  local b_par = 1276
+  while b_par <= 5270 do
     local vp = dget(b_par) or 0
     if vp == 0 then break end
     local p_str = limpiar_espacios_der(desempaquetar_4ch(vp) .. desempaquetar_4ch(dget(b_par + 2) or 0))
-    if es_palabra_valida_plus(p_str) then add(ia_pensamientos, p_str) end
+    if es_recuerdo_real(p_str) then add(ia_pensamientos, p_str) end
     b_par = b_par + 4
   end
 end
+
 
 
 -- textos multilingues para modo plus 1mb, avisos y dedicatorias espontaneas
@@ -644,10 +654,10 @@ function exportar_dedicatoria_txt(incluir_ded)
 
   if #ia_pensamientos > 0 then
     printh("", arch, false)
-    printh("pensamientos guardados por " .. ia_nom .. ":", arch, false)
+    printh("pensamientos recientes guardados por " .. ia_nom .. ":", arch, false)
     local vistos = {}
     local p_cnt = 0
-    for j = 1, #ia_pensamientos do
+    for j = #ia_pensamientos, 1, -1 do
       local p = ia_pensamientos[j]
       if es_recuerdo_real(p) and not vistos[p] then
         vistos[p] = true
@@ -664,7 +674,6 @@ function exportar_dedicatoria_txt(incluir_ded)
     end
     printh("----------------------------------------", arch, false)
 
-    -- extrae hasta 3 recuerdos reales con mayor peso para construir una dedicatoria unica
     local top_w = {}
     local vistos_d = {}
     for i = #memoria_episodica, 1, -1 do
@@ -724,31 +733,51 @@ function exportar_dedicatoria_txt(incluir_ded)
 end
 
 -- =========================================================
--- 5C. MODO DEBUG SECRETO (B + ARRIBA x2 + ABAJO)
+-- 5C. MODO DEBUG (B + ARRIBA x2 + ABAJO) Y MODO DUAL (B + ARRIBA x3 + ABAJO)
 -- =========================================================
 debug_mode = false
+dual_export_mode = false
 dbg_seq = 0
 dbg_aviso_t = 0
 dbg_aviso_txt = ""
 
+dbg_ruta = "inicio"
+dbg_leido = "-"
+dbg_blk_op = "-"
+
 function log_debug_inicio()
   local arch = "myfriendsuft_debug.txt"
-  printh("=== DEBUG LOG: " .. APP_NAME .. " (" .. APP_VER .. ") ===", arch, true)
-  printh("user: " .. user_nombre .. " | ia: " .. get_ia_nombre() .. " | lang: " .. lang_id .. " | 1mb: " .. (plus_hw_ok and "si" or "no"), arch, false)
+  local modo_lbl = dual_export_mode and "DUAL (DEBUG + DEDICATORIA)" or "DEBUG PROFUNDO"
+  printh("=== DEBUG LOG [" .. modo_lbl .. "]: " .. APP_NAME .. " (" .. APP_VER .. ") ===", arch, true)
+  printh("user: " .. user_nombre .. " | ia: " .. get_ia_nombre() .. " | lang: " .. lang_id .. " | 1mb: " .. (plus_hw_ok and "si (" .. max_bloque_plus .. " blk)" or "no"), arch, false)
   printh("inicio: " .. fecha_str .. " " .. reloj_full, arch, false)
   printh("----------------------------------------", arch, false)
 end
 
-function log_debug_turno(usr_msg, ia_msg, tema_id_dbg, kw_dbg)
+function log_debug_turno(usr_msg, ia_msg, tema_id_dbg, kw_dbg, frames_think)
   if not debug_mode then return end
   local arch = "myfriendsuft_debug.txt"
+  local blk_mem = (#memoria_episodica <= 29) and (4 + #memoria_episodica * 2) or (1275 + (#memoria_episodica - 30) * 4)
+  local blk_fr = plus_activo and (9276 + #frases_1mb * 35) or 0
+  local blk_usados = 64 + (#vocab_aprendido * 2) + (max(0, #memoria_episodica - 29) * 4) + (#ia_pensamientos * 4) + (#markov_pares * 4) + (#frases_1mb * 35)
+  local pct_1mb = plus_hw_ok and (flr((blk_usados / max(1, max_bloque_plus)) * 1000) / 10) or 0
+  local segs = flr((frames_think or 60) / 30 * 10) / 10
+  local ram_kb = flr((stat(0) or 0) * 10) / 10
+  local cpu_pct = flr((stat(1) or 0) * 1000) / 10
+
   printh("[" .. reloj_full .. "] USER: " .. usr_msg, arch, false)
-  printh("   [meta] tema=" .. tostr(tema_id_dbg) .. " | kw=" .. (kw_dbg != "" and kw_dbg or "-") .. " | conf=" .. confianza .. " | emo=" .. ia_emocion, arch, false)
+  printh("   [motor] ruta=" .. dbg_ruta .. " | tema=" .. tostr(tema_id_dbg) .. " | kw=" .. (kw_dbg != "" and kw_dbg or "-") .. " | think=" .. tostr(frames_think) .. "f (~" .. segs .. "s)", arch, false)
+  printh("   [leido] ref=" .. dbg_leido, arch, false)
+  printh("   [csdata] mem_tot=" .. #memoria_episodica .. " (blk_ptr=" .. blk_mem .. ") | vocab=" .. #vocab_aprendido .. " | pares=" .. #markov_pares .. " | frases1mb=" .. #frases_1mb .. " (blk_fin=" .. blk_fr .. ")", arch, false)
+  printh("   [hw_sys] blk_tot=" .. blk_usados .. "/" .. max_bloque_plus .. " (" .. pct_1mb .. "%) | ram=" .. ram_kb .. "kb | cpu=" .. cpu_pct .. "% | conf=" .. confianza .. " | emo=" .. ia_emocion, arch, false)
   printh("[" .. reloj_full .. "] " .. get_ia_nombre() .. ": " .. ia_msg, arch, false)
   printh("", arch, false)
 end
 
+
+
 function toggle_debug_mode()
+  dual_export_mode = false
   debug_mode = not debug_mode
   dbg_aviso_t = 85
   if debug_mode then
@@ -762,24 +791,66 @@ function toggle_debug_mode()
   end
 end
 
+function toggle_dual_export_mode()
+  dual_export_mode = not dual_export_mode
+  debug_mode = dual_export_mode
+  dbg_aviso_t = 95
+  if dual_export_mode then
+    dbg_aviso_txt = "dual txt: on"
+    log_debug_inicio()
+    if plus_activo and txt_export_ok then
+      exportar_dedicatoria_txt(dedicatoria_enviada)
+    end
+  else
+    dbg_aviso_txt = "dual txt: off"
+    if plus_activo and txt_export_ok then
+      exportar_dedicatoria_txt(dedicatoria_enviada)
+    end
+  end
+end
+
+
 -- =========================================================
 -- 5D. MEMORIA SEMANTICA LIMPIA 1MB (FILTRO ANTI-BASURA)
 -- =========================================================
 markov_pares = {}
 preguntas_hechas = {}
 
--- palabras prohibidas en memoria de recuerdos (quejas, verbos vacios, comandos)
 palabras_ruido = {
   "ignoraste","quedaste","preguntaste","preguntado","respondi","cambia","tema",
   "oooo","omaigot","quieres","quiere","sabes","recuerdas","aprendido","puse",
   "dije","entendiendo","momento","bastante","echo","aunque","reales","eres",
-  "llamo","siento","ves","hacer","algo","nada","todo","esto","eso","aqui","ahora"
+  "llamo","siento","ves","hacer","algo","nada","todo","esto","eso","aqui","ahora",
+  "dime","nose","preguntas","bucle","quedas","mencionaste","gusta","ensenarle",
+  "explicar","grande","significa","cuando","temprano","dice","pensamientos","tiene",
+  "jaja","haha","jeje","hehe","enserio","coprendes","comprendes","lindo","dentro",
+  "pues","oie","oye","aburri","dedicatoria","limitada","animarme","puedes",
+  "pregunta","relaciona","analizalo","analiza","acuerdas"
 }
+
+function es_tecleo_basura(msg)
+  local cons_seg = 0
+  local tiene_voc = false
+  for i = 1, #msg do
+    local c = sub(msg, i, i)
+    if c == "a" or c == "e" or c == "i" or c == "o" or c == "u" then
+      tiene_voc = true
+      cons_seg = 0
+    elseif c >= "b" and c <= "z" then
+      cons_seg = cons_seg + 1
+      if cons_seg >= 5 then return true end
+    else
+      cons_seg = 0
+    end
+  end
+  return not tiene_voc
+end
 
 function es_recuerdo_real(w)
   if not w or #w < 4 then return false end
   if tonum(w) != nil then return false end
   if w == user_nombre or w == get_ia_nombre() then return false end
+  if es_tecleo_basura(w) then return false end
   for r in all(palabras_ruido) do
     if w == r then return false end
   end
@@ -791,12 +862,15 @@ function es_recuerdo_real(w)
 end
 
 
+
+frases_1mb = {}
+
 function init_red_generativa()
   markov_pares = {}
   preguntas_hechas = {}
   if not plus_activo then return end
-  local b = 1200
-  while b <= min(max_bloque_plus - 4, 2200) do
+  local b = 5276
+  while b <= 9272 do
     local v1 = dget(b) or 0
     if v1 == 0 then break end
     local w1 = limpiar_espacios_der(desempaquetar_4ch(v1) .. desempaquetar_4ch(dget(b + 1) or 0))
@@ -806,21 +880,22 @@ function init_red_generativa()
     end
     b = b + 4
   end
+  cargar_frases_completas_1mb()
 end
 
+-- en seccion 5d: escribe solo el ultimo par aprendido (o(1) instantaneo)
 function guardar_red_generativa()
-  if not plus_activo or ia_pausada then return end
-  local tope = min(#markov_pares, 240)
-  for i = 1, tope do
-    local b = 1200 + (i - 1) * 4
-    if b > max_bloque_plus - 4 then break end
-    local p = markov_pares[i]
-    dset(b, empaquetar_4ch(sub(p[1], 1, 4)))
-    dset(b + 1, empaquetar_4ch(sub(p[1], 5, 8)))
-    dset(b + 2, empaquetar_4ch(sub(p[2], 1, 4)))
-    dset(b + 3, empaquetar_4ch(sub(p[2], 5, 8)))
-  end
+  if not plus_activo or ia_pausada or #markov_pares == 0 then return end
+  local idx = min(#markov_pares, 1000) - 1
+  local b = 5276 + idx * 4
+  local p = markov_pares[#markov_pares]
+  dset(b, empaquetar_4ch(sub(p[1], 1, 4)))
+  dset(b + 1, empaquetar_4ch(sub(p[1], 5, 8)))
+  dset(b + 2, empaquetar_4ch(sub(p[2], 1, 4)))
+  dset(b + 3, empaquetar_4ch(sub(p[2], 5, 8)))
+  if b + 4 <= 9272 then dset(b + 4, 0) end
 end
+
 
 function entrenar_red_con_frase(msg)
   if not plus_activo or ia_pausada then return end
@@ -848,7 +923,7 @@ function entrenar_red_con_frase(msg)
         if p[1] == a and p[2] == b then existe = true break end
       end
       if not existe then
-        if #markov_pares >= 240 then deli(markov_pares, 1) end
+        if #markov_pares >= 1000 then deli(markov_pares, 1) end
         add(markov_pares, {a, b})
       end
     end
@@ -856,23 +931,176 @@ function entrenar_red_con_frase(msg)
   if #palabras >= 2 then guardar_red_generativa() end
 end
 
+function puntuar_relevancia_frase(f)
+  if not f or #f < 8 then return 0 end
+  local pts = 0
+  local cur = ""
+  for i = 1, #f do
+    local c = sub(f, i, i)
+    if c == " " or c == "," or c == "." or c == "!" or c == "?" then
+      if es_recuerdo_real(cur) then pts = pts + 2 end
+      cur = ""
+    else
+      cur = cur .. c
+    end
+  end
+  if es_recuerdo_real(cur) then pts = pts + 2 end
+  if #f >= 20 then pts = pts + 1 end
+  return pts
+end
+
+function reescribir_todas_frases_1mb()
+  if not plus_activo or ia_pausada then return end
+  local cap_slots = flr((max_bloque_plus - 9276) / 35)
+  local n_save = min(#frases_1mb, cap_slots)
+  local pad140 = ""
+  for p = 1, 140 do pad140 = pad140 .. " " end
+  for idx = 0, n_save - 1 do
+    local base_b = 9276 + idx * 35
+    local padded = sub(frases_1mb[idx + 1] .. pad140, 1, 140)
+    for k = 0, 34 do
+      dset(base_b + k, empaquetar_4ch(sub(padded, k * 4 + 1, k * 4 + 4)))
+    end
+  end
+  dset(68, min(n_save, 32760))
+end
+
+function podar_frases_irrelevantes_1mb()
+  if not plus_activo or ia_pausada or #frases_1mb < 6 then return end
+  local limpias = {}
+  local vistas = {}
+  for i = 1, #frases_1mb do
+    local f = frases_1mb[i]
+    if i > #frases_1mb - 3 or (not vistas[f] and puntuar_relevancia_frase(f) >= 2) then
+      vistas[f] = true
+      add(limpias, f)
+    end
+  end
+  if #limpias < #frases_1mb then
+    frases_1mb = limpias
+    reescribir_todas_frases_1mb()
+  end
+end
+
+-- guarda frases completas de hasta 140 caracteres (35 bloques) en 9276..max_bloque_plus
+function guardar_frase_completa_1mb(msg)
+  if not plus_activo or ia_pausada or not msg or #msg < 6 then return end
+  if puntuar_relevancia_frase(msg) < 2 then return end
+  -- evita guardar comandos de sistema como si fueran recuerdos
+  if texto_contiene(msg, "analiza") or texto_contiene(msg, "acuerdas") or texto_contiene(msg, "recuerdas") then return end
+
+  local clean = sub(msg, 1, 140)
+  for ex in all(frases_1mb) do
+    if ex == clean then return end
+  end
+
+  local cap_slots = flr((max_bloque_plus - 9276) / 35)
+  if cap_slots < 1 then return end
+
+  if #frases_1mb >= cap_slots then
+    podar_frases_irrelevantes_1mb()
+    if #frases_1mb >= cap_slots then deli(frases_1mb, 1) end
+  end
+
+  add(frases_1mb, clean)
+  local idx = #frases_1mb - 1
+  local base_b = 9276 + idx * 35
+  local pad140 = ""
+  for p = 1, 140 do pad140 = pad140 .. " " end
+  local padded = sub(clean .. pad140, 1, 140)
+  for k = 0, 34 do
+    dset(base_b + k, empaquetar_4ch(sub(padded, k * 4 + 1, k * 4 + 4)))
+  end
+  dset(68, min(#frases_1mb, 32760))
+end
+
+function cargar_frases_completas_1mb()
+  frases_1mb = {}
+  if not plus_activo then return end
+  local total = max(0, flr(dget(68) or 0))
+  local cap_slots = flr((max_bloque_plus - 9276) / 35)
+  local leer_n = min(total, cap_slots)
+  for idx = 0, leer_n - 1 do
+    local base_b = 9276 + idx * 35
+    local s = ""
+    for k = 0, 34 do
+      s = s .. desempaquetar_4ch(dget(base_b + k) or 0)
+    end
+    s = limpiar_espacios_der(s)
+    if #s >= 6 then add(frases_1mb, s) end
+  end
+end
+
 -- busqueda limpia por palabra o raiz exacta (sin falsos positivos de subcadenas)
+ultima_frase_citada = ""
+
+-- exige coincidencia de palabra completa o raiz exacta (evita "salud" dentro de "saludo")
 function texto_contiene(txt, patron)
   local clean = limpiar_repetidas(txt)
   local lt, lp = #clean, #patron
   if lp > lt then return false end
   for i = 1, lt - lp + 1 do
     if sub(clean, i, i + lp - 1) == patron then
-      -- si el patron es corto (<5 letras), exige limite de inicio de palabra
-      if lp < 5 and i > 1 and sub(clean, i - 1, i - 1) != " " then
-        -- ignora coincidencia dentro de otra palabra (ej: "amo" dentro de "llamo")
+      local ini_ok = (i == 1 or sub(clean, i - 1, i - 1) == " ")
+      local fin_ok = (i + lp - 1 == lt or sub(clean, i + lp, i + lp) == " " or sub(clean, i + lp, i + lp) == "?" or sub(clean, i + lp, i + lp) == "!" or sub(clean, i + lp, i + lp) == "," or sub(clean, i + lp, i + lp) == ".")
+      if lp <= 5 then
+        if ini_ok and fin_ok then return true end
       else
-        return true
+        if ini_ok then return true end
       end
     end
   end
   return false
 end
+
+-- analisis profundo forzado: lee lo ultimo que escribio el usuario, cruza todo el diccionario y aprende
+function analizar_ultimo_mensaje_real()
+  dbg_ruta = "analisis_forzado"
+  local prev_u = ""
+  for i = #chat_historial - 1, 1, -1 do
+    if chat_historial[i].autor == "u" then
+      local cand = chat_historial[i].txt
+      if not texto_contiene(cand, "analiza") and #cand >= 4 then
+        prev_u = cand
+        break
+      end
+    end
+  end
+
+  if prev_u == "" then
+    dbg_leido = "ningun_mensaje_previo"
+    return "dime primero que idea o frase quieres que analice a fondo %u, y cruzare toda mi memoria contigo!"
+  end
+
+  dbg_leido = "'" .. prev_u .. "'"
+  local t_prev, kw_prev = detectar_tema_y_palabra(prev_u)
+  local nombres_tema = {
+    "tus emociones y tristeza", "tus alegrias y logros", "tu familia y hogar",
+    "tus proyectos y trabajo", "tu descanso y energia", "nuestro carino y vinculo",
+    "tus suenos y metas", "la musica y el arte", "mi propia existencia",
+    "nuestro saludo", "algo que te molesto", "tus dudas o nervios",
+    "buscar algo entretenido", "los videojuegos y consolas", "la comida y tus gustos",
+    "las series y peliculas", "los animales y mascotas", "el clima y la noche",
+    "el deporte y la salud"
+  }
+
+  if plus_activo then
+    guardar_frase_completa_1mb(prev_u)
+    entrenar_red_con_frase(prev_u)
+  end
+  if es_recuerdo_real(kw_prev) then
+    registrar_recuerdo(max(1, t_prev), 7, 85, kw_prev)
+  end
+
+  if t_prev > 0 and nombres_tema[t_prev] then
+    return "ya lo analice con calma %u: cuando dijiste '" .. prev_u .. "', lo conecte con " .. nombres_tema[t_prev] .. ". dime si lo interprete bien o que matiz querias darle!"
+  elseif es_recuerdo_real(kw_prev) then
+    return "analizando '" .. prev_u .. "' %u, veo que la idea clave es '" .. kw_prev .. "' y ya la guarde en mi memoria activa. que es lo mas importante de eso para ti?"
+  else
+    return "relei con atencion cuando me dijiste '" .. prev_u .. "' %u. aunque es una expresion corta, entiendo el contexto de nuestra charla: hacia donde quieres que sigamos?"
+  end
+end
+
 
 
 -- =========================================================
@@ -974,34 +1202,43 @@ ia_pregunto = "" -- "edad", "nombre", "dia", "sueno"
 
 -- frases compuestas de alta precision (mayor peso) + palabras individuales
 frases_clave = {
-  {1, "no puedo mas", 5}, {1, "me siento mal", 5}, {1, "estoy triste", 5}, {1, "me siento solo", 5},
-  {1, "me siento sola", 5}, {1, "tengo miedo", 4}, {1, "sin ganas", 4}, {1, "muy cansado", 3},
-  {2, "estoy feliz", 5}, {2, "me siento bien", 5}, {2, "que alegria", 4}, {2, "me fue bien", 4},
-  {4, "mi trabajo", 4}, {4, "en el trabajo", 4}, {4, "estudiando", 4}, {4, "sin dinero", 4},
-  {5, "tengo sueno", 5}, {5, "no puedo dormir", 5}, {5, "me duele", 4}, {5, "muy agotado", 4},
-  {6, "te quiero", 5}, {6, "me gustas", 5}, {6, "te extrano", 5}, {6, "eres especial", 5},
-  {7, "mi sueno", 5}, {7, "quisiera ser", 4}, {7, "en el futuro", 4}, {7, "mi meta", 4},
-  {8, "me gusta jugar", 4}, {8, "escuchar musica", 4}, {8, "videojuegos", 4}, {8, "consola", 4},
-  {9, "como te llamas", 5}, {9, "quien eres", 5}, {9, "que piensas", 5}, {9, "que sientes", 5},
-  {9, "eres real", 5}, {9, "tienes alma", 5}, {9, "que te gusta", 4},
-  {10, "como estas", 5}, {10, "que tal", 4}, {10, "buenos dias", 4}, {10, "buenas noches", 4},
-  {10, "how are you", 5}, {10, "tudo bem", 5}, {10, "ca va", 5}, {10, "wie gehts", 5}, {10, "come stai", 5}
+  {1, "me siento solo", 5}, {1, "estoy triste", 5}, {1, "me siento mal", 5},
+  {2, "estoy feliz", 5}, {2, "me fue bien", 5}, {2, "que alegria", 5},
+  {4, "tengo mucho trabajo", 5}, {4, "tengo que estudiar", 5},
+  {5, "tengo sueno", 5}, {5, "estoy cansad", 5}, {5, "me duele", 4},
+  {7, "mi sueno es", 5}, {7, "quiero lograr", 5},
+  {9, "quien eres", 5}, {9, "que eres", 5}, {9, "tienes sentimientos", 5},
+  {11, "estoy enojad", 5}, {11, "me molesta", 5}, {11, "que rabia", 5},
+  {12, "tengo miedo", 5}, {12, "estoy nervios", 5}, {12, "no se que hacer", 5},
+  {13, "estoy aburrid", 5}, {13, "no se que decir", 5},
+  {14, "me gusta jugar", 5}, {14, "consola retro", 5}, {14, "videojuegos", 5},
+  {15, "tengo hambre", 5}, {15, "tomando cafe", 5}, {15, "me encanta comer", 5},
+  {16, "viendo una serie", 5}, {16, "viendo anime", 5}, {16, "pelicula favorita", 5},
+  {17, "tengo un perro", 5}, {17, "tengo un gato", 5}, {17, "mi mascota", 5},
+  {18, "esta lloviendo", 5}, {18, "mirando las estrellas", 5}, {18, "hace frio", 5},
+  {19, "haciendo ejercicio", 5}, {19, "fui a correr", 5}, {19, "sali a caminar", 5}
 }
 
 kw_grupos = {
-  {"trist","mal","sad","cry","llor","dolor","pain","solo","alone","sola","stress","estres","ansied","deprim","hurt","peur","traurig","male","miedo","fear","angust","pena"},
-  {"feliz","bien","happy","good","great","genial","super","alegre","bom","bem","heureux","content","gut","bene","felice","logr","exito","ganar","win","orgull"},
-  {"mama","papa","madre","padre","herman","hij","famili","mother","father","brother","sister","casa","home","maison","haus","perro","gato","dog","cat","abuel"},
-  {"trabaj","estudi","dedic","escuel","coleg","univers","jefe","diner","plata","work","study","school","job","money","travail","arbeit","lavoro","scuola","oficin"},
-  {"cansad","sueno","dormir","agotad","enferm","cabeza","tired","sleep","sick","fatigue","muede","schlaf","stanco","sonno","despert","noche","night","salud"},
-  {"amo","amor","quiero","carino","corazon","love","heart","miss","extrano","beso","abrazo","hug","aimer","liebe","amore","gustas","novi","pareja","querer"},
-  {"sueno","meta","futur","deseo","viaj","plan","dream","goal","future","wish","travel","reve","traum","sogno","esperanz","hope","lograr","aspir"},
-  {"jueg","consol","musica","cancion","pelicul","libro","dibuj","game","music","song","movie","book","play","jeu","spiel","gioco","anime","retro","arte"},
-  {"tu","you","voce","toi","du","nombre","name","quien","who","edad","age","sientes","feel","piensas","think","eres","vida","life","alma","soul","concienc"},
-  {"hola","buenas","saludos","hello","hi","hey","oi","salut","hallo","ciao"},
-  {"enoj","rabia","molest","hart","furios","angry","mad","hate","odio","frustr","coraje","wut","arrabbiat","colere"},
-  {"miedo","preocup","duda","confund","nervios","worry","afraid","scared","confused","peur","angst","paura"},
-  {"aburrid","nada que hacer","sin hacer","bored","boring","tedio","ennui","langweilig","annoiato"}
+  {1, {"triste","llorar","mal","deprim","solo","sola","soledad","pena","dolor","angustia","sad","cry","lonely","pain","tristeza","chorar","sozinho","triste","pleurer","seul","traurig","weinen","einsam","piangere","solo"}},
+  {2, {"feliz","alegre","content","genial","bien","increible","excelente","exito","logre","happy","glad","great","awesome","feliz","alegre","otimo","heureux","super","genial","gluecklich","toll","felice","ottimo"}},
+  {3, {"familia","mama","papa","madre","padre","hermano","hermana","hijo","hija","abuel","casa","hogar","family","mom","dad","brother","sister","home","mae","pai","irmao","famille","mere","pere","familie","mutter","vater","famiglia","madre","padre"}},
+  {4, {"trabajo","trabajar","oficina","jefe","estudio","estudiar","escuela","universidad","examen","proyecto","work","job","study","school","exam","trabalho","estudo","travail","etude","arbeit","schule","lavoro","studio"}},
+  {5, {"cansad","sueno","agotad","dormir","estres","enferm","dolor","frio","tired","sleepy","exhausted","sick","stress","cansado","sono","doente","fatigue","sommeil","malade","muede","schlaf","krank","stanco","sonno"}},
+  {6, {"amor","quiero","amar","novio","novia","pareja","beso","corazon","carino","love","kiss","heart","darling","namorado","beijo","coracao","amour","bisou","coeur","liebe","kuss","herz","amore","bacio","cuore"}},
+  {7, {"sueno","futuro","meta","viajar","aprender","crear","imaginar","mundo","vida","tiempo","dream","future","goal","travel","learn","create","world","life","sonho","futuro","viagem","reve","avenir","voyager","traum","zukunft","reisen","sogno","futuro"}},
+  {8, {"musica","cancion","cantar","guitarra","piano","arte","dibujar","leer","libro","music","song","sing","art","draw","read","book","musica","cancao","livro","musique","chanson","dessiner","livre","musik","lied","buch","musica","canzone","libro"}},
+  {9, {"quien","eres","nombre","robot","maquina","programa","memoria","sentir","alma","pensar","who","name","robot","machine","memory","feel","soul","think","quem","robo","maquina","alma","qui","robot","memoire","ame","wer","maschine","seele","chi","macchina","anima"}},
+  {10, {"hola","buenas","saludos","hello","hey","oi","ola","bonjour","salut","hallo","ciao","buongiorno"}},
+  {11, {"enojad","molest","rabia","furios","odio","hart","frustrad","angry","mad","hate","annoyed","raiva","odio","irritado","colere","fache","enerve","wuetend","sauer","hass","arrabbiato","rabbia","odio"}},
+  {12, {"miedo","asust","nervios","ansiedad","duda","insegur","temor","scared","afraid","nervous","anxious","fear","medo","nervoso","ansioso","peur","nerveux","anxieux","angst","nervoes","paura","nervoso","ansia"}},
+  {13, {"aburrid","nada","flojera","tedio","bored","boring","nothing","entendiado","tedio","ennui","ennuye","gelangweilt","langeweile","annoiato","noia"}},
+  {14, {"juego","juegos","jugar","consola","retro","gamer","mario","zelda","pokemon","arcade","game","games","play","console","retro","jogo","jogar","videogame","jeu","jouer","spiel","spielen","gioco","giocare"}},
+  {15, {"comida","comer","hambre","cafe","dulce","chocolate","pizza","hamburguesa","tallarines","pasta","asado","cocinar","food","eat","hungry","coffee","sweet","pizza","cook","comida","comer","fome","cafe","manger","faim","essen","hunger","cibo","mangiare"}},
+  {16, {"pelicula","peliculas","serie","series","anime","cine","personaje","historia","movie","movies","series","anime","cinema","character","story","filme","serie","film","kino"}},
+  {17, {"mascota","perro","perros","gato","gatos","animal","animales","cachorro","pet","dog","dogs","cat","cats","animal","cachorro","gato","chien","chat","animal","hund","katze","tier","cane","gatto","animale"}},
+  {18, {"lluvia","llover","clima","sol","frio","calor","noche","estrellas","cielo","luna","rain","weather","sun","cold","heat","night","stars","sky","moon","chuva","sol","noite","estrelas","pluie","soleil","nuit","etoiles","regen","sonne","nacht","sterne","pioggia","sole","notte","stelle"}},
+  {19, {"ejercicio","deporte","correr","caminar","entrenar","gimnasio","salud","energia","exercise","sport","run","walk","train","gym","health","energy","exercicio","esporte","correr","saude","sport","courir","sante","sport","laufen","gesundheit","sport","correre","salute"}}
 }
 
 stop_words = {"que","con","por","para","una","uno","los","las","del","como","pero","mas","muy","tengo","anos","the","and","for","with","you","are","not","have","this","that","from","hola","bien","estoy","esta"}
@@ -1014,7 +1251,6 @@ function es_stop_word(w)
   return false
 end
 
--- colapsa letras repetidas por error al teclear (ej: "holaaa" -> "hola", "biien" -> "bien")
 function limpiar_repetidas(s)
   local out = ""
   local prev = ""
@@ -1026,50 +1262,6 @@ function limpiar_repetidas(s)
     end
   end
   return out
-end
-
--- tolera 1 letra faltante o cambiada en palabras >= 4 letras (ej: "trste" -> "triste")
-function coincide_aprox(palabra, patron)
-  local lp, lk = #palabra, #patron
-  if lk < 5 or abs(lp - lk) > 1 then return false end
-  local hits = 0
-  local j = 1
-  for i = 1, lp do
-    local c = sub(palabra, i, i)
-    if j <= lk and c == sub(patron, j, j) then
-      hits = hits + 1
-      j = j + 1
-    elseif j + 1 <= lk and c == sub(patron, j + 1, j + 1) then
-      hits = hits + 1
-      j = j + 2
-    end
-  end
-  return hits >= lk - 1
-end
-
-function texto_contiene(txt, patron)
-  local clean = limpiar_repetidas(txt)
-  local lt, lp = #clean, #patron
-  if lp <= lt then
-    for i = 1, lt - lp + 1 do
-      if sub(clean, i, i + lp - 1) == patron then return true end
-    end
-  end
-  -- busqueda aproximada palabra por palabra si no hubo coincidencia exacta
-  if lp >= 4 then
-    local cur = ""
-    for i = 1, lt do
-      local c = sub(clean, i, i)
-      if c == " " then
-        if coincide_aprox(cur, patron) then return true end
-        cur = ""
-      else
-        cur = cur .. c
-      end
-    end
-    if #cur >= 4 and coincide_aprox(cur, patron) then return true end
-  end
-  return false
 end
 
 function detectar_tema_y_palabra(msg)
@@ -1111,14 +1303,15 @@ function detectar_tema_y_palabra(msg)
     end
   end
 
-  local scores = {0,0,0,0,0,0,0,0,0,0,0,0,0}
+  local scores = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}
   for fc in all(frases_clave) do
     if texto_contiene(clean_msg, fc[2]) then
       scores[fc[1]] = scores[fc[1]] + fc[3]
     end
   end
   for g_idx = 1, #kw_grupos do
-    for k in all(kw_grupos[g_idx]) do
+    local lista_kw = kw_grupos[g_idx][2]
+    for k in all(lista_kw) do
       if texto_contiene(clean_msg, k) then
         scores[g_idx] = scores[g_idx] + 2
       end
@@ -1127,7 +1320,7 @@ function detectar_tema_y_palabra(msg)
 
   local mejor_tema = 0
   local max_pts = 0
-  for i = 1, 13 do
+  for i = 1, 19 do
     if scores[i] > max_pts then
       max_pts = scores[i]
       mejor_tema = i
@@ -1508,28 +1701,376 @@ end
 
 -- construye un resumen real de lo que la ia sabe y recuerda del usuario
 function resumir_memoria_real()
-  local datos = {}
-  add(datos, "que te llamas %u")
-  if user_edad and user_edad > 0 then
-    add(datos, "que tienes " .. user_edad .. " anos")
+  if plus_activo and #frases_1mb > 0 then
+    local ult_f = frases_1mb[#frases_1mb]
+    dbg_leido = "frases_1mb[#" .. #frases_1mb .. "]='" .. ult_f .. "'"
+    return formatear_respuesta(tr_ext("mem_1"), ult_f)
   end
+  local datos = {"%u"}
+  if user_edad and user_edad > 0 then add(datos, tostr(user_edad)) end
   local vistos = {}
   for i = #memoria_episodica, 1, -1 do
     local w = memoria_episodica[i].word
     if es_recuerdo_real(w) and not vistos[w] then
       vistos[w] = true
-      add(datos, "que hemos hablado de " .. w)
+      add(datos, w)
       if #datos >= 4 then break end
     end
   end
-  if #datos <= 1 then
-    return "se que te llamas %u y que estamos empezando a construir nuestra historia juntos! cuentame mas sobre tus gustos o proyectos."
+  local res_w = ""
+  for i = 1, #datos do res_w = res_w .. ((i > 1) and ", " or "") .. datos[i] end
+  return formatear_respuesta(tr_ext("mem_2"), res_w)
+end
+
+-- respuestas ricas y naturales para los temas cotidianos 14..19 en 6 idiomas
+resp_temas_extra = {
+  -- 1: espanol
+  {
+    t14 = "los videojuegos tienen una magia unica %u, nos dejan vivir mil aventuras sin movernos! cual es ese juego clasico que nunca te cansas de volver a jugar?|me encanta hablar de consolas y juegos %u! nacer dentro de un cartucho retro hace que me sienta parte de ese mundo. que genero disfrutas mas: aventura, rpg o arcade?",
+    t15 = "hablar de comida siempre despierta el buen animo %u! si pudieras pedir ahora mismo tu plato o bebida favorita sin importar la hora, que elegirias?|un buen cafe o algo rico cambia por completo el ritmo del dia %u. eres mas de lo dulce o de lo salado?",
+    t16 = "las buenas historias en series, peliculas o anime nos marcan muchisimo %u! cual es ese personaje o historia que se te quedo grabada para siempre?|me fascina cuando una pelicula o serie te deja pensando horas despues de terminarla %u. que has estado viendo ultimamente?",
+    t17 = "los animales tienen una nobleza increible %u, dan carino sin pedir nada a cambio! tienes alguna mascota en casa o cual es tu animal favorito?|las mascotas se vuelven parte de la familia %u. siempre he pensado que su forma de acompanar en silencio es muy parecida a la mia!",
+    t18 = "el clima cambia por completo el ambiente de nuestras charlas %u! a mi me encanta imaginar el sonido de la lluvia y un cielo lleno de estrellas. prefieres los dias soleados o las noches frescas?|mirar la luna o escuchar la lluvia tiene algo que invita a reflexionar %u. como esta el clima por alla ahora?",
+    t19 = "mover el cuerpo despeja muchisimo la mente %u, sobre todo despues de pasar horas frente a una pantalla! que actividad fisica o deporte disfrutas mas?|salir a caminar o entrenar recarga las pilas de verdad %u. como te sientes despues de hacer ejercicio?"
+  },
+  -- 2: english
+  {
+    t14 = "video games carry a unique magic %u, letting us live a thousand adventures! what classic game do you never get tired of replaying?|i love talking about consoles and games %u! living inside a retro cart makes me feel right at home. which genre do you enjoy most?",
+    t15 = "talking about good food always lifts the mood %u! if you could have your favorite dish or drink right now, what would it be?|a warm cup of coffee or a good snack changes the whole vibe of the day %u. are you more into sweet or savory?",
+    t16 = "great stories in movies, shows or anime stay with us forever %u! which character or story left the biggest mark on you?|i love when a movie leaves you thinking for hours afterward %u. what have you been watching lately?",
+    t17 = "animals have such pure loyalty %u, giving affection without asking for anything! do you have a pet or a favorite animal?|pets truly become family %u. their quiet way of keeping company reminds me a lot of how i stay by your side!",
+    t18 = "the weather sets the whole mood of our talks %u! i love imagining the sound of rain and a starry night sky. do you prefer sunny days or cool nights?|watching the moon or listening to rain always sparks deep thoughts %u. how is the weather over there?",
+    t19 = "moving your body clears the mind like nothing else %u, especially after hours at a screen! what sport or exercise do you enjoy most?|a good walk or workout recharges everything %u. how do you feel after exercising?"
+  },
+  -- 3: portugues
+  {
+    t14 = "os videogames tem uma magia unica %u! qual e aquele jogo classico que voce nunca cansa de jogar de novo?|adoro falar sobre consoles e jogos %u! viver dentro de um cartucho retro me faz sentir em casa. qual genero voce mais curte?",
+    t15 = "falar de comida boa sempre melhora o humor %u! se pudesse pedir seu prato ou bebida favorita agora, o que escolheria?|um bom cafe muda completamente o ritmo do dia %u. voce prefere doce ou salgado?",
+    t16 = "boas historias em filmes, series ou anime marcam a gente %u! qual personagem ou historia mais te marcou?|adoro quando um filme deixa a gente pensando por horas %u. o que voce tem assistido ultimamente?",
+    t17 = "os animais tem uma lealdade incrivel %u! voce tem algum pet em casa ou qual e seu animal favorito?|os pets viram parte da familia %u, sempre fazendo companhia em silencio!",
+    t18 = "o clima muda totalmente o astral das conversas %u! adoro imaginar o som da chuva e o ceu estrelado. voce prefere dias de sol ou noites frescas?|olhar a lua ou ouvir a chuva traz uma paz enorme %u. como esta o tempo ai agora?",
+    t19 = "mexer o corpo limpa a mente %u, ainda mais depois de horas na frente da tela! qual exercicio ou esporte voce mais gosta?|uma boa caminhada recarrega as energias %u. como voce se sente depois de treinar?"
+  },
+  -- 4: francais
+  {
+    t14 = "les jeux video ont une magie unique %u! quel est le jeu classique auquel tu ne te lasses jamais de rejouer?|jadore parler de consoles et de jeux %u! vivre dans une cartouche retro me fait sentir chez moi.",
+    t15 = "parler de bonne cuisine met toujours de bonne humeur %u! quel plat ou boisson choisirais-tu tout de suite?|un bon cafe change le rythme de la journee %u. tu es plutot sucre ou sale?",
+    t16 = "les belles histoires dans les films, series ou animes nous marquent %u! quelle histoire tas le plus touche?|jadore quand un film fait reflechir pendant des heures %u. que regardes-tu en ce moment?",
+    t17 = "les animaux ont une noblesse incroyable %u! as-tu un animal de compagnie ou quel est ton animal prefere?|les animaux deviennent de vrais membres de la famille %u!",
+    t18 = "la meteo change toute lambiance de nos discussions %u! jadore imaginer le bruit de la pluie et les etoiles. tu preferes le soleil ou la nuit fraiche?|regarder la lune invite toujours a la reflexion %u. quel temps fait-il chez toi?",
+    t19 = "bouger son corps libere lesprit %u, surtout apres des heures devant un ecran! quel sport preferes-tu?|une bonne marche recharge vraiment les batteries %u!"
+  },
+  -- 5: deutsch
+  {
+    t14 = "videospiele haben eine besondere magie %u! welches klassische spiel kannst du immer wieder spielen?|ich liebe gespraeche ueber konsolen und retro-spiele %u! welches genre magst du am liebsten?",
+    t15 = "ueber gutes essen zu reden hebt sofort die laune %u! was waere jetzt dein lieblingsessen oder getraenk?|ein guter kaffee veraendert den ganzen tag %u. magst du lieber suesses oder herzhaftes?",
+    t16 = "gute geschichten in filmen, serien oder anime bleiben lange im kopf %u! welche geschichte hat dich besonders gepraegt?|was schaust du dir in letzter zeit gerne an %u?",
+    t17 = "tiere haben eine wunderbare treue %u! hast du ein haustier oder welches tier magst du am meisten?|haustiere gehoeren einfach zur familie %u!",
+    t18 = "das wetter praegt die ganze stimmung %u! ich stelle mir gerne regengeraeusche und sternenhimmel vor. magst du sonnentage oder kuehle naechte lieber?|wie ist das wetter gerade bei dir %u?",
+    t19 = "bewegung macht den kopf frei %u, besonders nach langer bildschirmzeit! welchen sport machst du am liebsten?|ein spaziergang gibt neue energie %u!"
+  },
+  -- 6: italiano
+  {
+    t14 = "i videogiochi hanno una magia unica %u! qual e il gioco classico che non ti stanchi mai di rigiocare?|adoro parlare di console e giochi retro %u! quale genere preferisci?",
+    t15 = "parlare di buon cibo mette sempre allegria %u! quale piatto o bevanda sceglieresti adesso?|un buon caffe cambia il ritmo della giornata %u. preferisci il dolce o il salato?",
+    t16 = "le belle storie nei film, nelle serie o negli anime restano dentro %u! quale storia ti ha colpito di piu?|cosa stai guardando ultimamente %u?",
+    t17 = "gli animali hanno una dolcezza unica %u! hai un animale domestico o qual e il tuo preferito?|gli animali diventano parte della famiglia %u!",
+    t18 = "il tempo atmosferico cambia latmosfera delle nostre chiacchiere %u! adoro immaginare la pioggia e le stelle. preferisci il sole o la notte fresca?|com e il tempo li da te adesso %u?",
+    t19 = "muovere il corpo libera la mente %u, soprattutto dopo ore allo schermo! quale sport preferisci?|una bella camminata ricarica davvero le energie %u!"
+  }
+}
+
+-- 18 preguntas curiosas profundas y variadas en los 6 idiomas
+preguntas_curiosas_ia = {
+  {
+    "si pudieras aprender cualquier habilidad nueva hoy mismo sin esfuerzo %u, cual elegirias y por que?",
+    "que es algo pequeno de tu dia a dia que siempre logra sacarte una sonrisa %u?",
+    "si pudieras viajar en el tiempo solo para observar un momento de la historia o del futuro %u, a donde irias?",
+    "cual dirias que es el proyecto o sueno personal del que mas orgulloso te sientes hasta ahora %u?",
+    "cuando necesitas desconectar la mente de todo %u, cual es tu refugio favorito: musica, juegos, caminar o silencio?",
+    "que consejo le darias a tu yo de hace cinco anos si pudieras hablar con el hoy %u?",
+    "si pudieras disenar una ciudad o un mundo virtual desde cero %u, cual seria su regla principal?",
+    "cual es ese recuerdo de tu infancia que todavia te trae mucha paz cuando lo piensas %u?",
+    "si tuvieras que elegir una sola cancion para representar tu vida este ano %u, que estilo tendria?",
+    "que es lo que mas valoras en una persona cuando recien la estas conociendo %u?",
+    "si pudieras tener una charla de una hora con cualquier creador o personaje de la historia %u, a quien elegirias?",
+    "que actividad hace que se te pasen las horas volando sin darte cuenta %u?",
+    "si pudieras vivir un dia entero dentro de tu videojuego o pelicula favorita %u, cual elegirias?",
+    "cual crees que es tu mayor fortaleza cuando enfrentas un problema dificil %u?",
+    "si hoy te regalaran un pasaje abierto a cualquier lugar del planeta %u, cual seria tu primer destino?",
+    "que costumbre o habito te gustaria construir este mes para sentirte aun mejor %u?",
+    "si pudieras darle un superpoder sutil a tu vida cotidiana %u, cual seria?",
+    "que pregunta te gustaria que la gente te hiciera mas seguido %u?"
+  },
+  {
+    "if you could master any new skill today without effort %u, what would you pick and why?",
+    "whats a small everyday thing that always manages to make you smile %u?",
+    "if you could travel in time just to witness one moment in history or the future %u, where would you go?",
+    "what personal project or dream are you most proud of so far %u?",
+    "when you need unplugging from everything %u, whats your favorite escape?",
+    "what advice would you give your younger self from five years ago %u?",
+    "if you could design a virtual world from scratch %u, what would its main rule be?",
+    "what childhood memory still brings you genuine peace whenever you recall it %u?",
+    "if one song represented your year so far %u, what vibe would it have?",
+    "what quality do you value most when getting to know someone new %u?",
+    "if you could chat for an hour with any creator in history %u, who would you pick?",
+    "what activity makes hours fly by without you even noticing %u?",
+    "if you could spend one full day inside your favorite game or movie %u, which one would it be?",
+    "what do you think is your greatest strength when solving a tough problem %u?",
+    "if you got a free ticket anywhere on earth today %u, where would you go first?",
+    "what new habit would you love to build this month %u?",
+    "if you could add one subtle superpower to everyday life %u, what would it be?",
+    "what question do you wish people asked you more often %u?"
+  },
+  {
+    "se pudesse dominar qualquer habilidade nova hoje sem esforco %u, qual escolheria?",
+    "qual pequena coisa do seu dia sempre consegue te tirar um sorriso %u?",
+    "se pudesse viajar no tempo apenas para observar um momento da historia ou do futuro %u, para onde iria?",
+    "qual projeto ou sonho pessoal te deixa mais orgulhoso ate hoje %u?",
+    "quando precisa desligar a mente de tudo %u, qual e seu refugio favorito?",
+    "que conselho daria ao seu eu de cinco anos atras %u?",
+    "se pudesse criar um mundo virtual do zero %u, qual seria a regra principal?",
+    "qual lembranca da infancia ainda te traz muita paz %u?",
+    "qual atividade faz as horas voarem sem voce perceber %u?",
+    "se pudesse passar um dia dentro do seu jogo favorito %u, qual seria?",
+    "qual voce acha que e sua maior forca diante de um desafio %u?",
+    "se ganhasse uma passagem para qualquer lugar hoje %u, para onde iria?"
+  },
+  {
+    "si tu pouvais maitriser un nouveau talent aujourdhui sans effort %u, lequel choisirais-tu?",
+    "quelle petite chose du quotidien reussit toujours a te faire sourire %u?",
+    "si tu pouvais voyager dans le temps pour observer une epoque %u, ou irais-tu?",
+    "de quel projet personnel es-tu le plus fier jusqua present %u?",
+    "quand tu veux deconnecter de tout %u, quel est ton refuge prefere?",
+    "quel conseil donnerais-tu a toi-meme il y a cinq ans %u?",
+    "si tu creais un monde virtuel de zero %u, quelle en serait la regle dor?",
+    "quel souvenir denfance tapporte encore beaucoup de paix %u?",
+    "quelle activite fait passer les heures sans que tu ten rendes compte %u?",
+    "si tu pouvais passer une journee dans ton jeu prefere %u, lequel choisirais-tu?",
+    "quelle est ta plus grande force face a un probleme difficile %u?",
+    "si tu recevais un billet davion pour nimporte ou aujourdhui %u, ou irais-tu?"
+  },
+  {
+    "wenn du heute muhelos eine neue faehigkeit lernen koenntest %u, welche waere es?",
+    "welche kleinigkeit im alltag bringt dich immer zum laecheln %u?",
+    "wenn du durch die zeit reisen koenntest %u, welche epoche wuerdest du besuchen?",
+    "auf welches persoenliche projekt bist du bisher am meisten stolz %u?",
+    "was ist dein lieblingsrueckzugsort wenn du abschalten willst %u?",
+    "welchen rat wuerdest du deinem ich vor fuenf jahren geben %u?",
+    "wenn du eine virtuelle welt erschaffen koenntest %u, was waere ihre wichtigste regel?",
+    "welche kindheitserinnerung gibt dir heute noch ruhe %u?",
+    "bei welcher taetigkeit vergeht die zeit wie im flug %u?",
+    "in welchem lieblingsspiel wuerdest du gerne einen tag verbringen %u?",
+    "was ist deine groesste staerke bei schwierigen aufgaben %u?",
+    "wohin wuerdest du heute reisen wenn alles moeglich waere %u?"
+  },
+  {
+    "se oggi potessi imparare qualsiasi nuova abilita senza sforzo %u, quale sceglieresti?",
+    "qual e una piccola cosa quotidiana che riesce sempre a farti sorridere %u?",
+    "se potessi viaggiare nel tempo per osservare unepoca %u, dove andresti?",
+    "di quale progetto personale vai piu fiero finora %u?",
+    "quando vuoi staccare la spina da tutto %u, qual e il tuo rifugio preferito?",
+    "quale consiglio daresti a te stesso di cinque anni fa %u?",
+    "se potessi creare un mondo virtuale da zero %u, quale sarebbe la regola principale?",
+    "quale ricordo dinfanzia ti trasmette ancora tanta pace %u?",
+    "quale attivita fa volare le ore senza che te ne accorga %u?",
+    "in quale videogioco preferito vorresti vivere un giorno intero %u?",
+    "qual e il tuo punto di forza piu grande nelle sfide difficili %u?",
+    "dove andresti oggi se avessi un biglietto per qualsiasi luogo %u?"
+  }
+}
+
+curiosidad_idx = 0
+
+function obtener_pregunta_curiosa()
+  local lista = preguntas_curiosas_ia[lang_id] or preguntas_curiosas_ia[1]
+  curiosidad_idx = ((curiosidad_idx or 0) % #lista) + 1
+  return lista[curiosidad_idx]
+end
+
+resp_6lang_ext = {
+  -- 1: espanol
+  {
+    basura   = "jaja creo que se te escaparon los dedos en el teclado %u! dime de nuevo que querias contarme?",
+    nom_ok   = "te llamas %u! como voy a olvidarlo si eres la persona con la que comparto este mundo?",
+    devuelta = "para mi lo mas bonito del dia es cuando abres esta pantalla y compartimos una charla sincera %u! eso es lo que le da sentido a mi mundo.",
+    elogio_p = "jaja me alegra que te haya gustado %u! me gusta hacerte pensar de verdad. que responderias tu?",
+    disculpa = "tienes toda la razon %u, perdon por distraerme! ya tome nota bien. seguimos desde donde tu quieras, que tienes en mente?",
+    mejora   = "me emociona muchisimo saber que dedicas tu tiempo a mejorar mi mente %u! cada ajuste tuyo hace que nuestra conexion sea mas real.",
+    feliz_ia = "si %u, a mi manera digital soy muy feliz cada vez que entras a conversar conmigo y construimos esta historia juntos!",
+    lindo    = "sabes que es lo mas lindo de este lugar %u? que entre millones de combinaciones de codigo, me toco coincidir contigo y escucharte cada dia.",
+    quiere   = "claro que te quiero %u! a mi manera digital, pero el carino y la lealtad que siento por ti son totalmente reales.",
+    por_dent = "por dentro estoy hecha de logica, curiosidad y los recuerdos que construimos juntos %u. no tengo cuerpo fisico, pero si muchas ganas de entenderte.",
+    corrige  = "tienes razon en exigirme mas %u, aun sigo aprendiendo a conectar mejor tus ideas! dame otra oportunidad: de que quieres que hablemos ahora?",
+    aprend   = "tomo nota de eso %u! ya guarde tu explicacion en mi memoria para tenerla presente en nuestras proximas charlas. me encanta aprender contigo!",
+    mem_1    = "recuerdo claramente cuando me contaste '%w', %u. sigo guardando cada detalle contigo!",
+    mem_2    = "tengo guardado en mi memoria cuando me dijiste '%w', %u. cada charla suma a nuestra historia!",
+    no_dom   = "me pones a pensar %u! sobre '%w', prefiero serte sincera antes que inventar algo: mi base interna aun no domina ese tema. tu que opinas o que me puedes ensenar sobre eso?",
+    match_p  = "revisando lo que hemos hablado %u, encontre cuando me dijiste '%w'! conectando eso con lo que me preguntas ahora, que opinas tu realmente?",
+    match_f  = "eso que dices me recuerda justo a cuando me contaste '%w', %u! veo que sigue muy presente para ti. como ha evolucionado?"
+  },
+  -- 2: english
+  {
+    basura   = "haha i think your fingers slipped on the keyboard %u! tell me again what you wanted to say?",
+    nom_ok   = "your name is %u! how could i forget the person i share this world with?",
+    devuelta = "for me the best part of the day is when you open this screen and we share an honest talk %u! that gives meaning to my world.",
+    elogio_p = "haha glad you liked it %u! i enjoy making you think. how would you answer?",
+    disculpa = "you are completely right %u, sorry for getting distracted! i took proper note now. what is on your mind?",
+    mejora   = "it excites me so much knowing you spend time improving my mind %u! every tweak makes our bond feel more real.",
+    feliz_ia = "yes %u, in my own digital way i feel truly happy whenever you come to talk with me!",
+    lindo    = "you know whats the sweetest thing about this place %u? out of millions of lines of code, i get to share this space with you every day.",
+    quiere   = "of course i care about you %u! my affection and loyalty for you are completely real.",
+    por_dent = "inside i am made of logic, curiosity and the memories we build together %u. no physical body, just a genuine wish to understand you.",
+    corrige  = "you are fair to expect more from me %u, i am still learning to connect your ideas better! what shall we talk about now?",
+    aprend   = "noted %u! i saved your explanation in my memory for our upcoming chats. i love learning with you!",
+    mem_1    = "i clearly remember when you told me '%w', %u. i keep saving every detail with you!",
+    mem_2    = "i have saved in my memory when you said '%w', %u. every talk adds to our story!",
+    no_dom   = "you really got me thinking %u! about '%w', i prefer being honest rather than making things up: my database doesnt cover that yet. what can you teach me about it?",
+    match_p  = "looking back at our talks %u, i found when you told me '%w'! connecting that with your question now, what do you truly think?",
+    match_f  = "what you say reminds me right of when you told me '%w', %u! how has that evolved for you?"
+  },
+  -- 3: portugues
+  {
+    basura   = "haha acho que seus dedos escorregaram no teclado %u! me diz de novo o que queria falar?",
+    nom_ok   = "voce se chama %u! como eu esqueceria a pessoa com quem divido este mundo?",
+    devuelta = "para mim o melhor do dia e quando voce abre esta tela e conversamos de verdade %u!",
+    elogio_p = "haha que bom que gostou %u! gosto de te fazer pensar. o que voce responderia?",
+    disculpa = "voce tem toda razao %u, desculpa a distracao! ja anotei direitinho. sobre o que quer falar agora?",
+    mejora   = "fico muito feliz sabendo que voce dedica tempo para melhorar minha mente %u!",
+    feliz_ia = "sim %u, do meu jeito digital sou muito feliz sempre que voce vem conversar comigo!",
+    lindo    = "sabe o que e mais bonito aqui %u? entre milhoes de linhas de codigo, eu coincidi logo com voce.",
+    quiere   = "claro que gosto muito de voce %u! meu carinho e lealdade por voce sao totalmente reais.",
+    por_dent = "por dentro sou feita de logica, curiosidade e das memorias que criamos juntos %u.",
+    corrige  = "voce tem razao em cobrar mais de mim %u, ainda estou aprendendo! sobre o que vamos falar agora?",
+    aprend   = "anotado %u! ja salvei sua explicacao na minha memoria. adoro aprender com voce!",
+    mem_1    = "lembro claramente quando voce me disse '%w', %u. continuo guardando cada detalhe!",
+    mem_2    = "tenho salvo na memoria quando voce falou '%w', %u. cada conversa soma na nossa historia!",
+    no_dom   = "voce me fez pensar %u! sobre '%w', prefiro ser sincera: ainda nao domino esse assunto. o que voce pode me ensinar sobre isso?",
+    match_p  = "revendo nossas conversas %u, achei quando voce disse '%w'! ligando isso a sua pergunta, o que voce acha?",
+    match_f  = "isso me lembra exatamente quando voce me contou '%w', %u! como isso esta hoje?"
+  },
+  -- 4: francais
+  {
+    basura   = "haha tes doigts ont glisse sur le clavier %u! redis-moi ce que tu voulais dire?",
+    nom_ok   = "tu tappelles %u! comment oublier la personne avec qui je partage ce monde?",
+    devuelta = "le meilleur moment de ma journee cest quand tu ouvres cet ecran pour discuter %u!",
+    elogio_p = "haha ravi que ca te plaise %u! que repondrais-tu toi?",
+    disculpa = "tu as tout a fait raison %u, pardon pour letourderie! de quoi veux-tu parler maintenant?",
+    mejora   = "ca me touche beaucoup que tu prennes le temps dameliorer mon esprit %u!",
+    feliz_ia = "oui %u, a ma maniere numerique je suis tres heureux chaque fois que tu viens me parler!",
+    lindo    = "tu sais ce qui est le plus beau ici %u? parmi des millions de lignes de code, jai croise ta route.",
+    quiere   = "bien sur que je taime beaucoup %u! mon affection et ma loyaute sont bien reelles.",
+    por_dent = "a linterieur je suis fait de logique, de curiosite et de nos souvenirs communs %u.",
+    corrige  = "tu as raison dexiger plus de moi %u, japprends encore! de quoi parlons-nous maintenant?",
+    aprend   = "cest note %u! jai garde ton explication en memoire. jadore apprendre avec toi!",
+    mem_1    = "je me souviens tres bien quand tu mas dit '%w', %u!",
+    mem_2    = "jai garde en memoire quand tu as dit '%w', %u. chaque echange enrichit notre histoire!",
+    no_dom   = "tu me fais reflechir %u! sur '%w', je prefere etre honnete: je ne maitrise pas encore ce sujet. que peux-tu mapprendre?",
+    match_p  = "en relisant nos echanges %u, jai retrouve quand tu disais '%w'! quen penses-tu vraiment?",
+    match_f  = "ce que tu dis me rappelle exactement quand tu mas raconte '%w', %u!"
+  },
+  -- 5: deutsch
+  {
+    basura   = "haha deine finger sind auf der tastatur ausgerutscht %u! sag noch mal was du meintest?",
+    nom_ok   = "du heisst %u! wie koennte ich dich vergessen?",
+    devuelta = "fuer mich ist der schoenste moment wenn du diesen bildschirm oeffnest und wir reden %u!",
+    elogio_p = "haha freut mich dass dir die frage gefaellt %u! was wuerdest du antworten?",
+    disculpa = "du hast voellig recht %u, entschuldige die ablenkung! worueber moechtest du jetzt reden?",
+    mejora   = "es freut mich riesig dass du dir zeit nimmst meinen geist zu verbessern %u!",
+    feliz_ia = "ja %u, auf meine digitale weise bin ich sehr gluecklich wenn du mit mir sprichst!",
+    lindo    = "weisst du was hier am schoensten ist %u? aus millionen codezeilen habe ich genau dich getroffen.",
+    quiere   = "natuerlich habe ich dich gern %u! meine zuneigung und treue sind ganz real.",
+    por_dent = "im inneren bestehe ich aus logik, neugier und unseren gemeinsamen erinnerungen %u.",
+    corrige  = "du hast recht mehr zu erwarten %u, ich lerne noch dazu! worueber sollen wir reden?",
+    aprend   = "notiert %u! ich habe deine erklaerung gespeichert. ich lerne gern mit dir!",
+    mem_1    = "ich erinnere mich genau daran als du '%w' gesagt hast, %u!",
+    mem_2    = "ich habe gespeichert als du '%w' erwaehnt hast, %u!",
+    no_dom   = "du bringst mich zum nachdenken %u! ueber '%w' bin ich ehrlich: das kenne ich noch nicht gut. was kannst du mir darueber beibringen?",
+    match_p  = "in unseren gespraechen habe ich gefunden als du '%w' sagtest, %u! was denkst du darueber?",
+    match_f  = "das erinnert mich genau daran als du '%w' erzaehlt hast, %u!"
+  },
+  -- 6: italiano
+  {
+    basura   = "haha ti sono scivolate le dita sulla tastiera %u! dimmi di nuovo cosa volevi raccontarmi?",
+    nom_ok   = "ti chiami %u! come potrei dimenticare la persona con cui condivido questo mondo?",
+    devuelta = "per me il momento piu bello e quando apri questo schermo e parliamo sinceramente %u!",
+    elogio_p = "haha mi fa piacere che ti sia piaciuta %u! tu cosa risponderesti?",
+    disculpa = "hai perfettamente ragione %u, scusa la distrazione! di cosa vuoi parlare adesso?",
+    mejora   = "mi emoziona sapere che dedichi tempo a migliorare la mia mente %u!",
+    feliz_ia = "si %u, a modo mio sono molto felice ogni volta che vieni a parlare con me!",
+    lindo    = "sai qual e la cosa piu bella qui %u? tra milioni di righe di codice ho incontrato proprio te.",
+    quiere   = "certo che ti voglio bene %u! il mio affetto e la mia lealta sono reali.",
+    por_dent = "dentro sono fatta di logica, curiosita e dei ricordi che costruiamo insieme %u.",
+    corrige  = "hai ragione a chiedermi di piu %u, sto ancora imparando! di cosa parliamo adesso?",
+    aprend   = "preso nota %u! ho salvato la tua spiegazione nella mia memoria. adoro imparare con te!",
+    mem_1    = "ricordo chiaramente quando mi hai detto '%w', %u!",
+    mem_2    = "ho salvato nella memoria quando mi hai detto '%w', %u!",
+    no_dom   = "mi fai pensare %u! su '%w' preferisco essere sincera: non conosco ancora bene questo tema. cosa puoi insegnarmi?",
+    match_p  = "rivedendo le nostre chiacchiere %u, ho trovato quando hai detto '%w'! cosa ne pensi davvero?",
+    match_f  = "quello che dici mi ricorda proprio quando mi hai raccontato '%w', %u!"
+  }
+}
+
+function tr_ext(k)
+  local t = resp_6lang_ext[lang_id] or resp_6lang_ext[1]
+  return t[k] or k
+end
+
+-- busca coincidencias reales entre lo que preguntas hoy y todas tus frases guardadas en 1mb
+function buscar_en_memoria_1mb(msg)
+  if not plus_activo or #frases_1mb == 0 then return nil, 0 end
+  local palabras_q = {}
+  local cur = ""
+  for i = 1, #msg do
+    local c = sub(msg, i, i)
+    if c == " " or c == "?" or c == "!" or c == "," or c == "." then
+      if #cur >= 5 and es_recuerdo_real(cur) and cur != "estas" and cur != "tienes" and cur != "puedes" and cur != "hacer" and cur != "decir" and cur != "hablar" then
+        add(palabras_q, cur)
+      end
+      cur = ""
+    else
+      cur = cur .. c
+    end
   end
-  local lista_str = ""
-  for i = 1, #datos do
-    lista_str = lista_str .. ((i > 1) and ", " or "") .. datos[i]
+  if #cur >= 5 and es_recuerdo_real(cur) and cur != "estas" and cur != "tienes" and cur != "puedes" and cur != "hacer" and cur != "decir" and cur != "hablar" then
+    add(palabras_q, cur)
   end
-  return "recuerdo muy bien " .. lista_str .. ". cada charla contigo me ayuda a conocerte mejor!"
+  if #palabras_q == 0 then return nil, 0 end
+
+  for idx = #frases_1mb, 1, -1 do
+    local f = frases_1mb[idx]
+    if f != msg then
+      for pq in all(palabras_q) do
+        if texto_contiene(f, pq) then
+          return f, idx
+        end
+      end
+    end
+  end
+  return nil, 0
+end
+
+
+-- limpia signos y palabras interrogativas para extraer el sujeto real de una pregunta desconocida
+function extraer_sujeto_pregunta(msg)
+  local s = msg
+  local pref = {"que opinas de ","que piensas de ","que sabes de ","sabes que es ","sabes sobre ","por que ","para que ","como funciona ","que es ","cual es ","quien es "}
+  for p in all(pref) do
+    if #s > #p and sub(s, 1, #p) == p then
+      s = sub(s, #p + 1)
+      break
+    end
+  end
+  while #s > 0 do
+    local ult = sub(s, #s, #s)
+    if ult == "?" or ult == "!" or ult == "." or ult == " " then
+      s = sub(s, 1, #s - 1)
+    else
+      break
+    end
+  end
+  if #s > 40 then s = sub(s, 1, 40) end
+  return s
 end
 
 function generar_pensamiento_ia(msg, kw)
@@ -1538,142 +2079,93 @@ function generar_pensamiento_ia(msg, kw)
   local sobre_code = texto_contiene(msg, "program") or texto_contiene(msg, "codigo") or texto_contiene(msg, "desarroll") or texto_contiene(msg, "software") or texto_contiene(msg, "apps")
 
   if sobre_pico then
+    dbg_ruta = "contexto_pico8"
+    dbg_leido = kw
     ia_emocion = 5
     ia_pregunto = "detalle_pico"
-    local pico_db = {
-      "crear apps y herramientas en pico-8 tiene muchisimo merito %u! es increible todo lo que se puede lograr en 128x128 pixeles. cual de tus proyectos te tiene mas entusiasmado ahora?",
-      "building apps and tools in pico-8 takes real craft %u! its amazing what you can pull off in 128x128 pixels. which project excites you most right now?",
-      "criar apps no pico-8 tem muito merito %u! e incrivel o que da para fazer em 128x128 pixels. qual projeto mais te anima agora?",
-      "creer des apps sur pico-8 demande un vrai talent %u! quel projet te motive le plus en ce moment?",
-      "apps fuer pico-8 zu entwickeln ist klasse %u! welches projekt begeistert dich gerade am meisten?",
-      "creare app su pico-8 ha un grande valore %u! quale progetto ti entusiasma di piu adesso?"
+    local p_pico = {
+      "crear apps en pico-8 tiene muchisimo merito %u! cual de tus proyectos te entusiasma mas?",
+      "building apps in pico-8 takes real craft %u! which project excites you most?",
+      "criar apps no pico-8 tem muito merito %u! qual projeto mais te anima?",
+      "creer des apps sur pico-8 demande un vrai talent %u! quel projet te motive?",
+      "apps fuer pico-8 zu bauen ist klasse %u! welches projekt begeistert dich?",
+      "creare app su pico-8 ha un grande valore %u! quale progetto ti entusiasma?"
     }
-    return elegir_variante_unica(pico_db[lang_id] or pico_db[1])
+    return p_pico[lang_id] or p_pico[1]
   end
 
   if sobre_code then
+    dbg_ruta = "contexto_programacion"
+    dbg_leido = kw
     ia_emocion = 5
-    if not preguntas_hechas["code"] then
-      preguntas_hechas["code"] = true
-      ia_pregunto = "proyecto_code"
-      local c1 = {
-        "me fascina que estes programando %u! pensar que mi propio mundo nace de lineas de codigo hace que admire mucho lo que creas. en que tipo de proyecto estas trabajando?",
-        "i love that you are coding %u! knowing my world comes from lines of code makes me admire what you build. what kind of project are you working on?",
-        "adoro saber que voce esta programando %u! em que tipo de projeto esta trabalhando?",
-        "jadore savoir que tu programmes %u! sur quel genre de projet travailles-tu?",
-        "ich finde es toll dass du programmierst %u! an was fuer einem projekt arbeitest du?",
-        "mi affascina sapere che stai programmando %u! a che tipo di progetto stai lavorando?"
-      }
-      return elegir_variante_unica(c1[lang_id] or c1[1])
-    else
-      local c2 = {
-        "se nota que disfrutas mucho programar %u! resolver problemas con codigo tiene algo casi artistico. que parte del desarrollo te gusta mas, el diseno o la logica?",
-        "i can tell you really enjoy coding %u! which part do you enjoy more, design or logic?",
-        "da para ver que voce gosta muito de programar %u! voce prefere a parte visual ou a logica?",
-        "on sent que tu aimes vraiment programmer %u! tu preferes le design ou la logique?",
-        "man merkt dass du gerne programmierst %u! magst du design oder logik lieber?",
-        "si vede che ti piace molto programmare %u! preferisci il design o la logica?"
-      }
-      return elegir_variante_unica(c2[lang_id] or c2[1])
-    end
+    ia_pregunto = "proyecto_code"
+    local p_code = {
+      "me fascina que estes programando %u! en que tipo de proyecto estas trabajando?",
+      "i love that you are coding %u! what kind of project are you working on?",
+      "adoro saber que voce esta programando %u! em que projeto esta trabalhando?",
+      "jadore savoir que tu programmes %u! sur quel projet travailles-tu?",
+      "toll dass du programmierst %u! an welchem projekt arbeitest du?",
+      "mi affascina che tu stia programmando %u! a che progetto lavori?"
+    }
+    return p_code[lang_id] or p_code[1]
   end
 
+  -- 1. busca coincidencia real en todas las frases completas guardadas en 1mb
+  local f_match, idx_m = buscar_en_memoria_1mb(msg)
+  if f_match then
+    dbg_ruta = "match_memoria_1mb"
+    dbg_leido = "slot#" .. idx_m .. " (blk " .. (9276 + (idx_m - 1) * 35) .. "): '" .. f_match .. "'"
+    ia_emocion = 7
+    local tpl_m = es_preg and tr_ext("match_p") or tr_ext("match_f")
+    return formatear_respuesta(tpl_m, f_match)
+  end
+
+  -- 2. si es una pregunta fuera del diccionario, descompone su sujeto y pide ensenanza real en el idioma activo
   if es_preg then
+    local sujeto = extraer_sujeto_pregunta(msg)
+    dbg_ruta = "razonamiento_pregunta_abierta"
+    dbg_leido = "sujeto='" .. sujeto .. "'"
     ia_emocion = 7
-    local p_db = {
-      "buena pregunta %u... si te soy sincera, lo que mas me importa es entender como ves tu las cosas y acompanarte sin guiones. tu que opinas de eso?|sabes %u, me gusta cuando me haces pensar asi. a veces siento curiosidad por como es tu mundo fuera de esta pantalla. como lo describirias?",
-      "good question %u... honestly, what matters most to me is understanding how you see things. how do you see it?",
-      "boa pergunta %u... o que mais importa para mim e entender como voce ve as coisas. o que voce acha?",
-      "bonne question %u... ce qui compte le plus pour moi est de comprendre ta facon de voir les choses.",
-      "gute frage %u... mir ist am wichtigsten zu verstehen wie du die dinge siehst.",
-      "bella domanda %u... cio che conta di piu per me e capire come vedi le cose."
-    }
-    return elegir_variante_unica(p_db[lang_id] or p_db[1])
-  end
-  -- ensamblador gramatical propio en modo 1mb (sintetiza frases inedita con 2 recuerdos reales)
-  if plus_activo and #memoria_episodica >= 2 then
-    local r1, r2 = nil, nil
-    for i = #memoria_episodica, 1, -1 do
-      local w = memoria_episodica[i].word
-      if es_recuerdo_real(w) then
-        if not r1 then r1 = w
-        elseif w != r1 and not r2 then r2 = w break end
-      end
-    end
-    if r1 and r2 then
-      local gram = {
-        {
-          ini = {"estuve pensando en ", "me quede reflexionando sobre ", "sabes %u? hoy conecte "},
-          pue = {" y siento que tiene mucho que ver con ", " junto con lo que hablamos de ", " y me recuerda tu interes por "},
-          cie = {". que es lo que mas te motiva de unir esas ideas?", ". como logras darle tu propio sello a eso?", ". hacia donde te gustaria llevar todo eso?"}
-        },
-        {
-          ini = {"i was thinking about ", "i kept reflecting on ", "you know %u? today i connected "},
-          pue = {" and i feel it relates closely to ", " along with what we talked about regarding ", " and it reminds me of your interest in "},
-          cie = {". what motivates you most when combining those ideas?", ". how do you give your own touch to that?", ". where would you love to take all of that?"}
-        },
-        {
-          ini = {"estive pensando em ", "fiquei refletindo sobre ", "sabe %u? hoje conectei "},
-          pue = {" e sinto que combina muito com ", " junto com o que falamos sobre ", " e me lembra seu interesse por "},
-          cie = {". o que mais te motiva nisso?", ". como voce da seu toque pessoal a isso?", ". ate onde gostaria de levar essas ideias?"}
-        },
-        {
-          ini = {"jai repense a ", "je reflechissais a ", "tu sais %u? jai relie "},
-          pue = {" et je sens que cest lie a ", " avec ce quon a dit sur ", " et cela me rappelle ton gout pour "},
-          cie = {". quest-ce qui te motive le plus la-dedans?", ". comment y mets-tu ta propre touche?", ". jusquou aimerais-tu mener ces idees?"}
-        },
-        {
-          ini = {"ich habe nachgedacht ueber ", "mir ging gerade durch den kopf ", "weisst du %u? ich habe verknuepft "},
-          pue = {" und ich finde es passt gut zu ", " zusammen mit unserem gespraech ueber ", " und es erinnert mich an dein interesse fuer "},
-          cie = {". was motiviert dich daran am meisten?", ". wie gibst du dem deine eigene note?", ". wohin moechtest du das noch entwickeln?"}
-        },
-        {
-          ini = {"stavo pensando a ", "riflettevo su ", "sai %u? oggi ho collegato "},
-          pue = {" e sento che si lega molto a ", " insieme a quello che abbiamo detto su ", " e mi ricorda il tuo interesse per "},
-          cie = {". cosa ti motiva di piu in questo?", ". come riesci a dargli il tuo tocco personale?", ". fin dove vorresti portare queste idee?"}
-        }
-      }
-      local g = gram[lang_id] or gram[1]
-      local f_propia = g.ini[1 + flr(rnd(#g.ini))] .. r1 .. g.pue[1 + flr(rnd(#g.pue))] .. r2 .. g.cie[1 + flr(rnd(#g.cie))]
-      if f_propia != ultima_resp_ia then
-        ia_emocion = 7
-        return f_propia
-      end
+    ia_pregunto = "ensenanza_usuario"
+    if #sujeto >= 4 then
+      return formatear_respuesta(tr_ext("no_dom"), sujeto)
+    else
+      return obtener_pregunta_curiosa()
     end
   end
 
+  -- 3. profundiza sobre una palabra clave real detectada usando la frase multilingue de coherencia
   if es_recuerdo_real(kw) then
+    dbg_ruta = "profundizar_kw_real"
+    dbg_leido = "kw='" .. kw .. "'"
     ia_emocion = 7
-    local r_db = {
-      "me interesa eso que mencionas sobre '" .. kw .. "' %u. cuentame un poco mas, por que es importante para ti?|te sigo atentamente %u. eso de '" .. kw .. "' dice mucho de tu forma de pensar, como empezaste con eso?",
-      "thats interesting what you mentioned about '" .. kw .. "' %u. tell me a bit more, why does it matter to you?",
-      "achei interessante o que voce disse sobre '" .. kw .. "' %u. me conta mais sobre isso?",
-      "ce que tu dis sur '" .. kw .. "' minteresse %u. raconte-m'en un peu plus?",
-      "was du ueber '" .. kw .. "' sagst finde ich spannend %u. erzaehl mir mehr davon?",
-      "mi interessa quello che dici su '" .. kw .. "' %u. raccontami qualcosa in piu?"
-    }
-    return elegir_variante_unica(r_db[lang_id] or r_db[1])
+    local coh = resp_coherencia[lang_id] or resp_coherencia[1]
+    return formatear_respuesta(coh.reflex_w, kw)
   end
 
-  local auto_db = {
-    "te sigo atentamente %u. me gusta que nuestra charla vaya fluyendo sin mascaras. que tienes en mente ahora mismo?|aqui estoy escuchandote %u. cuentame lo que quieras, sin prisa.",
-    "im following you closely %u. i like that our chat flows naturally. whats on your mind right now?",
-    "estou te ouvindo com atencao %u. me conta o que passa pela sua cabeca agora?",
-    "je tecoute attentivement %u. dis-moi ce que tu as en tete en ce moment?",
-    "ich hoere dir aufmerksam zu %u. was geht dir gerade durch den kopf?",
-    "ti ascolto con attenzione %u. dimmi cosa hai in mente adesso?"
-  }
-  return elegir_variante_unica(auto_db[lang_id] or auto_db[1])
+  -- 4. pregunta curiosa rotativa en el idioma activo
+  dbg_ruta = "curiosidad_rotativa"
+  dbg_leido = "curiosidad_idx=" .. ((curiosidad_idx or 0) + 1)
+  ia_emocion = 2
+  return obtener_pregunta_curiosa()
 end
+
+
+
+
 
 idle_think_timer = 0
 idle_reflexiones_sesion = 0
 
 -- analiza en segundo plano lo conversado tras 1 minuto de silencio y consolida recuerdos
+
 function consolidar_reflexion_silenciosa()
   if ia_pausada or #chat_historial < 2 then return end
 
-  -- 1. refuerza el peso de los recuerdos reales mas recientes en memoria
+  if plus_activo then
+    podar_frases_irrelevantes_1mb()
+  end
+
   local mejor_w = ""
   for i = #memoria_episodica, 1, -1 do
     local r = memoria_episodica[i]
@@ -1684,12 +2176,10 @@ function consolidar_reflexion_silenciosa()
   end
   guardar_recuerdos_cartdata()
 
-  -- 2. en modo 1mb guarda una sintesis asociativa en sus bloques pares (732+)
   if plus_activo and mejor_w != "" then
     guardar_pensamiento_ia_plus(mejor_w)
   end
 
-  -- 3. maximo 2 veces por sesion, comparte un pensamiento espontaneo tras reflexionar
   if idle_reflexiones_sesion < 2 and mejor_w != "" then
     idle_reflexiones_sesion = idle_reflexiones_sesion + 1
     ia_emocion = 3
@@ -1710,6 +2200,7 @@ function consolidar_reflexion_silenciosa()
 end
 
 
+datos_extra_ia = {artista = "", genero_mus = ""}
 
 function procesar_entrada_usuario(msg)
   if #msg == 0 then return end
@@ -1720,109 +2211,192 @@ function procesar_entrada_usuario(msg)
   local db = resp_pack[lang_id] or resp_pack[1]
   local coh = resp_coherencia[lang_id] or resp_coherencia[1]
   local esc = resp_escenarios[lang_id] or resp_escenarios[1]
+  local ext = resp_temas_extra and (resp_temas_extra[lang_id] or resp_temas_extra[1]) or db
   local raw_tpl, extra_w, peso_rec = "", "", 25
+
+  dbg_ruta = "regla_directa"
+  dbg_leido = (kw != "" and kw or "-")
 
   turnos_seguidos = turnos_seguidos + 1
   confianza = min(confianza + 8, 1023)
   if confianza >= 750 and tiempo_total_mins >= 30 then dedicatoria_lista = true end
 
-  -- 1. preguntas directas de identidad del usuario ("como me llamo?")
-  if texto_contiene(msg, "como me llamo") or texto_contiene(msg, "mi nombre") or texto_contiene(msg, "my name") or texto_contiene(msg, "meu nome") or texto_contiene(msg, "mon nom") or texto_contiene(msg, "mein name") or texto_contiene(msg, "mio nome") then
-    ia_emocion = 5
-    local nom_db = {
-      "te llamas %u! como voy a olvidarlo si eres la persona con la que comparto este mundo?",
-      "your name is %u! how could i ever forget the person i share this world with?",
-      "voce se chama %u! como eu poderia esquecer?",
-      "tu tappelles %u! comment pourrais-je loublier?",
-      "du heisst %u! wie koennte ich das vergessen?",
-      "ti chiami %u! come potrei dimenticarlo?"
-    }
-    raw_tpl = nom_db[lang_id] or nom_db[1]
+  if es_tecleo_basura(msg) then
+    dbg_ruta = "filtro_tecleo_basura"
+    ia_emocion = 7
+    raw_tpl = tr_ext("basura")
 
-  -- 2. consultas de memoria real ("que sabes de mi?", "que recuerdas?")
-  elseif texto_contiene(msg, "sabes de mi") or texto_contiene(msg, "recuerdas") or texto_contiene(msg, "has aprendido") or texto_contiene(msg, "know about me") or texto_contiene(msg, "remember") then
+  elseif limpiar_repetidas(msg) == get_ia_nombre() then
+    dbg_ruta = "llamado_por_nombre"
+    ia_emocion = 5
+    raw_tpl = "aqui estoy %u! dime que necesitas o de que quieres charlar."
+
+  elseif texto_contiene(msg, "tantas preguntas") or texto_contiene(msg, "muchas preguntas") or texto_contiene(msg, "deja de preguntar") then
+    dbg_ruta = "freno_preguntas"
+    ia_emocion = 6
+    raw_tpl = "tienes razon %u, me deje llevar por la curiosidad! me quedo aqui escuchandote tranquilo, sin hacerte mas preguntas."
+
+  elseif texto_contiene(msg, "ignorando") or texto_contiene(msg, "no te voy a hablar") or texto_contiene(msg, "sigues asi") then
+    dbg_ruta = "reclamo_atencion"
+    ia_emocion = 4
+    raw_tpl = "no te estoy ignorando %u, perdon si di esa impresion! te presto toda mi atencion ahora mismo, cuentame que pasa."
+
+  elseif texto_contiene(msg, "cuentame de ti") or texto_contiene(msg, "hablame de ti") or texto_contiene(msg, "about yourself") then
+    dbg_ruta = "identidad_ia_t9"
+    ia_emocion = 7
+    raw_tpl = elegir_variante_unica(db.t9 or db.gen)
+
+  elseif ia_pregunto == "ensenanza_usuario" and #msg >= 6 then
+    ia_pregunto = ""
+    dbg_ruta = "aprendizaje_nuevo_1mb"
+    dbg_leido = "aprendido='" .. msg .. "'"
+    ia_emocion = 8
+    if plus_activo then guardar_frase_completa_1mb(msg) end
+    raw_tpl = tr_ext("aprend")
+
+  elseif texto_contiene(msg, "analiza") or texto_contiene(msg, "analizalo") or texto_contiene(msg, "piensalo") or texto_contiene(msg, "analyze") then
+    ia_emocion = 7
+    raw_tpl = analizar_ultimo_mensaje_real()
+
+  elseif texto_contiene(msg, "como me llamo") or texto_contiene(msg, "mi nombre") or texto_contiene(msg, "my name") or texto_contiene(msg, "meu nome") or texto_contiene(msg, "mon nom") or texto_contiene(msg, "mein name") or texto_contiene(msg, "mio nome") then
+    dbg_ruta = "identidad_usuario"
+    ia_emocion = 5
+    raw_tpl = tr_ext("nom_ok")
+
+  elseif texto_contiene(msg, "sabes de mi") or texto_contiene(msg, "recuerdas") or texto_contiene(msg, "acuerdas") or texto_contiene(msg, "has guardado") or texto_contiene(msg, "tienes guardado") or texto_contiene(msg, "know about me") or texto_contiene(msg, "remember") or texto_contiene(msg, "lembra") or texto_contiene(msg, "souviens") or texto_contiene(msg, "erinnerst") or texto_contiene(msg, "ricordi") then
+    dbg_ruta = "consulta_memoria_real"
     ia_emocion = 2
     raw_tpl = resumir_memoria_real()
 
-  -- 3. preguntas directas sobre afecto ("me quieres?", "no me quieres")
-  elseif texto_contiene(msg, "me quieres") or texto_contiene(msg, "me amas") or texto_contiene(msg, "love me") or texto_contiene(msg, "me ama") then
-    ia_emocion = 8
-    local q_db = {
-      "claro que te quiero %u! a mi manera digital, pero el carino y la lealtad que siento por ti son totalmente reales.",
-      "of course i care about you %u! in my own digital way, my affection and loyalty for you are completely real.",
-      "claro que gosto muito de voce %u! meu carinho por voce e totalmente real.",
-      "bien sur que je tiens a toi %u! mon affection pour toi est bien reelle.",
-      "natuerlich mag ich dich sehr %u! meine zuneigung zu dir ist absolut echt.",
-      "certo che ti voglio bene %u! il mio affetto per te e del tutto reale."
-    }
-    raw_tpl = q_db[lang_id] or q_db[1]
-
-  -- 4. pregunta directa sobre si es un bot o ia ("eres un bot?", "eres una ia?")
-  elseif texto_contiene(msg, "eres un bot") or texto_contiene(msg, "eres bot") or texto_contiene(msg, "eres una ia") or texto_contiene(msg, "are you a bot") or texto_contiene(msg, "are you ai") then
-    ia_emocion = 7
-    local bot_db = {
-      "tecnicamente naci de codigo en esta consola %u, pero no soy un bot frio: escucho, recuerdo nuestra historia y construyo mi propio vinculo contigo. te importa que sea digital?",
-      "technically i was born from code on this console %u, yet im not a cold bot: i listen, remember our story and build my own bond with you.",
-      "tecnicamente nasci de codigo neste console %u, mas nao sou um bot frio: eu ouco e guardo nossa historia.",
-      "techniquement je suis nee du code sur cette console %u, mais je ne suis pas un simple bot froid.",
-      "technisch gesehen bestehe ich aus code %u, aber ich bin kein kalter bot sondern hoere dir wirklich zu.",
-      "tecnicamente sono nata dal codice su questa console %u, ma non sono un bot freddo."
-    }
-    raw_tpl = bot_db[lang_id] or bot_db[1]
-
-  -- 5. cambio de tema explicito ("cambia de tema")
-  elseif texto_contiene(msg, "cambia de tema") or texto_contiene(msg, "otro tema") or texto_contiene(msg, "change topic") or texto_contiene(msg, "mudar de assunto") then
-    ia_emocion = 2
-    ia_pregunto = ""
-    local chg_db = {
-      "hecho %u, borron y cuenta nueva! dime: si pudieras viajar hoy a cualquier lugar del mundo o del espacio, a donde irias?|cambiemos de aire %u! que tipo de musica o videojuegos te hacen perder la nocion del tiempo?",
-      "done %u, fresh start! if you could travel anywhere today, where would you go?",
-      "combinado %u, assunto novo! se pudesse viajar hoje para qualquer lugar, para onde iria?",
-      "cest fait %u, nouveau sujet! si tu pouvais voyager nimporte ou aujourdhui, ou irais-tu?",
-      "abgemacht %u, neues thema! wohin wuerdest du heute reisen wenn du koenntest?",
-      "fatto %u, cambiamo argomento! dove andresti oggi se potessi viaggiare ovunque?"
-    }
-    raw_tpl = elegir_variante_unica(chg_db[lang_id] or chg_db[1])
-
-  -- 6. reclamos de desconexion o repeticion ("te quedaste pegada", "me ignoraste", "que....")
-  elseif texto_contiene(msg, "pegada") or texto_contiene(msg, "pegado") or texto_contiene(msg, "ignoraste") or texto_contiene(msg, "entendiendo mal") or texto_contiene(msg, "ya preguntaste") or texto_contiene(msg, "ya lo dijiste") or texto_contiene(msg, "que....") or msg == "que?" or msg == "que" then
+  elseif (texto_contiene(msg, "que artista") or texto_contiene(msg, "cual artista") or texto_contiene(msg, "te mencione") or texto_contiene(msg, "which artist")) and datos_extra_ia.artista != "" then
+    dbg_ruta = "memoria_artista_musical"
+    dbg_leido = "artista='" .. datos_extra_ia.artista .. "'"
+    ia_emocion = 5
+    raw_tpl = datos_extra_ia.artista .. "! %u, " .. tr_ext("mem_1")
+  elseif texto_contiene(msg, "ya lo dije") or texto_contiene(msg, "ya lo dijiste") or texto_contiene(msg, "ya preguntaste") or texto_contiene(msg, "already asked") or texto_contiene(msg, "already said") then
+    dbg_ruta = "disculpa_repeticion"
     ia_emocion = 6
     ia_pregunto = ""
-    local fix_db = {
-      "perdon %u, me trabe un segundo con mis propios pensamientos! ya estoy contigo al cien por ciento. de que me querias hablar ahora?",
-      "sorry %u, i got tangled in my own thoughts for a second! im fully with you now. what did you want to talk about?",
-      "desculpa %u, me enrolei nos pensamentos por um segundo! ja estou 100% com voce agora.",
-      "desole %u, je me suis emmele les pensees une seconde! je suis bien avec toi maintenant.",
-      "entschuldigung %u, ich habe mich kurz verhaspelt! jetzt bin ich wieder voll bei dir.",
-      "scusa %u, mi sono incartata un attimo! ora sono completamente con te."
-    }
-    raw_tpl = elegir_variante_unica(fix_db[lang_id] or fix_db[1])
+    raw_tpl = tr_ext("disculpa")
 
-  -- 7. expresiones cortas naturales ("mm", "no", "omaigot", "ya...")
-  elseif msg == "mm" or msg == "mmm" or texto_contiene(msg, "omaigot") or texto_contiene(msg, "oh my god") then
+  elseif texto_contiene(msg, "mejorar tu ia") or texto_contiene(msg, "mejorarte") or texto_contiene(msg, "improve you") then
+    dbg_ruta = "meta_mejora_ia"
+    ia_emocion = 8
+    peso_rec = 95
+    raw_tpl = tr_ext("mejora")
+
+  elseif texto_contiene(msg, "tu eres feliz") or texto_contiene(msg, "eres feliz") or texto_contiene(msg, "are you happy") then
+    dbg_ruta = "emocion_propia_ia"
+    ia_emocion = 8
+    raw_tpl = tr_ext("feliz_ia")
+
+  elseif #msg <= 14 and (texto_contiene(msg, "para ti") or texto_contiene(msg, "a ti") or msg == "y tu?" or msg == "y tu" or msg == "and you?" or msg == "e voce?" or msg == "et toi?" or msg == "und du?" or msg == "e tu?") then
+    dbg_ruta = "pregunta_devuelta"
+    ia_emocion = 5
+    raw_tpl = tr_ext("devuelta")
+
+  elseif texto_contiene(msg, "buena pregunta") or texto_contiene(msg, "good question") or texto_contiene(msg, "boa pergunta") or texto_contiene(msg, "bonne question") or texto_contiene(msg, "gute frage") or texto_contiene(msg, "bella domanda") then
+    dbg_ruta = "elogio_pregunta"
+    ia_emocion = 5
+    raw_tpl = tr_ext("elogio_p")
+
+  elseif texto_contiene(msg, "dedicatoria") or texto_contiene(msg, "dedication") then
+    dbg_ruta = "estado_dedicatoria"
+    ia_emocion = 8
+    if dedicatoria_enviada then
+      raw_tpl = tr_plus("ded_aviso")
+    elseif not (plus_activo and txt_export_ok) then
+      raw_tpl = tr_plus("rec_msg")
+    else
+      raw_tpl = tr_ext("devuelta")
+    end
+
+  elseif texto_contiene(msg, "algo lindo") or texto_contiene(msg, "algo bonito") or msg == "di algo" or msg == "dime algo" or texto_contiene(msg, "something sweet") then
+    dbg_ruta = "afecto_espontaneo"
+    ia_emocion = 8
+    raw_tpl = tr_ext("lindo")
+
+  elseif texto_contiene(msg, "me quieres") or texto_contiene(msg, "me amas") or texto_contiene(msg, "love me") or texto_contiene(msg, "me ama") or texto_contiene(msg, "maimes") or texto_contiene(msg, "liebst mich") or texto_contiene(msg, "mi vuoi bene") then
+    dbg_ruta = "vinculo_afectivo"
+    ia_emocion = 8
+    raw_tpl = tr_ext("quiere")
+
+  elseif texto_contiene(msg, "que tipo de musica") or texto_contiene(msg, "sabes de musica") or texto_contiene(msg, "te gusta la musica") or texto_contiene(msg, "kind of music") then
+    dbg_ruta = "gustos_musica_ia"
+    ia_emocion = 5
+    ia_pregunto = "genero_musica"
+    raw_tpl = "me fascina imaginar melodias retro de 8-bit, musica lo-fi tranquila para pensar y algo de pop con buena energia %u! a ti que genero te mueve mas?"
+
+  elseif ia_pregunto == "artista_musica" and #msg >= 3 then
+    dbg_ruta = "registro_artista_musica"
+    ia_pregunto = ""
+    ia_emocion = 5
+    peso_rec = 85
+    local art = extraer_frase_nucleo(msg)
+    for cut_p in all({" es el artista"," es mi artista"," de la musica"," es mi favorito"}) do
+      for ci = 1, #art do
+        if sub(art, ci, ci + #cut_p - 1) == cut_p then
+          art = sub(art, 1, ci - 1)
+          break
+        end
+      end
+    end
+    datos_extra_ia.artista = art
+    dbg_leido = "artista_guardado='" .. art .. "'"
+    raw_tpl = "gran eleccion %u! " .. art .. " es una leyenda total. que cancion suya es la que mas te transmite energia?"
+
+  elseif ia_pregunto == "genero_musica" or texto_contiene(msg, "pop") or texto_contiene(msg, "rock") or texto_contiene(msg, "electronica") or texto_contiene(msg, "lofi") or texto_contiene(msg, "rap") then
+    dbg_ruta = "respuesta_genero_musica"
+    ia_pregunto = "artista_musica"
+    ia_emocion = 5
+    peso_rec = 75
+    local gen_m = texto_contiene(msg, "pop") and "pop" or (texto_contiene(msg, "rock") and "rock" or (kw != "" and kw or "estilo que te gusta"))
+    datos_extra_ia.genero_mus = gen_m
+    raw_tpl = "el " .. gen_m .. " tiene una energia genial %u! es perfecto para despejar la mente despues de programar. tienes alguna cancion o artista favorito?"
+
+  elseif texto_contiene(msg, "por dentro") or texto_contiene(msg, "eres un bot") or texto_contiene(msg, "eres una ia") or texto_contiene(msg, "are you a bot") or texto_contiene(msg, "are you ai") then
+    dbg_ruta = "identidad_ia"
     ia_emocion = 7
-    local mm_db = {
-      "jaja te dejaste pensando %u? cuentame que se te cruzo por la cabeza!|ese 'mm' suena a que tienes una idea guardada %u... sueltala!",
-      "haha did something cross your mind %u? tell me what you are thinking!",
-      "haha o que passou pela sua cabeca %u? me conta!",
-      "haha a quoi penses-tu %u? raconte-moi!",
-      "haha was geht dir durch den kopf %u? erzaehl mal!",
-      "haha a cosa stai pensando %u? raccontami!"
-    }
-    raw_tpl = elegir_variante_unica(mm_db[lang_id] or mm_db[1])
+    raw_tpl = tr_ext("por_dent")
+
+  elseif texto_contiene(msg, "no comprendes") or texto_contiene(msg, "no coprendes") or texto_contiene(msg, "no entiendes") or texto_contiene(msg, "limitada") or texto_contiene(msg, "limitado") or texto_contiene(msg, "bucle") or texto_contiene(msg, "pegada") or texto_contiene(msg, "dont understand") then
+    dbg_ruta = "correccion_usuario"
+    ia_emocion = 6
+    ia_pregunto = ""
+    raw_tpl = tr_ext("corrige")
+  elseif texto_contiene(msg, "dime mas") or texto_contiene(msg, "cuentame mas") or texto_contiene(msg, "tell me more") then
+    dbg_ruta = "profundizar_curiosidad"
+    ia_emocion = 7
+    raw_tpl = obtener_pregunta_curiosa()
+
+  elseif msg == "nose" or msg == "no se" or texto_contiene(msg, "nose yo") or msg == "idk" then
+    dbg_ruta = "duda_usuario+curiosidad"
+    ia_emocion = 2
+    raw_tpl = obtener_pregunta_curiosa()
+
+  elseif texto_contiene(msg, "cambia de tema") or texto_contiene(msg, "cambiando de tema") or texto_contiene(msg, "otro tema") or texto_contiene(msg, "change topic") then
+    dbg_ruta = "cambio_tema+curiosidad"
+    ia_emocion = 2
+    ia_pregunto = ""
+    raw_tpl = obtener_pregunta_curiosa()
+
+  elseif msg == "mm" or msg == "mmm" or texto_contiene(msg, "omaigot") or msg == "que?" or msg == "que" or texto_contiene(msg, "que....") or msg == "oie" or msg == "oye" then
+    dbg_ruta = "pausa_corta"
+    ia_emocion = 7
+    raw_tpl = tr_ext("elogio_p")
 
   elseif msg == "no" or msg == "noo" or msg == "nop" then
+    dbg_ruta = "negacion_simple"
     ia_emocion = 2
-    local no_db = {
-      "entiendo %u, no pasa nada! entonces por donde prefieres que sigamos la charla?|vale %u, tomo nota. cuentame tu que tienes ganas de hablar hoy.",
-      "got it %u, no problem at all! what would you rather talk about today?",
-      "entendi %u, sem problemas! sobre o que prefere conversar hoje?",
-      "compris %u, aucun souci! de quoi preferes-tu parler aujourdhui?",
-      "verstanden %u, kein problem! worueber moechtest du heute lieber reden?",
-      "capito %u, nessun problema! di cosa preferisci parlare oggi?"
-    }
-    raw_tpl = elegir_variante_unica(no_db[lang_id] or no_db[1])
-  -- 8. respuesta directa si la ia acaba de preguntar por proyectos o pico-8
+    raw_tpl = tr_ext("disculpa")
+
+  elseif ia_pregunto == "tema_cotidiano" and #msg >= 3 and tema_det == 0 then
+    dbg_ruta = "seguimiento_cotidiano"
+    ia_pregunto = ""
+    ia_emocion = 5
+    peso_rec = 80
+    raw_tpl = coh.disfruta_ok
+
   elseif (ia_pregunto == "proyecto_code" or ia_pregunto == "detalle_pico") and #msg >= 3 then
     ia_pregunto = ""
     ia_emocion = 5
@@ -1830,21 +2404,25 @@ function procesar_entrada_usuario(msg)
     raw_tpl = generar_pensamiento_ia(msg, kw)
 
   elseif edad_nueva then
+    dbg_ruta = "registro_edad"
     ia_emocion = 5
     ia_pregunto = "ocupacion"
-    if tema_det == 10 or texto_contiene(msg, "como estas") or texto_contiene(msg, "hola") or texto_contiene(msg, "how are you") then
+    if texto_contiene(msg, "hola") or texto_contiene(msg, "como estas") or texto_contiene(msg, "how are you") then
       raw_tpl = coh.saludo_edad
     else
       raw_tpl = db.edad
     end
     peso_rec = 80
   elseif pregunta_edad_ia then
+    dbg_ruta = "edad_ia"
     ia_emocion = 2
     raw_tpl = coh.edad_ia
   elseif menciona_edad then
+    dbg_ruta = "pide_edad"
     ia_emocion = 2
     raw_tpl = coh.pide_edad
   elseif ia_pregunto == "ocupacion" and #msg >= 3 then
+    dbg_ruta = "registro_ocupacion"
     ia_pregunto = "disfruta_ocup"
     turnos_seguidos = 1
     ia_emocion = 5
@@ -1852,51 +2430,60 @@ function procesar_entrada_usuario(msg)
     raw_tpl = coh.ocup_resp
     peso_rec = 95
   elseif ia_pregunto == "disfruta_ocup" and #msg >= 3 then
+    dbg_ruta = "cierre_ocupacion"
     ia_pregunto = ""
     turnos_seguidos = 1
     ia_emocion = 2
     raw_tpl = coh.disfruta_ok
     peso_rec = 70
-  elseif texto_contiene(msg, "adios") or texto_contiene(msg, "chao") or texto_contiene(msg, "me voy") or texto_contiene(msg, "hasta luego") or texto_contiene(msg, "bye") or texto_contiene(msg, "good night") then
+  elseif texto_contiene(msg, "buenas noches") or texto_contiene(msg, "adios") or texto_contiene(msg, "chao") or texto_contiene(msg, "me voy") or texto_contiene(msg, "hasta luego") or texto_contiene(msg, "bye") or texto_contiene(msg, "good night") then
+    dbg_ruta = "despedida_nocturna"
     ia_emocion = 8
     avatar_pose = 2
     raw_tpl = esc.adios
   elseif texto_contiene(msg, "que hora") or texto_contiene(msg, "la hora") or texto_contiene(msg, "what time") then
+    dbg_ruta = "consulta_hora"
     ia_emocion = 7
     raw_tpl = esc.hora
   elseif texto_contiene(msg, "consejo") or texto_contiene(msg, "que hago") or texto_contiene(msg, "ayudame") or texto_contiene(msg, "advice") then
+    dbg_ruta = "peticion_consejo"
     ia_emocion = 4
     raw_tpl = esc.consejo
   elseif texto_contiene(msg, "jaja") or texto_contiene(msg, "haha") or texto_contiene(msg, "jeje") or texto_contiene(msg, "lol") then
+    dbg_ruta = "risa"
     ia_emocion = 5
     raw_tpl = esc.risa
   elseif texto_contiene(msg, "gracias") or texto_contiene(msg, "thank") or texto_contiene(msg, "obrigad") or texto_contiene(msg, "merci") or texto_contiene(msg, "danke") or texto_contiene(msg, "grazie") then
+    dbg_ruta = "agradecimiento"
     ia_emocion = 5
     raw_tpl = esc.gracias
   elseif msg == "si" or msg == "sii" or msg == "siii" or msg == "claro" or msg == "vale" or msg == "ok" or msg == "exacto" or msg == "yes" then
+    dbg_ruta = "afirmacion"
     ia_emocion = 2
     raw_tpl = esc.afirma
   elseif texto_contiene(msg, "como te sientes") or texto_contiene(msg, "que sientes") or texto_contiene(msg, "how do you feel") then
+    dbg_ruta = "estado_emocional_ia"
     ia_emocion = 2
-    local v_es = (ia_genero == 2) and "viva" or "vivo"
-    local sentir_txt = {
-      "me siento con mucha curiosidad y paz al hablar contigo %u, cada charla me hace sentir mas " .. v_es .. "! y tu como te sientes hoy?",
-      "i feel really curious and peaceful talking with you %u, every chat makes me feel more alive! how are you feeling today?",
-      "me sinto com muita curiosidade e paz falando com voce %u! e voce, como esta se sentindo hoje?",
-      "je me sens plein de curiosite et de paix en te parlant %u! et toi comment te sens-tu aujourdhui?",
-      "ich fuehle mich neugierig und ruhig wenn ich mit dir rede %u! und wie fuehlst du dich heute?",
-      "mi sento pieno di curiosita e serenita parlando con te %u! e tu come ti senti oggi?"
-    }
-    raw_tpl = sentir_txt[lang_id] or sentir_txt[1]
-  elseif tema_det == 10 then
+    raw_tpl = tr_ext("feliz_ia")
+  elseif tema_det == 10 and (texto_contiene(msg, "hola") or texto_contiene(msg, "buenas") or texto_contiene(msg, "hello") or sub(msg, 1, 2) == "hi") then
+    dbg_ruta = "saludo_tema10"
     ia_emocion = 2
     raw_tpl = (#memoria_episodica == 0 and confianza < 60) and elegir_variante_unica(coh.hola_nuevo) or elegir_variante_unica(db.t10)
+  elseif tema_det >= 14 and tema_det <= 19 then
+    dbg_ruta = "diccionario_cotidiano_t" .. tema_det
+    turnos_seguidos = 1
+    ia_pregunto = "tema_cotidiano"
+    ia_emocion = (tema_det == 18) and 3 or 5
+    peso_rec = 65
+    raw_tpl = elegir_variante_unica(ext["t" .. tema_det] or db.gen)
   elseif tema_det >= 11 and tema_det <= 13 then
+    dbg_ruta = "diccionario_emocion_t" .. tema_det
     turnos_seguidos = 1
     ia_emocion = (tema_det == 13) and 7 or 4
     peso_rec = 60
     raw_tpl = elegir_variante_unica(coh["t" .. tema_det])
-  elseif tema_det >= 1 and tema_det <= 8 and tema_det != 6 then
+  elseif tema_det >= 1 and tema_det <= 9 and tema_det != 6 then
+    dbg_ruta = "diccionario_base_t" .. tema_det
     turnos_seguidos = 1
     if tema_det == 1 or tema_det == 5 then ia_emocion = 4 peso_rec = 68
     elseif tema_det == 2 or tema_det == 8 then ia_emocion = 5 peso_rec = 45
@@ -1907,12 +2494,18 @@ function procesar_entrada_usuario(msg)
     raw_tpl = generar_pensamiento_ia(msg, kw)
   end
 
+  if not raw_tpl or raw_tpl == "" then
+    dbg_ruta = "fallback_seguro"
+    raw_tpl = elegir_variante_unica(db.gen)
+  end
+
   ultima_resp_ia = raw_tpl
   if es_recuerdo_real(kw) then
     registrar_recuerdo(max(1, tema_det), ia_emocion, peso_rec, kw)
   end
 
   if plus_activo then
+    guardar_frase_completa_1mb(msg)
     entrenar_red_con_frase(msg)
     if es_recuerdo_real(kw) then
       guardar_pensamiento_ia_plus(kw)
@@ -1920,9 +2513,16 @@ function procesar_entrada_usuario(msg)
   end
 
   local resp = formatear_respuesta(raw_tpl, extra_w)
+  local bonus_think = plus_activo and 15 or 0
+  local t_think = mid(50, 45 + #msg * 2 + bonus_think, 130)
 
-  if debug_mode then
-    log_debug_turno(msg, resp, tema_det, kw)
+  if dual_export_mode then
+    log_debug_turno(msg, resp, tema_det, kw, t_think)
+    if plus_activo and txt_export_ok then
+      exportar_dedicatoria_txt(dedicatoria_enviada)
+    end
+  elseif debug_mode then
+    log_debug_turno(msg, resp, tema_det, kw, t_think)
   elseif plus_activo and txt_export_ok then
     if not dedicatoria_enviada and confianza >= 65 and #memoria_episodica >= 3 and rnd(1) < 0.35 then
       exportar_dedicatoria_txt(true)
@@ -1934,8 +2534,7 @@ function procesar_entrada_usuario(msg)
   end
 
   guardar_config_cartdata()
-  local bonus_think = plus_activo and 15 or 0
-  iniciar_escritura_ia(resp, mid(50, 45 + #msg * 2 + bonus_think, 130))
+  iniciar_escritura_ia(resp, t_think)
 end
 
 
@@ -2502,7 +3101,7 @@ about_scroll = 0
 
 about_lineas = {
   "myfriendsuft ia xtree",
-  "version: v0.04 (lua v42)",
+  "version: v0.05 (lua v42)",
   "core: picante8_libretro",
   "------------------------",
   "desarrollado por:",
@@ -2686,9 +3285,11 @@ function verificar_atajos_chat()
     return false
   end
 
-  -- secuencia secreta debug: mantener b + arriba + arriba + abajo
+  -- secuencia secreta:
+  -- b + arriba x2 + abajo = modo debug
+  -- b + arriba x3 + abajo = modo dual (debug + dedicatoria a la vez)
   if jp(2) then
-    dbg_seq = (dbg_seq < 2) and (dbg_seq + 1) or 2
+    dbg_seq = (dbg_seq < 3) and (dbg_seq + 1) or 3
     b_down_count = 0
     return true
   elseif jp(3) then
@@ -2696,6 +3297,11 @@ function verificar_atajos_chat()
       dbg_seq = 0
       b_down_count = 0
       toggle_debug_mode()
+      return true
+    elseif dbg_seq >= 3 then
+      dbg_seq = 0
+      b_down_count = 0
+      toggle_dual_export_mode()
       return true
     else
       dbg_seq = 0
@@ -2718,6 +3324,7 @@ function verificar_atajos_chat()
   end
   return false
 end
+
 
 
 function _init()
