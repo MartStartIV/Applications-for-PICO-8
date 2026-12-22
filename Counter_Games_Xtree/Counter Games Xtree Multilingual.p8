@@ -5,7 +5,7 @@ __lua__
 -- Licencia utilizada: GPL-3.0 license
 
 -- =========================================================
--- proyecto: counter games xtree [v0.18]
+-- proyecto: counter games xtree [v0.19]
 -- nucleo: picante8 libretro (mips ultra-compatible)
 -- parte 1a: utilidades base, 18 idiomas y paletas
 -- =========================================================
@@ -32,7 +32,7 @@ end
 
 function _init()
   app_nombre = "counter games xtree"
-  app_ver = "v0.18"
+  app_ver = "v0.19"
   estado = 0
   estado_prev = 2
   trans_t = 0
@@ -1590,6 +1590,8 @@ function actualizar_menu_principal()
       cat_scroll = 0
       negativo_habilitado = false
       confirm_neg_abierta = false
+      timer_min_prev = flr(tonum(stat(94)) or 0)
+      timer_frames = 0
       cambiar_estado(4)
       return
     end
@@ -1997,11 +1999,24 @@ function actualizar_categorias_juego()
   if not g then cambiar_estado(2) return end
 
   if timer_owned then
-    timer_frames = timer_frames + 1
-    if timer_frames >= 3600 then
-      timer_frames = 0
-      tiempo_juego[juego_activo] = min((tiempo_juego[juego_activo] or 0) + 1, 999)
-      guardar_datos()
+    local min_act = flr(tonum(stat(94)) or -1)
+    if min_act >= 0 then
+      if timer_min_prev == nil then timer_min_prev = min_act end
+      if min_act != timer_min_prev then
+        local diff_m = (min_act - timer_min_prev) % 60
+        if diff_m <= 0 or diff_m > 10 then diff_m = 1 end
+        timer_min_prev = min_act
+        timer_frames = 0
+        tiempo_juego[juego_activo] = min((tiempo_juego[juego_activo] or 0) + diff_m, 999)
+        guardar_datos()
+      end
+    else
+      timer_frames = timer_frames + 1
+      if timer_frames >= 1800 then
+        timer_frames = 0
+        tiempo_juego[juego_activo] = min((tiempo_juego[juego_activo] or 0) + 1, 999)
+        guardar_datos()
+      end
     end
   end
 
@@ -2461,7 +2476,7 @@ function dibujar_selector_idioma()
   cls(0)
   rect(2, 2, 125, 125, 12)
   rectfill(4, 4, 123, 14, 1)
-  print("counter games xtree v0.18", 12, 7, 7)
+  print("counter games xtree v0.19", 12, 7, 7)
 
   local ini = max(1, min(idioma - 5, 18 - 10))
   for i = ini, min(18, ini + 10) do
@@ -3560,7 +3575,7 @@ function dibujar_acercade()
     "=== " .. tr(11) .. " ===",
     "",
     "counter games xtree",
-    "version: v0.18",
+    "version: v0.19",
     "",
     tr(37),
     "martstartiv",
