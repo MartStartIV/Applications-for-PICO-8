@@ -126,7 +126,7 @@
   <!-- APP CARD START: COUNTER GAMES XTREE -->
 <div>
   <!-- APP HEADER -->
-  <h3>🏆 Counter Games Xtree <kbd>V0.18</kbd></h3>
+  <h3>🏆 Counter Games Xtree <kbd>V0.19</kbd></h3>
   
   <!-- APP DESCRIPTION -->
   <p>
@@ -251,7 +251,11 @@
   <details>
     <summary><strong>📋 Click to view Version History & Changelog</strong></summary>
     <br>
-    <h4>Version 0.48 (MyFriendSuft IA Xtree V0.05) - current version</h4>
+    <h4>Version 0.49 (Counter Games Xtree V0.19) - current version</h4>
+    <ul>
+      <li>The issue with the playtime counter has been resolved; it now aligns with the passage of time as tracked by the RTC, whereas previously it advanced more slowly.</li>
+    </ul>
+    <h4>Version 0.48 (MyFriendSuft IA Xtree V0.05)</h4>
     <ul>
       <li>Block relocation has been improved, ensuring they are used as intended.</li>
       <li>The base dictionary has been enhanced, allowing the AI ​​to generate more varied responses.</li>
