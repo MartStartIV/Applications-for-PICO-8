@@ -126,7 +126,7 @@
   <!-- APP CARD START: COUNTER GAMES XTREE -->
 <div>
   <!-- APP HEADER -->
-  <h3>🏆 Counter Games Xtree <kbd>V0.19</kbd></h3>
+  <h3>🏆 Counter Games Xtree <kbd>V0.20</kbd></h3>
   
   <!-- APP DESCRIPTION -->
   <p>
@@ -251,7 +251,11 @@
   <details>
     <summary><strong>📋 Click to view Version History & Changelog</strong></summary>
     <br>
-    <h4>Version 0.49 (Counter Games Xtree V0.19) - current version</h4>
+    <h4>Version 0.50 (Counter Games Xtree V0.20) - current version</h4>
+    <ul>
+      <li>An issue has been fixed where the current coin indicator would display incorrectly in game upon purchasing and activating an expansion for achievement category slots; it should now appear correctly.</li>
+    </ul>
+    <h4>Version 0.49 (Counter Games Xtree V0.19)</h4>
     <ul>
       <li>The issue with the playtime counter has been resolved; it now aligns with the passage of time as tracked by the RTC, whereas previously it advanced more slowly.</li>
     </ul>
