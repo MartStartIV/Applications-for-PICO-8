@@ -5,7 +5,7 @@ __lua__
 -- Licencia utilizada: GPL-3.0 license
 
 -- =========================================================
--- proyecto: counter games xtree [v0.19]
+-- proyecto: counter games xtree [v0.20]
 -- nucleo: picante8 libretro (mips ultra-compatible)
 -- parte 1a: utilidades base, 18 idiomas y paletas
 -- =========================================================
@@ -32,7 +32,7 @@ end
 
 function _init()
   app_nombre = "counter games xtree"
-  app_ver = "v0.19"
+  app_ver = "v0.20"
   estado = 0
   estado_prev = 2
   trans_t = 0
@@ -2476,7 +2476,7 @@ function dibujar_selector_idioma()
   cls(0)
   rect(2, 2, 125, 125, 12)
   rectfill(4, 4, 123, 14, 1)
-  print("counter games xtree v0.19", 12, 7, 7)
+  print("counter games xtree v0.20", 12, 7, 7)
 
   local ini = max(1, min(idioma - 5, 18 - 10))
   for i = ini, min(18, ini + 10) do
@@ -3051,10 +3051,6 @@ function dibujar_categorias_juego(c_bg, c_pan, c_txt, c_acc, c_atxt, idx_t_act, 
   print(sub(g.nombre, 1, 22), 24, 3, 7)
 
   local der_s = "$" .. monedas
-  if juegos_exp[juego_activo] and ult_i > 0 and g.cats[ult_i] then
-    local hr = ultimo_hora_inc[juego_activo] or ""
-    der_s = "*" .. sub(cat_tr(g.cats[ult_i]), 1, 4) .. (hr != "" and (" " .. hr) or "")
-  end
   local x_der = 125 - (#der_s * 4)
   local cnt_s = " (" .. #g.cats .. "/" .. lim_c .. ")"
   local max_lbl = max(3, flr((x_der - 26 - (#cnt_s * 4)) / 4))
@@ -3575,7 +3571,7 @@ function dibujar_acercade()
     "=== " .. tr(11) .. " ===",
     "",
     "counter games xtree",
-    "version: v0.19",
+    "version: v0.20",
     "",
     tr(37),
     "martstartiv",
